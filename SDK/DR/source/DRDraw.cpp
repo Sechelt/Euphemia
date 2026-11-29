@@ -1840,21 +1840,21 @@ QWidget *DRDraw::getToolBar( QWidget *p, Tools n )
             break;
         case ToolDrawArc:
         case ToolDrawChord:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getToolBar( p );
         case ToolDrawImage:
             return g_SSettings->getSetting( "DRSImage" )->getToolBar( p );
         case ToolDrawPie:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getToolBar( p );
         case ToolDrawLine:
             return g_SSettings->getSetting( "DRSLine" )->getToolBar( p );
         case ToolDrawRectangle:
-            return g_SSettings->getSetting( "DRSRectangleBase" )->getToolBar( p );
+            return g_SSettings->getSetting( "DRSRectangle" )->getToolBar( p );
         case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSEllipse" )->getToolBar( p );
+            return g_SSettings->getSetting( "DRSRectangleBase" )->getToolBar( p );
         case ToolDrawPolygon:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getToolBar( p );
         case ToolDrawPolyline:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getToolBar( p );
         case ToolDrawText:
             return g_SSettings->getSetting( "DRSText" )->getToolBar( p );
     }
@@ -1872,20 +1872,21 @@ QWidget *DRDraw::getPanel( QWidget *p, Tools n )
             break;
         case ToolDrawArc:
         case ToolDrawChord:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getPanel( p );
         case ToolDrawImage:
             return g_SSettings->getSetting( "DRSImage" )->getPanel( p );
         case ToolDrawPie:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getPanel( p );
         case ToolDrawLine:
             return g_SSettings->getSetting( "DRSLine" )->getPanel( p );
         case ToolDrawRectangle:
-            return g_SSettings->getSetting( "DRSRectangleBase" )->getPanel( p );
+            return g_SSettings->getSetting( "DRSRectangle" )->getPanel( p );
         case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSEllipse" )->getPanel( p );
+            return g_SSettings->getSetting( "DRSRectangleBase" )->getPanel( p );
         case ToolDrawPolygon:
-            break;
+            return g_SSettings->getSetting( "DRSObject" )->getPanel( p );
         case ToolDrawPolyline:
+            return g_SSettings->getSetting( "DRSObject" )->getPanel( p );
             break;
         case ToolDrawText:
             return g_SSettings->getSetting( "DRSText" )->getPanel( p );
@@ -1913,9 +1914,9 @@ QWidget *DRDraw::getToolBox( QWidget *p, Tools n )
         case ToolDrawLine:
             return g_SSettings->getSetting( "DRSLine" )->getPanelMax( p );
         case ToolDrawRectangle:
-            return g_SSettings->getSetting( "DRSRectangleBase" )->getPanelMax( p );
+            return g_SSettings->getSetting( "DRSRectangle" )->getPanelMax( p );
         case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSEllipse" )->getPanelMax( p );
+            return g_SSettings->getSetting( "DRSRectangleBase" )->getPanelMax( p );
         case ToolDrawText:
             return g_SSettings->getSetting( "DRSText" )->getPanelMax( p );
     }

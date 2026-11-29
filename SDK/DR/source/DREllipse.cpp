@@ -19,10 +19,6 @@
 DREllipse::DREllipse( DRDraw *pCanvas, const QPointF &pointPos )
     : DRRectangleBase( pCanvas, pointPos )
 {
-    // We could use DRRectangleBase::LSRectangle::bBind and get rid of LSEllipse. I guess LSEllipse allows us to save/restore a bind default specific to DREllipse. Will see.
-    pSettingEllipse = (LSEllipse*)g_SSettings->getSetting( "LSEllipse" ); Q_ASSERT( pSettingEllipse );
-
-    slotRefreshEllipse();
 }
 
 QPixmap DREllipse::getIcon()
@@ -38,6 +34,7 @@ void DREllipse::doDraw( QPainter *pPainter )
 
     // draw shape
     pPainter->drawEllipse( r );                         
+    doDrawText( pPainter );
 
     // draw outline as selected
     if ( nSelectionState == SelectionStateMinimal )
@@ -51,23 +48,4 @@ void DREllipse::doDraw( QPainter *pPainter )
     }
 }
 
-void DREllipse::doConnectSettings()
-{
-    // skip DRRectangleBase
-    DRObject::doConnectSettings();
-    pSettingEllipse->setSelected( bBind );
-    connect( pSettingEllipse, SIGNAL(signalChanged()), this, SLOT(slotRefreshEllipse()) );
-}
-
-void DREllipse::doDisconnectSettings()
-{
-    // skip DRRectangleBase
-    DRObject::doDisconnectSettings();
-    disconnect( pSettingEllipse, SIGNAL(signalChanged()), this, SLOT(slotRefreshEllipse()) );
-}
-
-void DREllipse::slotRefreshEllipse()
-{
-    bBind = pSettingEllipse->property( "bBind" ).toInt();
-}
 

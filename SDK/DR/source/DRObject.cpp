@@ -27,6 +27,7 @@ DRObject::DRObject( DRDraw *pLayer, const QPointF &pointPos, const QString &stri
     this->pLayer = pLayer;
 
     // settings...
+    // We want to use the single global DRSObject - not a local instantiation.
     pSettingObject = (DRSObject*)g_SSettings->getSetting( "DRSObject" ); Q_ASSERT( pSettingObject );
     slotRefreshPen();
     slotRefreshBrush();
@@ -518,13 +519,16 @@ void DRObject::doConnectSettings()
 {
     pSettingObject->pPen->setSelected( pen );
     pSettingObject->pBrush->setSelected( brush );
-    pSettingObject->pText->setSelected( text );
+    pSettingObject->pTextFormat->setSelected( text );
     pSettingObject->pTextContent->setSelectedCode( getCode() );
     pSettingObject->pTextContent->setSelectedName( getName() );
     pSettingObject->pTextContent->setSelectedComment( getComment() );
+    pSettingObject->pTextContent->setSelectedDisplayCode( getTextDisplayCode() );
+    pSettingObject->pTextContent->setSelectedDisplayName( getTextDisplayName() );
+    pSettingObject->pTextContent->setSelectedDisplayComment( getTextDisplayComment() );
     connect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
     connect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
-    connect( pSettingObject->pText, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
+    connect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
     connect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
 }
 
@@ -532,7 +536,7 @@ void DRObject::doDisconnectSettings()
 {
     disconnect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
     disconnect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
-    disconnect( pSettingObject->pText, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
+    disconnect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
     disconnect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
 }
 
@@ -682,7 +686,7 @@ void DRObject::slotRefreshBrush()
 
 void DRObject::slotRefreshTextFormat()
 {
-    text = pSettingObject->pText->getValue();
+    text = pSettingObject->pTextFormat->getValue();
     if ( pGraphics ) pGraphics->update();
 }
 
@@ -737,27 +741,27 @@ DRSObject::DRSObject()
 {
     pPen         = (SPen*)g_SSettings->getSetting( "SPen" ); Q_ASSERT( pPen );
     pBrush       = (SBrush*)g_SSettings->getSetting( "SBrush" ); Q_ASSERT( pBrush );
-    pText        = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pText );
-    pTextContent = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pText );
+    pTextFormat  = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pTextFormat );
+    pTextContent = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pTextFormat );
 }
 
 QWidget *DRSObject::getToolBar( QWidget *pParent )
 {
-    return pText->getToolBar( pParent );
+    return new DRSObjectToolBar( pParent );
 }
 
 QWidget *DRSObject::getPanel( QWidget *pParent )
 {
-    return pText->getPanel( pParent );
+    return pTextContent->getPanel( pParent );
 }
 
 QWidget *DRSObject::getPanelMax( QWidget *pParent )
 {
     QToolBox *p = new QToolBox( pParent );
-    p->addItem( pBrush->getPanel( p ), QIcon(), "Brush" );
-    p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
-    p->addItem( pText->getPanel( p ), QIcon(), "Text Format" );
     p->addItem( pTextContent->getPanel( p ), QIcon(), "Text Content" );
+    p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
+    p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
+    p->addItem( pBrush->getPanel( p ), QIcon(), "Brush" );
     return p;
 }
 
@@ -770,6 +774,18 @@ void DRSObject::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 void DRSObject::doLoad( QDomElement *pdomElem )
 {
     Q_UNUSED( pdomElem );
+}
+
+DRSObjectToolBar::DRSObjectToolBar( QWidget *pParent )
+    : STextContentToolBar( pParent )
+{
+    setObjectName( "DRSObjectToolBar" );
+}
+
+void DRSObjectToolBar::slotMore()
+{
+    DRSObject *pSetting = (DRSObject*)g_SSettings->getSetting( "DRSObject" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 

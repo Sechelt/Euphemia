@@ -541,6 +541,12 @@ void EMainWindow::doInitToolbar()
     pToolBar->addWidget( g_SSettings->getSetting( "SBrush" )->getToolBar( this ) );
     pMenuToolBars->addAction( pToolBar->toggleViewAction() );
 
+    pToolBar = addToolBar( tr("Text") );
+    pToolBar->setObjectName( "Text" );
+    pToolBar->setToolTip( tr("text format") );
+    pToolBar->addWidget( g_SSettings->getSetting( "SText" )->getButton( this ) );
+    pMenuToolBars->addAction( pToolBar->toggleViewAction() );
+
     pToolBarHolder = addToolBar( tr("Tool Config") );
     pToolBarHolder->setObjectName( "ToolConfig" );
     pToolBarHolder->setToolTip( tr("tool config (when possible)") );

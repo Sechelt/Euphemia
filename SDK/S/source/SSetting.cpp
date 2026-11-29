@@ -131,13 +131,15 @@ SDialog::SDialog( QWidget *pParent, SSetting *pSetting, const QString &stringTit
     doLoadState();
 }
 
-SDialog::SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel )
+SDialog::SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel /* we take ownership of this */ )
     : QDialog( pParent )
 {
     Q_ASSERT( pPanel );
 
     this->stringKey = stringKey;
     setWindowTitle( stringTitle.isEmpty() ? stringKey : stringTitle );
+
+    pPanel->setParent( this );
 
     QVBoxLayout *pLayoutTop = new QVBoxLayout( this );
     pLayoutTop->addWidget( pPanel );

@@ -10,7 +10,9 @@
 #ifndef H_DRText
 #define H_DRText
 
-#include <LSText.h>
+// #include <LSText.h>
+#include <SText.h>
+#include <STextContent.h>
 
 #include "DRRectangleBase.h"
 
@@ -18,6 +20,8 @@ class DRSText;
 
 /*!
  * \brief Text with the rectangle not displayed.
+ * 
+ * This dumbs-down DRRectangleBase to display text only - no rect. 
  * 
  * \author pharvey (2026-11-23)
  */
@@ -30,6 +34,8 @@ public:
     virtual QPixmap     getIcon() override;
 
 protected:
+    DRSText *pSettingText;
+
     virtual void doDraw( QPainter * ) override;
     virtual void doConnectSettings() override;
     virtual void doDisconnectSettings() override;

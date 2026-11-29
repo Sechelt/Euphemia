@@ -386,12 +386,12 @@ QWidget *DRSLine::getSwatch( QWidget *pParent )
 
 QWidget *DRSLine::getPanelMax( QWidget *pParent )
 {
-    QWidget *pWidget = DRSObject::getPanelMax( pParent );
-    Q_ASSERT( pWidget );
-    Q_ASSERT( pWidget->inherits( "QToolBox" ) );
-    QToolBox *pToolBox = (QToolBox*)pWidget;
-    pToolBox->insertItem( 0, pLine->getPanel( pToolBox ), QIcon(), "Line" );
-    return pWidget;
+    QToolBox *p = new QToolBox( pParent );
+    p->addItem( pTextContent->getPanel( p ), QIcon(), "Text Content" );
+    p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
+    p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
+    p->addItem( pLine->getPanel( p ), QIcon(), "Line" );
+    return p;
 }
 
 void DRSLine::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

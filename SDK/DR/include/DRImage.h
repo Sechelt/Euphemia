@@ -56,7 +56,7 @@ protected slots:
  * 
  * \author pharvey (2026-11-21)
  */
-class DRSImage : public SSetting 
+class DRSImage : public DRSRectangleBase 
 {
     Q_OBJECT
     Q_PROPERTY(QPixmap pixmap READ getPixmap WRITE setPixmap NOTIFY signalChanged)

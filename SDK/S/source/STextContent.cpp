@@ -122,6 +122,7 @@ void STextContent::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
     QDomElement domElem = pdomDoc->createElement( "STextContent" );
 
     // may not want to save/load these?
+    /*
     if ( !stringCode.isEmpty() )
     {
         unsigned long nLen = 0;
@@ -140,6 +141,7 @@ void STextContent::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
         domElem.setAttribute( "Comment", CBDPersistUtility::getEncodedText( stringComment, &nLen ) ); 
         domElem.setAttribute( "CommentSize", QString::number( nLen ) );
     }
+    */
 
     if ( bDisplayCode ) domElem.setAttribute( "DisplayCode", QString::number( 1 ) );
     if ( bDisplayName ) domElem.setAttribute( "DisplayName", QString::number( 1 ) );
@@ -152,6 +154,7 @@ void STextContent::doLoad( QDomElement *pdomElem )
 {
     QString stringAttribute;
 
+    /*
     stringAttribute = pdomElem->attribute( "CodeSize" );
     if ( !stringAttribute.isNull() )
     {
@@ -176,6 +179,7 @@ void STextContent::doLoad( QDomElement *pdomElem )
         if ( !stringAttribute.isNull() )
             stringComment = CBDPersistUtility::getDecodedText( stringAttribute, nLen );
     }
+    */
 
     bDisplayCode = pdomElem->attribute( "DisplayCode", "0" ).toInt();
     bDisplayName = pdomElem->attribute( "DisplayCode", "0" ).toInt();

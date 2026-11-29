@@ -23,6 +23,15 @@
 class DRDraw;
 class DRSObject;
 
+/*!
+ * \brief Extends LObject to provide methods/properties common to all DR shapes/lines.
+ * 
+ * Notable properties; pen, brush, text format, and text display.
+ * 
+ * Uses \sa DRSObject for settings.
+ * 
+ * \author pharvey (2026-11-28)
+ */
 class DRObject : public LObject
 {
     Q_OBJECT
@@ -164,7 +173,7 @@ public:
 
     SPen *          pPen;
     SBrush *        pBrush;
-    SText *         pText;
+    SText *         pTextFormat;
     STextContent *  pTextContent;
 
     QWidget *   getToolBar( QWidget *pParent ) override;
@@ -175,5 +184,23 @@ public:
     void doLoad( QDomElement *pdomElem ) override;                          // does nothing
 
 };
+
+/*!
+ * \brief Tool bar widget for DRSObject.
+ * 
+ * We have this because we need to invoke a dialog for DRSObjectToolBar not STextContent.
+ * 
+ * \author pharvey (2026-11-27)
+ */
+class DRSObjectToolBar : public STextContentToolBar
+{
+    Q_OBJECT
+public:
+    DRSObjectToolBar( QWidget *pParent );
+
+protected slots:
+    virtual void slotMore() override;
+};
+
 
 #endif

@@ -22,6 +22,7 @@ DRRectangleBase::DRRectangleBase( DRDraw *pCanvas, const QPointF &pointPos )
     r = QRectF( pointPos.isNull() ? QPointF( 0, 0 ) : pointPos, QSize( 1, 1 ) );
     nHandlesAlloc = 3;
 
+    // We want to use the single global DRSRectangleBase - not a local instantiation.
     pSettingRectangleBase = (DRSRectangleBase*)g_SSettings->getSetting( "DRSRectangleBase" ); Q_ASSERT( pSettingRectangleBase );
     slotRefreshRectangle();
 }
@@ -200,6 +201,31 @@ bool DRRectangleBase::doLoad( QDomElement *pdomElemThis )
     return true;
 }
 
+bool DRRectangleBase::doDrawText( QPainter *pPainter )
+{
+    QString stringText;
+    if ( bDisplayCode ) stringText = getCode();
+    if ( bDisplayName ) stringText = ( stringText.isEmpty() ? getName() : "\n" + getName() );
+    if ( bDisplayComment ) stringText = ( stringText.isEmpty() ? getComment() : "\n" + getComment() );
+
+    if ( stringText.isEmpty() ) return false;
+
+    // apply context
+    pPainter->setPen( text.color );
+    pPainter->setBrush( text.brush );
+    pPainter->setFont( text.font );
+
+    // fill background
+    QRectF rectBackground = pPainter->boundingRect( r, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
+    QRectF rectIntersected = r.intersected( rectBackground );
+    pPainter->fillRect( rectIntersected, text.brush );
+
+    // draw shape
+    pPainter->drawText( rectIntersected, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
+
+    return true;
+}
+
 /*!
  * \brief Create handles for a rectangle. This may not be good enough for all shapes in SelectionStateStandard but probably rest is ok with this default. 
  * 
@@ -264,30 +290,23 @@ void DRRectangleBase::slotRefreshRectangle()
     bBind = pSettingRectangleBase->pRectangle->property( "bBind" ).toInt();
 }
 
+/***************************************************************
+ *
+ ***************************************************************/
 DRSRectangleBase::DRSRectangleBase()
 {
     pRectangle = (LSRectangle*)g_SSettings->getSetting( "LSRectangle" ); Q_ASSERT( pRectangle );
     connect( pRectangle, SIGNAL(signalChanged()), SIGNAL(signalChanged()) );
 }
 
-QWidget *DRSRectangleBase::getButton( QWidget *pParent )
-{
-    return pRectangle->getButton( pParent );
-}
-
 QWidget *DRSRectangleBase::getToolBar( QWidget *pParent )
 {
-    return pRectangle->getToolBar( pParent );
+    return new DRSRectangleBaseToolBar( pParent );
 }
 
 QWidget *DRSRectangleBase::getPanel( QWidget *pParent )
 {
-    return pRectangle->getPanel( pParent );
-}
-
-QWidget *DRSRectangleBase::getSwatch( QWidget *pParent )
-{
-    return pRectangle->getSwatch( pParent );
+    return new DRSRectangleBasePanel( pParent );
 }
 
 QWidget *DRSRectangleBase::getPanelMax( QWidget *pParent )
@@ -296,7 +315,7 @@ QWidget *DRSRectangleBase::getPanelMax( QWidget *pParent )
     Q_ASSERT( pWidget );
     Q_ASSERT( pWidget->inherits( "QToolBox" ) );
     QToolBox *pToolBox = (QToolBox*)pWidget;
-    pToolBox->insertItem( 0, pRectangle->getPanel( pToolBox ), QIcon(), "Rectangle" );
+    pToolBox->insertItem( 0, new DRSRectangleBasePanel( pToolBox ), QIcon(), "Rectangle" );
     return pWidget;
 }
 
@@ -309,6 +328,92 @@ void DRSRectangleBase::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 void DRSRectangleBase::doLoad( QDomElement *pdomElem )
 {
     Q_UNUSED( pdomElem );
+}
+
+
+/****************************************************************
+ * DRSRectangleBaseToolBar
+ ****************************************************************/
+DRSRectangleBaseToolBar::DRSRectangleBaseToolBar( QWidget *p )
+    : QWidget( p )
+{
+    pSetting = (DRSRectangleBase*)g_SSettings->getSetting( "DRSRectangleBase" ); Q_ASSERT( pSetting );
+
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
+
+    pBind = new QCheckBox( tr("Bind Horiz/Vert Lengths"), this );
+    pBind->setTristate( false );
+    pBind->setToolTip( tr("geometry: change V/H lengths the same amount to create a square or a circle") );
+    pBind->setCheckState( pSetting->pRectangle->getBind() ? Qt::Checked : Qt::Unchecked );
+    pLayout->addWidget( pBind );
+    connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
+
+    {
+        // button to invoke dialog + panelmax
+        pMore = new QToolButton( this );
+        pMore->setText( ":" );
+        pMore->setToolTip( tr("more") );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+        // add popup arrow to invoke panel as a popup window
+        QMenu *pMenu = new QMenu( pMore );
+        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
+        pMenu->addAction( pWidgetAction );
+        pMore->setMenu( pMenu );
+        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        pLayout->addWidget( pMore );
+    }
+
+    pLayout->addStretch( 10 );
+
+    connect( pSetting->pRectangle, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting->pRectangle, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void DRSRectangleBaseToolBar::slotRefresh()
+{
+    pBind->setCheckState( pSetting->pRectangle->getBind() ? Qt::Checked : Qt::Unchecked );
+}
+
+void DRSRectangleBaseToolBar::slotBind( Qt::CheckState n )
+{
+    pSetting->pRectangle->setBind( n );
+}
+
+void DRSRectangleBaseToolBar::slotMore()
+{
+    pSetting->doDialog( this );
+}
+
+
+/****************************************************************
+ * DRSRectangleBasePanel
+ ****************************************************************/
+DRSRectangleBasePanel::DRSRectangleBasePanel( QWidget *p )
+    : QWidget( p )
+{
+    pSetting = (DRSRectangleBase*)g_SSettings->getSetting( "DRSRectangleBase" ); Q_ASSERT( pSetting );
+
+    QFormLayout *pLayout = new QFormLayout( this );
+
+    pBind = new QCheckBox( this );
+    pBind->setTristate( false );
+    pBind->setToolTip( tr("geometry: change x/y lengths the same amount to create a circle") );
+    pBind->setCheckState( pSetting->pRectangle->getBind() ? Qt::Checked : Qt::Unchecked );
+    pLayout->addRow( tr("Bind (x/y)"), pBind );
+    connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
+    connect( pSetting->pRectangle, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting->pRectangle, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void DRSRectangleBasePanel::slotRefresh()
+{
+    pBind->setCheckState( pSetting->pRectangle->getBind() ? Qt::Checked : Qt::Unchecked );
+}
+
+void DRSRectangleBasePanel::slotBind( Qt::CheckState n )
+{
+    pSetting->pRectangle->setBind( (bool)n );
 }
 
 

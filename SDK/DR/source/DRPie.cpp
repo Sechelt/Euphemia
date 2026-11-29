@@ -197,6 +197,7 @@ void DRPie::doDraw( QPainter *pPainter )
 
     // draw shape
     pPainter->drawPie( r, nStartAngle * 16, nSpan * 16 );                         
+    doDrawText( pPainter );
 
     // draw manipulation indicators
     if ( nSelectionState == SelectionStateStandard )

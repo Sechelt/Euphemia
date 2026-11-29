@@ -28,7 +28,7 @@ DRRectangle::DRRectangle( DRDraw *pCanvas, const QPointF &pointPos )
     nIndexHandleTopLeft     = 3;
     nIndexHandleBottomRight = 4;
 
-    // we share LSRectangle with DRRectangleBase
+    // DRRectangleBase has called this but do it again so we use ours?
     slotRefreshRectangle();
 }
 
@@ -219,6 +219,8 @@ void DRRectangle::doDraw( QPainter *pPainter )
     // draw shape
     pPainter->drawRoundedRect( r, nXRadius, nYRadius, nSizeMode );
 
+    doDrawText( pPainter );
+
     // draw outline as selected
     if ( nSelectionState == SelectionStateMinimal )
     {
@@ -284,6 +286,7 @@ void DRRectangle::slotRefreshRectangle()
 {
     DRRectangleBase::slotRefreshRectangle();
 
+    // DRRectangleBase ignores Radius so jump in here and do that
     // accept
     nSizeMode   = (Qt::SizeMode)pSettingRectangleBase->pRectangle->property( "nSizeMode" ).toInt();
     nXRadius    = getXRadiusValidated( pSettingRectangleBase->pRectangle->property( "nXRadius" ).toDouble() );
@@ -299,5 +302,54 @@ void DRRectangle::slotRefreshRectangle()
 
     getGraphics()->update();
 }
+
+/***************************************************************
+ *
+ ***************************************************************/
+DRSRectangle::DRSRectangle()
+{
+}
+
+QWidget *DRSRectangle::getButton( QWidget *pParent )
+{
+    return pRectangle->getButton( pParent );
+}
+
+QWidget *DRSRectangle::getToolBar( QWidget *pParent )
+{
+    return pRectangle->getToolBar( pParent );
+}
+
+QWidget *DRSRectangle::getPanel( QWidget *pParent )
+{
+    return pRectangle->getPanel( pParent );
+}
+
+QWidget *DRSRectangle::getSwatch( QWidget *pParent )
+{
+    return pRectangle->getSwatch( pParent );
+}
+
+QWidget *DRSRectangle::getPanelMax( QWidget *pParent )
+{
+    QWidget *pWidget = DRSObject::getPanelMax( pParent );
+    Q_ASSERT( pWidget );
+    Q_ASSERT( pWidget->inherits( "QToolBox" ) );
+    QToolBox *pToolBox = (QToolBox*)pWidget;
+    pToolBox->insertItem( 0, pRectangle->getPanel( pToolBox ), QIcon(), "Rectangle" );
+    return pWidget;
+}
+
+void DRSRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
+{
+    Q_UNUSED( pdomDoc );
+    Q_UNUSED( pdomElem );
+}
+
+void DRSRectangle::doLoad( QDomElement *pdomElem )
+{
+    Q_UNUSED( pdomElem );
+}
+
 
 

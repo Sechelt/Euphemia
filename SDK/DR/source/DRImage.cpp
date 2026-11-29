@@ -90,23 +90,22 @@ void DRImage::doDraw( QPainter *pPainter )
     // draw shape
     switch ( nPlacement )
     {
-        case W::WImagePlacementNormal:
+        case W::WImagePlacementNormal: // cropped as needed
             {
-                int nWidth  = qMin( r.toRect().width(), pixmap.width() );
-                int nHeight = qMin( r.toRect().height(), pixmap.height() );
-                pPainter->drawPixmap( r.topLeft(), pixmap, QRectF( 0, 0, nWidth, nHeight ) );
+                pPainter->save();                 
+                pPainter->setClipRect( r );
+                pPainter->drawPixmap( r.topLeft(), pixmap );
+                pPainter->restore();
             }
             break;
         case W::WImagePlacementTiled:
             pPainter->drawTiledPixmap( r, pixmap );
             break;
         case W::WImagePlacementScaled:
-            {
-                QPixmap pixmapScaled = pixmap.scaled( r.size().toSize(), Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation );
-                pPainter->drawPixmap( r.left(), r.top(), pixmapScaled );
-            }
+            pPainter->drawPixmap( r.toRect(), pixmap );
             break;
     }
+    doDrawText( pPainter );
 
     // draw outline as selected
     if ( nSelectionState == SelectionStateMinimal )
@@ -195,9 +194,11 @@ QWidget *DRSImage::getSwatch( QWidget *pParent )
 
 QWidget *DRSImage::getPanelMax( QWidget *pParent )
 {
-    // just rely on default?
-    QToolBox *pToolBox = new QToolBox( pParent );
-    pToolBox->addItem( getPanel( pToolBox ), QIcon(), "Image" );
+    QWidget *pWidget = DRSRectangleBase::getPanelMax( pParent );
+    Q_ASSERT( pWidget );
+    Q_ASSERT( pWidget->inherits( "QToolBox" ) );
+    QToolBox *pToolBox = (QToolBox*)pWidget;
+    pToolBox->addItem( new DRSImagePanel( pToolBox ), QIcon(), "Image" );
     return pToolBox;
 }
 
@@ -232,12 +233,7 @@ DRSImageButton::DRSImageButton( QWidget *pParent )
 {
     setObjectName( "DRSImageButton" );
 
-    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [DRSImage].";
-        return;
-    }
+    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" ); Q_ASSERT( pSetting );
 
     setIcon( QPixmap( ":DR/Image" ) );
     setToolTip( tr("image") );
@@ -271,7 +267,7 @@ void DRSImageButton::slotClicked()
         return;
     }
 
-    pSetting->setSelected( pixmap, pSetting->getPlacement() );
+    pSetting->setPixmap( pixmap );
 }
 
 /****************************************************************
@@ -285,12 +281,7 @@ DRSImageToolBar::DRSImageToolBar( QWidget *pParent, bool bCompress )
     setObjectName( "DRSImageToolBar" );
     setWindowTitle( tr("Image") );
 
-    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [DRSImage].";
-        return;
-    }
+    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" ); Q_ASSERT( pSetting );
 
     QHBoxLayout *pLayout = new QHBoxLayout( this );
 
@@ -319,7 +310,7 @@ void DRSImageToolBar::slotRefresh()
 
 void DRSImageToolBar::slotChangedPlacement( int nIndex )
 {
-    pSetting->setSelected( pSetting->getPixmap(), W::WImagePlacements(pPlacement->itemData( nIndex ).toInt()) );
+    pSetting->setPlacement( W::WImagePlacements(pPlacement->itemData( nIndex ).toInt()) );
 }
 
 
@@ -343,13 +334,8 @@ DRSImagePanel::DRSImagePanel( QWidget *pParent )
 DRSImageSwatch::DRSImageSwatch( QWidget *pParent )
     : QWidget( pParent )
 {
-    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [DRSImage].";
-        return;
+    pSetting = (DRSImage*)g_SSettings->getSetting( "DRSImage" ); Q_ASSERT( pSetting );
 
-    }
     pixmap = pSetting->getPixmap();
     connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
     connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );

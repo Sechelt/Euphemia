@@ -111,19 +111,13 @@ STextButton::STextButton( QWidget *pParent )
 {
     setObjectName( "STextButton" );
 
-    pText = (SText*)g_SSettings->getSetting( "SText" );
-    if ( pText )
-    {
-        setIcon( getIcon() );
+    pText = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pText );
 
-        connect( pText, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
-        connect( pText, SIGNAL(signalSync()), SLOT(slotRefresh()) );
-        connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
-    }
-    else
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SText].";
-    }
+    setIcon( getIcon() );
+
+    connect( pText, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pText, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+    connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
 }
 
 void STextButton::slotRefresh()
@@ -133,7 +127,12 @@ void STextButton::slotRefresh()
 
 void STextButton::slotClicked()
 {
-    SDialog dialog( this, "SText", "Font" );
+    // panel + swatch
+    QWidget *pWidget = new QWidget();
+    QVBoxLayout *pLayout = new QVBoxLayout( pWidget );
+    pLayout->addWidget( new STextPanel( pWidget ), 2 );
+    pLayout->addWidget( new STextSwatch( pWidget, "Hello world" ), 10 );
+    SDialog dialog( this, "SText", "Text Format", pWidget );
     dialog.exec();
 }
 
@@ -169,12 +168,7 @@ STextToolBar::STextToolBar( QWidget *pParent )
 {
     setObjectName( "STextToolBar" );
 
-    pSetting = (SText*)g_SSettings->getSetting( "SText" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SText].";
-        return;
-    }
+    pSetting = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pSetting );
 
     text = pSetting->getValue();
 
@@ -237,12 +231,7 @@ void STextToolBar::slotMore()
 STextPanel::STextPanel( QWidget *pParent )
     : QWidget( pParent )
 {
-    pSetting = (SText*)g_SSettings->getSetting( "SText" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SText].";
-        return;
-    }
+    pSetting = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pSetting );
 
     text = pSetting->getValue();
 
@@ -635,6 +624,7 @@ void STextPanel::slotBrush( QBrush brush )
 STextSwatch::STextSwatch( QWidget *pParent, const QString &stringText )
     : QWidget( pParent )
 {
+    setMinimumHeight( 20 );
     pSetting = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pSetting );
 
     this->stringText    = stringText;

@@ -44,8 +44,9 @@
 #include <PASSpray.h>     
 
 // Settings created for DR tools (may combine the others)
-#include <DRObject.h>           // DRSObject
-#include <DRRectangleBase.h>    // DRSRectangleBase
+// #include <DRObject.h>           // DRSObject
+// #include <DRRectangleBase.h>    // DRSRectangleBase
+#include <DRRectangle.h>        // DRSRectangle
 #include <DRImage.h>            // DRSImage
 #include <DRText.h>             // DRSText
 #include <DRLine.h>             // DRSLine    
@@ -190,6 +191,7 @@ int main( int argc, char *argv[] )
 
     g_SSettings->doInsert( "DRSObject", new DRSObject() );
     g_SSettings->doInsert( "DRSRectangleBase", new DRSRectangleBase() );
+    g_SSettings->doInsert( "DRSRectangle", new DRSRectangle() );
     g_SSettings->doInsert( "DRSText", new DRSText() );
     g_SSettings->doInsert( "DRSImage", new DRSImage() );
     g_SSettings->doInsert( "DRSLine", new DRSLine() );

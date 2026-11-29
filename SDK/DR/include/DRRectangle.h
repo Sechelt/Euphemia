@@ -14,6 +14,15 @@
 
 #include "DRRectangleBase.h"
 
+class DRSRectangle;
+
+/*!
+ * \brief Extends \sa DRRectangleBase for rectangle shapes that want to be able to show the rectangle.
+ * 
+ * This adds \sa DRSRectangle settings.
+ * 
+ * \author pharvey (2026-11-28)
+ */
 class DRRectangle : public DRRectangleBase
 {
     Q_OBJECT
@@ -31,6 +40,7 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    DRSRectangle *  pSettingRectangle;
     Qt::SizeMode    nSizeMode   = Qt::AbsoluteSize;
     qreal           nXRadius    = 0;
     qreal           nYRadius    = 0;
@@ -56,6 +66,30 @@ protected:
 
 protected slots:
     virtual void slotRefreshRectangle() override;
+};
+
+/*!
+ * \brief Extends \sa DRSRectangleBase because we want to provide different control widgets.
+ * 
+ * Does not introduce any new settings but utilizes all properties.
+ * 
+ * \author pharvey (2026-11-28)
+ */
+class DRSRectangle : public DRSRectangleBase 
+{
+    Q_OBJECT
+public:
+    DRSRectangle();
+
+    QWidget *   getButton( QWidget *pParent ) override;
+    QWidget *   getToolBar( QWidget *pParent ) override;
+    QWidget *   getPanel( QWidget *pParent ) override;
+    QWidget *   getSwatch( QWidget *pParent ) override;
+    QWidget *   getPanelMax( QWidget *pParent ) override;
+
+    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
+    void doLoad( QDomElement *pdomElem ) override;                          // does nothing
+
 };
 
 #endif

@@ -16,6 +16,13 @@
 
 class DRSRectangleBase;
 
+/*!
+ * \brief Extends \sa DRObject for rectangle shapes (even when rectangle is not visible).
+ * 
+ * This adds \sa DRSRectangleBase settings.
+ * 
+ * \author pharvey (2026-11-28)
+ */
 class DRRectangleBase : public DRObject
 {
     Q_OBJECT
@@ -40,8 +47,8 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    DRSRectangleBase *pSettingRectangleBase;
-    bool bBind = false;    /*!< bind x and y (ensure we have a square)     */
+    DRSRectangleBase *pSettingRectangleBase;    /*!< we just use bBind here */
+    bool bBind = false;                         /*!< bind x and y (ensure we have a square)     */
 
     QRectF r;
 
@@ -49,6 +56,8 @@ protected:
     int nIndexHandleMove        = 0;
     int nIndexHandleTopLeft     = 1;
     int nIndexHandleBottomRight = 2;
+
+    virtual bool doDrawText( QPainter * );
 
     virtual void doCreateHandlesStandard();
     virtual void doSyncHandlesStandard();
@@ -61,9 +70,11 @@ protected slots:
 };
 
 /*!
- * \brief Settings for DRRectangleBase.
+ * \brief Extends \sa DRSObjectSettings because we want to provide different control widgets.
  * 
  * This does not contain its own settings - just brings in some useful settings from elsewhere.
+ * Does not use all properties (ie Radius in \sa LSRectangle) and these are not shown in the
+ * control widgets create here.
  * 
  * \author pharvey (2026-11-23)
  */
@@ -73,12 +84,10 @@ class DRSRectangleBase : public DRSObject
 public:
     DRSRectangleBase();
 
-    LSRectangle *pRectangle;
+    LSRectangle *pRectangle;        /*!< we just use bBind here */
 
-    QWidget *   getButton( QWidget *pParent ) override;
     QWidget *   getToolBar( QWidget *pParent ) override;
     QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getSwatch( QWidget *pParent ) override;
     QWidget *   getPanelMax( QWidget *pParent ) override;
 
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
@@ -86,5 +95,46 @@ public:
 
 };
 
+class DRSRectangleBaseToolBar : public QWidget
+{
+    Q_OBJECT
+public:
+    DRSRectangleBaseToolBar( QWidget *p );
+
+public slots:
+    void slotRefresh();
+
+protected slots:
+    void slotBind( Qt::CheckState );
+    virtual void slotMore();
+
+protected:
+    DRSRectangleBase *    pSetting;
+
+    QCheckBox * pBind;
+    QToolButton *   pMore;
+};
+
+class DRSRectangleBasePanel : public QWidget
+{
+    Q_OBJECT
+public:
+    DRSRectangleBasePanel( QWidget *p );
+
+public slots:
+    void slotRefresh();
+
+protected slots:
+#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
+    void slotBind( Qt::CheckState );
+#else
+    void slotBind( int );
+#endif
+
+protected:
+    DRSRectangleBase *    pSetting;
+
+    QCheckBox * pBind;
+};
 
 #endif

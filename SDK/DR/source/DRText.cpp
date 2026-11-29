@@ -19,6 +19,8 @@
 DRText::DRText( DRDraw *pCanvas, const QPointF &pointPos )
     : DRRectangleBase( pCanvas, pointPos )
 {
+    // We want to use the single global DRSText - not a local instantiation.
+    pSettingText = (DRSText*)g_SSettings->getSetting( "DRSText" ); Q_ASSERT( pSettingText );
 }
 
 QPixmap DRText::getIcon()
@@ -38,26 +40,10 @@ void DRText::doDraw( QPainter *pPainter )
         pPainter->drawRect( getRect() );                         
     }
 
-    QString stringText;
-    if ( bDisplayCode ) stringText = getCode();
-    if ( bDisplayName ) stringText = ( stringText.isEmpty() ? getName() : "\n" + getName() );
-    if ( bDisplayComment ) stringText = ( stringText.isEmpty() ? getComment() : "\n" + getComment() );
-
-    // apply context
-    pPainter->setPen( text.color );
-    pPainter->setBrush( text.brush );
-    pPainter->setFont( text.font );
-
-    // fill background
-    QRectF rectBackground = pPainter->boundingRect( r, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
-    QRectF rectIntersected = r.intersected( rectBackground );
-    pPainter->fillRect( rectIntersected, text.brush );
-
-    // draw shape
-    pPainter->drawText( rectIntersected, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
+    bool bHasText = doDrawText( pPainter );
 
     // draw outline as selected
-    if ( nSelectionState == SelectionStateMinimal )
+    if ( nSelectionState == SelectionStateMinimal || !bHasText )
     {
         pPainter->setBrush( Qt::NoBrush );
         pPainter->setPen( QPen( Qt::white ) );
@@ -106,6 +92,7 @@ QWidget *DRSText::getPanelMax( QWidget *pParent )
     QToolBox *p = new QToolBox( pParent );
     p->addItem( pTextContent->getPanel( p ), QIcon(), "Content" );
     p->addItem( pText->getPanel( p ), QIcon(), "Format" );
+    p->addItem( new DRSRectangleBasePanel( p ), QIcon(), "Rectangle" );
     return p;
 }
 

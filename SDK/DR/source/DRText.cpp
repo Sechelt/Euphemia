@@ -43,13 +43,22 @@ void DRText::doDraw( QPainter *pPainter )
     bool bHasText = doDrawText( pPainter );
 
     // draw outline as selected
-    if ( nSelectionState == SelectionStateMinimal || !bHasText )
+    if ( nSelectionState == SelectionStateMinimal )
     {
         pPainter->setBrush( Qt::NoBrush );
         pPainter->setPen( QPen( Qt::white ) );
         pPainter->drawRect( getRect() );                         
 
         pPainter->setPen( QPen( Qt::DashLine ) );
+        pPainter->drawRect( getRect() );                         
+    }
+    else if ( !bHasText )
+    {
+        pPainter->setBrush( Qt::NoBrush );
+        pPainter->setPen( QPen( Qt::white ) );
+        pPainter->drawRect( getRect() );                         
+
+        pPainter->setPen( QPen( Qt::DashDotLine ) );
         pPainter->drawRect( getRect() );                         
     }
 }

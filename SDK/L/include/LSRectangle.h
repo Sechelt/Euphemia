@@ -71,14 +71,11 @@ public slots:
     void slotRefresh();
 
 protected slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     void slotBind( Qt::CheckState );
-#else
-    void slotBind( int );
-#endif
     void slotMode( int );
     void slotXRadius( qreal );
     void slotYRadius( qreal );
+    void slotMore();
 
 protected:
     LSRectangle *    pSetting;
@@ -87,6 +84,7 @@ protected:
     QComboBox *     pMode       = nullptr;
     QDoubleSpinBox *pXRadius    = nullptr;
     QDoubleSpinBox *pYRadius    = nullptr;
+    QToolButton *   pMore;
 };
 
 /*!

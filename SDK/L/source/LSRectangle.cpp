@@ -115,12 +115,7 @@ void LSRectangle::doLoad( QDomElement *pdomElem )
 LSRectangleToolBar::LSRectangleToolBar( QWidget *p )
     : QWidget( p )
 {
-    pSetting = (LSRectangle*)g_SSettings->getSetting( "LSRectangle" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not load [LSRectangle].";
-        return;
-    }
+    pSetting = (LSRectangle*)g_SSettings->getSetting( "LSRectangle" ); Q_ASSERT( pSetting );
 
     QHBoxLayout *pLayout = new QHBoxLayout( this );
 
@@ -129,11 +124,7 @@ LSRectangleToolBar::LSRectangleToolBar( QWidget *p )
     pBind->setToolTip( tr("geometry: change (x/y) lengths the same amount to create a square or a circle") );
     pBind->setCheckState( pSetting->getBind() ? Qt::Checked : Qt::Unchecked );
     pLayout->addWidget( pBind );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
-#else
-    connect( pBind, SIGNAL(stateChanged(int)), SLOT(slotBind(int)) );
-#endif
 
     pXRadius = new QDoubleSpinBox( this );
     pXRadius->setToolTip( tr("corner: X radius") );
@@ -168,6 +159,23 @@ LSRectangleToolBar::LSRectangleToolBar( QWidget *p )
     pLayout->addWidget( pMode );
     connect( pMode, SIGNAL(currentIndexChanged(int)), SLOT(slotMode(int)) );
 
+    {
+        pMore = new QToolButton( this );
+        pMore->setToolTip( tr("more") );
+        pMore->setText( ":" );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
+        // add popup arrow to invoke panel as a popup window
+        QMenu *pMenu = new QMenu( pMore );
+        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
+        pMenu->addAction( pWidgetAction );
+        pMore->setMenu( pMenu );
+        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+
+        pLayout->addWidget( pMore );
+    }
+
     pLayout->addStretch( 10 );
 
     connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
@@ -193,11 +201,7 @@ void LSRectangleToolBar::slotRefresh()
     pYRadius->setValue( pSetting->getYRadius() );
 }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
 void LSRectangleToolBar::slotBind( Qt::CheckState n )
-#else
-void LSRectangleToolBar::slotBind( int n )
-#endif
 {
     pSetting->setBind( n );
 }
@@ -215,6 +219,12 @@ void LSRectangleToolBar::slotXRadius( qreal n )
 void LSRectangleToolBar::slotYRadius( qreal n )
 {
     pSetting->setYRadius( n );
+}
+
+void LSRectangleToolBar::slotMore()
+{
+    SDialog dialog( this, "LSRectangle", "Rectangle" );
+    dialog.exec();
 }
 
 /****************************************************************

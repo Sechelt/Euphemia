@@ -188,11 +188,22 @@ STextToolBar::STextToolBar( QWidget *pParent )
     connect( pSize, SIGNAL(valueChanged(int)), SLOT(slotSize(int)) );
     pLayout->addWidget( pSize );
 
-    pMore = new QToolButton( this );
-    pMore->setText( ":" );
-    pMore->setToolTip( tr("more") );
-    connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
-    pLayout->addWidget( pMore );
+    {
+        pMore = new QToolButton( this );
+        pMore->setToolTip( tr("more") );
+        pMore->setText( ":" );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
+        // add popup arrow to invoke panel as a popup window
+        QMenu *pMenu = new QMenu( pMore );
+        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
+        pMenu->addAction( pWidgetAction );
+        pMore->setMenu( pMenu );
+        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+
+        pLayout->addWidget( pMore );
+    }
 
     pLayout->addStretch( 11 );
 
@@ -340,13 +351,8 @@ STextPanel::STextPanel( QWidget *pParent )
     connect( pListWidgetFont, SIGNAL(itemClicked(QListWidgetItem *)), SLOT(slotFonts(QListWidgetItem *)) );
     connect( pListWidgetFontStyle, SIGNAL(itemClicked(QListWidgetItem *)), SLOT(slotFontStyles(QListWidgetItem *)) );
     connect( pListWidgetSize, SIGNAL(itemClicked(QListWidgetItem *)), SLOT(slotSizes(QListWidgetItem *)) );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pCheckBoxStrikeOut, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotStrikeout(Qt::CheckState)) );
     connect( pCheckBoxUnderline, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotUnderline(Qt::CheckState)) );
-#else
-    connect( pCheckBoxStrikeOut, SIGNAL(stateChanged(int)), SLOT(slotStrikeout(int)) );
-    connect( pCheckBoxUnderline, SIGNAL(stateChanged(int)), SLOT(slotUnderline(int)) );
-#endif
     connect( pAlignHTextWidget,  SIGNAL(signalChanged(Qt::AlignmentFlag)), SLOT(slotAlignH(Qt::AlignmentFlag)) ); 
     connect( pAlignVTextWidget,  SIGNAL(signalChanged(Qt::AlignmentFlag)), SLOT(slotAlignV(Qt::AlignmentFlag)) ); 
     connect( pColorButton,  SIGNAL(signalChanged(QColor)), SLOT(slotColor(QColor)) ); 
@@ -368,6 +374,8 @@ void STextPanel::slotRefresh()
     pCheckBoxUnderline->setChecked( text.font.underline() );
     pAlignHTextWidget->setValue( text.nHAlign );
     pAlignVTextWidget->setValue( text.nVAlign );
+    pColorButton->setValue( text.color );
+    pBrushButton->slotRefresh( text.brush );
 }
 
 int STextPanel::getSelectedWritingSystem()

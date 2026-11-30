@@ -35,12 +35,12 @@ public:
     QSize           getSize()           { return sizeCell;      }
     S::GridSnaps    getSnap()           { return nSnap;         }
 
-    QWidget *getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *getToolBar( QWidget *pParent );
-    QWidget *getPanel( QWidget *pParent );
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getPanel( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem );
-    void doLoad( QDomElement *pdomElem );
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     bool            bVisible    = false;            // draw grid

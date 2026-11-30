@@ -82,6 +82,12 @@ QWidget *LSPage::getPanel( QWidget *pParent )
     return new LSPageWidget( pParent, Qt::Vertical );
 }
 
+void LSPage::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Page"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSPage::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSPage" );
@@ -119,13 +125,9 @@ LSPageWidget::LSPageWidget( QWidget *pParent, Qt::Orientation n )
     : QWidget( pParent )
 {
     setObjectName( "LSPageWidget" );
+    setWindowTitle( tr("Page") );
 
-    pSetting = (LSPage*)g_SSettings->getSetting( "LSPage" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [LSPage].";
-        return;
-    }
+    pSetting = (LSPage*)g_SSettings->getSetting( "LSPage" ); Q_ASSERT( pSetting );
 
     pSizeX = new QSpinBox( this );
     pSizeX->setMinimum( 2 );

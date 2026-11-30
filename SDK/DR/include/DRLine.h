@@ -85,15 +85,25 @@ public:
 
     LSLine *pLine;
 
-    QWidget *   getButton( QWidget *pParent ) override;
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getSwatch( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;    // return valid QToolBox
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getSwatch( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;    // return valid QToolBox
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    void doLoad( QDomElement *pdomElem ) override;                          // does nothing
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
+    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
 
+};
+
+class DRSLineToolBar : public LSLineToolBar
+{
+    Q_OBJECT
+public:
+    DRSLineToolBar( QWidget *pParent );
+
+protected slots:
+    virtual void slotMore() override;
 };
 
 #endif

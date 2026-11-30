@@ -43,6 +43,12 @@ QWidget *LSEllipse::getPanel( QWidget *pParent )
     return new LSEllipsePanel( pParent );
 }
 
+void LSEllipse::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Ellipse"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSEllipse::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSEllipse" );
@@ -101,12 +107,10 @@ void LSEllipseToolBar::slotBind( Qt::CheckState n )
 LSEllipsePanel::LSEllipsePanel( QWidget *p )
     : QWidget( p )
 {
-    pSetting = (LSEllipse*)g_SSettings->getSetting( "LSEllipse" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not load [LSEllipse].";
-        return;
-    }
+    setObjectName( "LSEllipsePanel" );
+    setWindowTitle( tr("Ellipse") );
+
+    pSetting = (LSEllipse*)g_SSettings->getSetting( "LSEllipse" ); Q_ASSERT( pSetting );
 
     QFormLayout *pLayout = new QFormLayout( this );
 
@@ -115,11 +119,8 @@ LSEllipsePanel::LSEllipsePanel( QWidget *p )
     pBind->setToolTip( tr("geometry: change x/y lengths the same amount to create a circle") );
     pBind->setCheckState( pSetting->getBind() ? Qt::Checked : Qt::Unchecked );
     pLayout->addRow( tr("Bind (x/y)"), pBind );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
-#else
-    connect( pBind, SIGNAL(stateChanged(int)), SLOT(slotBind(int)) );
-#endif
+
     connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
     connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }
@@ -129,11 +130,7 @@ void LSEllipsePanel::slotRefresh()
     pBind->setCheckState( pSetting->getBind() ? Qt::Checked : Qt::Unchecked );
 }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
 void LSEllipsePanel::slotBind( Qt::CheckState n )
-#else
-void LSEllipsePanel::slotBind( int n )
-#endif
 {
     pSetting->setBind( (bool)n );
 }

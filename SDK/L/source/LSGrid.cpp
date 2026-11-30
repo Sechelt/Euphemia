@@ -66,6 +66,12 @@ QWidget *LSGrid::getPanel( QWidget *pParent )
     return new LSGridWidget( pParent, Qt::Vertical );
 }
 
+void LSGrid::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Grid"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSGrid::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSGrid" );
@@ -95,13 +101,9 @@ LSGridWidget::LSGridWidget( QWidget *pParent, Qt::Orientation n )
     : QWidget( pParent )
 {
     setObjectName( "LSGridWidget" );
+    setWindowTitle( tr("Grid") );
 
-    pSetting = (LSGrid*)g_SSettings->getSetting( "LSGrid" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [LSGrid].";
-        return;
-    }
+    pSetting = (LSGrid*)g_SSettings->getSetting( "LSGrid" ); Q_ASSERT( pSetting );
 
     pType = new QComboBox( this );
     pType->addItem( tr("None"), L::GridTypeNone  );

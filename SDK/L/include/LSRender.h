@@ -37,12 +37,12 @@ public:
     int getRenderSmoothPixmapTransform()    { return nSmoothPixmapTransform;    }
     int getRenderLosslessImageRendering()   { return nLosslessImageRendering;   }
 
-    QWidget *getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *getToolBar( QWidget *pParent );
-    QWidget *getPanel( QWidget *pParent );
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getPanel( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem );
-    void doLoad( QDomElement *pdomElem );
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     // RenderHints
@@ -77,17 +77,10 @@ protected:
     QCheckBox *     pLosslessImageRendering;
 
 protected slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     void slotRenderAntialiasing( Qt::CheckState );
     void slotRenderTextAntialiasing( Qt::CheckState );
     void slotRenderSmoothPixmapTransform( Qt::CheckState );
     void slotRenderLosslessImageRendering( Qt::CheckState );
-#else
-    void slotRenderAntialiasing( int );
-    void slotRenderTextAntialiasing( int );
-    void slotRenderSmoothPixmapTransform( int );
-    void slotRenderLosslessImageRendering( int );
-#endif
 };
 
 #endif

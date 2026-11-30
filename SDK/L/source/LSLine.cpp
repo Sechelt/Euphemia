@@ -80,6 +80,12 @@ QWidget *LSLine::getSwatch( QWidget *pParent )
     return new LSLineSwatch( pParent );
 }
 
+void LSLine::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Line"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSLine::doReset()
 {
     nBegin      = nBegin2;    
@@ -118,12 +124,7 @@ LSLineButton::LSLineButton( QWidget *pParent )
 {
     setObjectName( "LSLineButton" );
 
-    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [LSLine].";
-        return;
-    }
+    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSetting );
 
     setIcon( getIcon() );
 
@@ -139,8 +140,7 @@ void LSLineButton::slotRefresh()
 
 void LSLineButton::slotClicked()
 {
-    SDialog dialog( this, "LSLine", "Line" );
-    dialog.exec();
+    pSetting->doDialog( this );
 }
 
 QPixmap LSLineButton::getIcon()
@@ -166,12 +166,7 @@ LSLineToolBar::LSLineToolBar( QWidget *pParent )
 {
     setObjectName( "LSLineToolBar" );
 
-    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [LSLine].";
-        return;
-    }
+    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSetting );
 
     QHBoxLayout *pLayout = new QHBoxLayout( this );
 
@@ -217,11 +212,17 @@ LSLineToolBar::LSLineToolBar( QWidget *pParent )
         connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
         // add popup arrow to invoke panel as a popup window
         QMenu *pMenu = new QMenu( pMore );
-        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
-        pMenu->addAction( pWidgetAction );
-        pMore->setMenu( pMenu );
-        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pMenu );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
 
         pLayout->addWidget( pMore );
     }
@@ -263,8 +264,7 @@ void LSLineToolBar::slotEndSize( qreal n )
 
 void LSLineToolBar::slotMore()
 {
-    SDialog dialog( this, "LSLine", "Pen" );
-    dialog.exec();
+    pSetting->doDialog( this );
 }
 
 /****************************************************************
@@ -273,14 +273,10 @@ void LSLineToolBar::slotMore()
 LSLinePanel::LSLinePanel( QWidget *pParent )
     : QWidget( pParent )
 {
+    setObjectName( "LSLinePanel" );
     setWindowTitle( tr("Line") );
 
-    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [LSLine].";
-        return;
-    }
+    pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSetting );
 
     pBegin = new QComboBox( this );
     pBegin->addItem( "None", LSLine::LineEndNone );

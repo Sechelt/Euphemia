@@ -50,12 +50,12 @@ public:
 
     QBrush      getTransparency()   { return brushTransparency; }
 
-    QWidget *   getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     QBrush  brushTransparency;                      /*!< brush to use to represent transparency - default is block pattern but a solid color may be easier to work with     */

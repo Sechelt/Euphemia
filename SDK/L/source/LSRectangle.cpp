@@ -75,7 +75,7 @@ QWidget *LSRectangle::getPanel( QWidget *pParent )
     return new LSRectanglePanel( pParent );
 }
 
-QWidget *LSRectangle::getPanelMax( QWidget *pParent )
+QWidget *LSRectangle::getAdditionalPanels( QWidget *pParent )
 {
     QToolBox *pToolBox = new QToolBox( pParent );
 
@@ -88,9 +88,14 @@ QWidget *LSRectangle::getPanelMax( QWidget *pParent )
     pToolBox->addItem( pSettingPen->getPanel( pToolBox ), QIcon(), "Pen" );
     pToolBox->addItem( pSettingTextFormat->getPanel( pToolBox ), QIcon(), "Text Format" );
     pToolBox->addItem( pSettingTextContent->getPanel( pToolBox ), QIcon(), "Text Content" );
-    pToolBox->addItem( getPanel( pToolBox ), QIcon(), "Rectangle" );
 
     return pToolBox;
+}
+
+void LSRectangle::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Rectangle"), getPanelDialog( nullptr ) );
+    dialog.exec();
 }
 
 void LSRectangle::doReset()
@@ -181,12 +186,17 @@ LSRectangleToolBar::LSRectangleToolBar( QWidget *p )
 
         // add popup arrow to invoke panel as a popup window
         QMenu *pMenu = new QMenu( pMore );
-        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
-        pMenu->addAction( pWidgetAction );
-        pMore->setMenu( pMenu );
-        pMore->setPopupMode( QToolButton::MenuButtonPopup );
-
+        QWidget *pPopUp = pSetting->getPanelPopUp( pMenu );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
         pLayout->addWidget( pMore );
     }
 
@@ -237,8 +247,7 @@ void LSRectangleToolBar::slotYRadius( qreal n )
 
 void LSRectangleToolBar::slotMore()
 {
-    SDialog dialog( this, "LSRectangle", "Rectangle" );
-    dialog.exec();
+    pSetting->doDialog( this );
 }
 
 /****************************************************************
@@ -247,22 +256,16 @@ void LSRectangleToolBar::slotMore()
 LSRectanglePanel::LSRectanglePanel( QWidget *p )
     : QWidget( p )
 {
-    pSetting = (LSRectangle*)g_SSettings->getSetting( "LSRectangle" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not load [LSRectangle].";
-        return;
-    }
+    setObjectName( "LSRectanglePanel" );
+    setWindowTitle( tr("Rectangle") );
+
+    pSetting = (LSRectangle*)g_SSettings->getSetting( "LSRectangle" ); Q_ASSERT( pSetting );
 
     pBind = new QCheckBox( this );
     pBind->setTristate( false );
     pBind->setToolTip( tr("geometry: change (x/y) lengths the same amount to create a square or a circle") );
     pBind->setCheckState( pSetting->getBind() ? Qt::Checked : Qt::Unchecked );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
-#else
-    connect( pBind, SIGNAL(stateChanged(int)), SLOT(slotBind(int)) );
-#endif
 
     pXRadius = new QDoubleSpinBox( this );
     pXRadius->setToolTip( tr("corner: X radius") );
@@ -322,11 +325,7 @@ void LSRectanglePanel::slotRefresh()
     }
 }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
 void LSRectanglePanel::slotBind( Qt::CheckState n )
-#else
-void LSRectanglePanel::slotBind( int n )
-#endif
 {
     pSetting->setBind( n );
 }

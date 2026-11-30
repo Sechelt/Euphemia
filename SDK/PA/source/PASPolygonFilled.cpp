@@ -43,6 +43,12 @@ QWidget *PASPolygonFilled::getPanel( QWidget *pParent )
     return new PASPolygonFilledPanel( pParent );
 }
 
+void PASPolygonFilled::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Polygon Filled"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASPolygonFilled::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASPolygonFilled" );

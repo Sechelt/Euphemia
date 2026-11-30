@@ -51,12 +51,13 @@ public:
     QString getText() { return stringText; }
     CBD::CBDText getTextFormat() { return pSettingTextFormat->getValue(); }
 
-    QWidget *   getButton( QWidget *pParent ) override;
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getSwatch( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getSwatch( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
+    virtual void doDialog( QWidget *pParent ) override;
     virtual void doReset() override;
     virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     virtual void doLoad( QDomElement *pdomElem ) override;                       
@@ -79,14 +80,23 @@ protected slots:
     void slotClicked();
 };
 
-class PASTextToolBar : public STextToolBar
+class PASTextToolBar : public QWidget
 {
     Q_OBJECT
 public:
     PASTextToolBar( QWidget *pParent );
 
+public slots:
+    void slotRefresh();
+
+protected:
+    PASText *       pSetting;
+    QLineEdit *     pLineEdit;
+    QToolButton *   pMore;
+
 protected slots:
-    virtual void slotMore() override;
+    void slotTextChanged( const QString & );
+    virtual void slotMore();
 };
 
 class PASTextPanel : public QWidget
@@ -95,13 +105,15 @@ class PASTextPanel : public QWidget
 public:
     PASTextPanel( QWidget *pParent = nullptr );
 
+public slots:
+    void slotRefresh();
+
 protected:
     PASText *   pSetting;
     QLineEdit * pLineEdit;
 
 protected slots:
     void slotTextChanged( const QString & );
-    void slotRefresh();
 };
 
 

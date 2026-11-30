@@ -81,14 +81,16 @@ class DRSRectangle : public DRSRectangleBase
 public:
     DRSRectangle();
 
-    QWidget *   getButton( QWidget *pParent ) override;
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getSwatch( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    // embrace DRSRectangleBase::LSRectangle fully
+    // bind will show up with rest so no need for DRSRectangleBase version of panel etc
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+//    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
+    virtual QWidget *   getSwatch( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    void doLoad( QDomElement *pdomElem ) override;                          // does nothing
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
+    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
 
 };
 

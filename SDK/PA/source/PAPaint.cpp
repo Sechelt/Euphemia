@@ -204,33 +204,33 @@ QWidget *PAPaint::getToolBox( QWidget *pParent )
         case ToolDrawPie:      
             break;
         case ToolDrawFreeHand:               
-            return g_SSettings->getSetting( "PASFreeHand" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASFreeHand" )->getAdditionalPanels( pParent );
         case ToolDrawSpray:               
-            return g_SSettings->getSetting( "PASSpray" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASSpray" )->getAdditionalPanels( pParent );
         case ToolDrawErase:               
             break;
         case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "LSLine" )->getAdditionalPanels( pParent );
         case ToolDrawRectangle:      
-            return g_SSettings->getSetting( "LSRectangle" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( pParent );
         case ToolDrawEllipse:        
-            return g_SSettings->getSetting( "LSEllipse" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "LSEllipse" )->getAdditionalPanels( pParent );
         case ToolDrawPolygon:        
             break;
         case ToolDrawPolyline:        
             break;
         case ToolDrawRectangleFilled:
-            return g_SSettings->getSetting( "LSRectangle" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( pParent );
         case ToolDrawEllipseFilled:  
-            return g_SSettings->getSetting( "LSEllipse" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "LSEllipse" )->getAdditionalPanels( pParent );
         case ToolDrawPolygonFilled:  
-            return g_SSettings->getSetting( "PASPolygonFilled" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASPolygonFilled" )->getAdditionalPanels( pParent );
         case ToolDrawText:
-            return g_SSettings->getSetting( "PASText" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASText" )->getAdditionalPanels( pParent );
         case ToolFillFlood:
             break;
         case ToolFillGradient:       
-            return g_SSettings->getSetting( "PASGradient" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASGradient" )->getAdditionalPanels( pParent );
         case ToolMagnifierSelection:
             break;
     }
@@ -260,7 +260,7 @@ QWidget *PAPaint::getToolBoxStack( QWidget *pParent )
     p->insertWidget( ToolDrawRectangleFilled, new QWidget( pParent ) );
     p->insertWidget( ToolDrawEllipseFilled, new QWidget( pParent ) );
     p->insertWidget( ToolDrawPolygonFilled, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawText, g_SSettings->getSetting( "PASText" )->getPanelMax( pParent ) );
+    p->insertWidget( ToolDrawText, g_SSettings->getSetting( "PASText" )->getAdditionalPanels( pParent ) );
     p->insertWidget( ToolFillFlood, new QWidget( pParent ) );
     p->insertWidget( ToolFillGradient, new QWidget( pParent ) );
 

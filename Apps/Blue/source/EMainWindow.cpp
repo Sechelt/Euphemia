@@ -1449,8 +1449,8 @@ void EMainWindow::slotSelectNone()
 
 void EMainWindow::slotBackground()
 {
-    SDialog dialog( this, "LSBackground", "Background" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "LSBackground" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotAutoCommit( bool b )
@@ -1475,32 +1475,32 @@ void EMainWindow::slotRuler( bool b )
 
 void EMainWindow::slotRenderContext()
 {
-    SDialog dialog( this, "LSRender", "Render" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "LSRender" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotPageContext()
 {
-    SDialog dialog( this, "LSPage", "Page" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "LSPage" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotGridContext()
 {
-    SDialog dialog( this, "LSGrid", "Grid" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "LSGrid" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotRulerContext()
 {
-    SDialog dialog( this, "SRuler", "Ruler" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "SRuler" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotPointerContext()
 {
-    SDialog dialog( this, "LSPointer", "Pointer" );
-    dialog.exec();
+    SSetting *pSetting = g_SSettings->getSetting( "LSPointer" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
 }
 
 void EMainWindow::slotCommit()

@@ -117,6 +117,12 @@ QWidget *STextContent::getPanel( QWidget *pParent )
     return new STextContentPanel( pParent );
 }
 
+void STextContent::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Text Content"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void STextContent::doReset()
 {
     // we always clear these
@@ -228,13 +234,20 @@ STextContentToolBar::STextContentToolBar( QWidget *pParent )
         pMore->setText( ":" );
         pMore->setToolTip( tr("more") );
         connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
         // add popup arrow to invoke panel as a popup window
         QMenu *pMenu = new QMenu( pMore );
-        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
-        pMenu->addAction( pWidgetAction );
-        pMore->setMenu( pMenu );
-        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pParent );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
         pLayout->addWidget( pMore );
     }
 
@@ -309,6 +322,9 @@ void STextContentToolBar::slotMore()
 STextContentPanel::STextContentPanel( QWidget *p )
     : QWidget( p )
 {
+    setObjectName( "STextContentPanel" );
+    setWindowTitle( tr("Text Content") );
+
     pSetting = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pSetting );
 
     QVBoxLayout *pLayoutTop = new QVBoxLayout( this );

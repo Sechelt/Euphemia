@@ -61,6 +61,12 @@ QWidget *SText::getSwatch( QWidget *pParent )
     return new STextSwatch( pParent );
 }
 
+void SText::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Text"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SText::doReset()
 {
     text = text2;
@@ -204,12 +210,17 @@ STextToolBar::STextToolBar( QWidget *pParent )
 
         // add popup arrow to invoke panel as a popup window
         QMenu *pMenu = new QMenu( pMore );
-        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
-        pMenu->addAction( pWidgetAction );
-        pMore->setMenu( pMenu );
-        pMore->setPopupMode( QToolButton::MenuButtonPopup );
-
+        QWidget *pPopUp = pSetting->getPanelPopUp( pMenu );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
         pLayout->addWidget( pMore );
     }
 
@@ -240,8 +251,7 @@ void STextToolBar::slotSize( int n )
 
 void STextToolBar::slotMore()
 {
-    SDialog dialog( this, "SText", tr("Text") );
-    dialog.exec();
+    pSetting->doDialog( this );
 }
 
 /****************************************************************
@@ -250,6 +260,9 @@ void STextToolBar::slotMore()
 STextPanel::STextPanel( QWidget *pParent )
     : QWidget( pParent )
 {
+    setObjectName( "STextPanel" );
+    setWindowTitle( tr("Text Format") );
+
     pSetting = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pSetting );
 
     text = pSetting->getValue();

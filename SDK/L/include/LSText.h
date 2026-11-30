@@ -41,12 +41,12 @@ public:
     Qt::AlignmentFlag   getHAlign()     { return nHAlign;       }
     Qt::AlignmentFlag   getVAlign()     { return nVAlign;       }
 
-    QWidget *getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *getToolBar( QWidget *pParent ) override;
-    QWidget *getPanel( QWidget *pParent ) override;
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getPanel( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     QString stringText;

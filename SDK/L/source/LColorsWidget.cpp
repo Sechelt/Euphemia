@@ -326,41 +326,34 @@ LColorsPenWidget::LColorsPenWidget( QWidget *pParent )
 {
     setObjectName( "LColorsPenWidget" );
 
-    pPen = (SPen*)g_SSettings->getSetting( "SPen" );
-    if ( pPen )
-    {
-        pen = pPen->getValue();
+    pPen = (SPen*)g_SSettings->getSetting( "SPen" ); Q_ASSERT( pPen );
+    pen = pPen->getValue();
 
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
 
-        pStyle = new WLineStyleComboBox( pen.style(), this );
-        pStyle->setToolTip( tr("pen style") );
-        pLayout->addWidget( pStyle );
-        connect( pStyle, SIGNAL(signalChanged(Qt::PenStyle)), SLOT(slotStyle(Qt::PenStyle)) );
+    pStyle = new WLineStyleComboBox( pen.style(), this );
+    pStyle->setToolTip( tr("pen style") );
+    pLayout->addWidget( pStyle );
+    connect( pStyle, SIGNAL(signalChanged(Qt::PenStyle)), SLOT(slotStyle(Qt::PenStyle)) );
 
-        pWidth = new QSpinBox( this );
-        pWidth->setToolTip( tr("pen width") );
-        pWidth->setMinimum( 0 );
-        pWidth->setMaximum( 100 );
-        pWidth->setValue( pen.width() );
-        pLayout->addWidget( pWidth );
-        connect( pWidth, SIGNAL(valueChanged(int)), SLOT(slotWidth(int)) );
+    pWidth = new QSpinBox( this );
+    pWidth->setToolTip( tr("pen width") );
+    pWidth->setMinimum( 0 );
+    pWidth->setMaximum( 100 );
+    pWidth->setValue( pen.width() );
+    pLayout->addWidget( pWidth );
+    connect( pWidth, SIGNAL(valueChanged(int)), SLOT(slotWidth(int)) );
 
-        pMore = new QToolButton( this );
-        pMore->setToolTip( tr("more") );
-        pMore->setText( ":" );
-        pLayout->addWidget( pMore );
-        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+    pMore = new QToolButton( this );
+    pMore->setToolTip( tr("more") );
+    pMore->setText( ":" );
+    pLayout->addWidget( pMore );
+    connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
 
-        pLayout->addStretch( 11 );
+    pLayout->addStretch( 11 );
 
-        connect( pPen, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
-        connect( pPen, SIGNAL(signalSync()), SLOT(slotRefresh()) );
-    }
-    else
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SPen].";
-    }
+    connect( pPen, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pPen, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }
 
 void LColorsPenWidget::slotRefresh()
@@ -384,8 +377,7 @@ void LColorsPenWidget::slotWidth( int n )
 
 void LColorsPenWidget::slotMore()
 {
-    SDialog dialog( this, "SPen", "Pen" );
-    dialog.exec();
+    pPen->doDialog( this );
 }
 
 /****************************************************************
@@ -439,7 +431,6 @@ void LColorsBrushWidget::slotStyle( Qt::BrushStyle n )
 
 void LColorsBrushWidget::slotMore()
 {
-    SDialog dialog( this, "SBrush", tr("Brush") );
-    dialog.exec();
+    pBrush->doDialog( this );
 }
 

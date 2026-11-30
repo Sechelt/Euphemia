@@ -28,12 +28,12 @@ public:
 
     bool            getBind()       { return bBind;     }
 
-    QWidget *getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *getToolBar( QWidget *pParent ) override;
-    QWidget *getPanel( QWidget *pParent ) override;
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getPanel( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     bool            bBind           = false;            /*!< true = make squares/circles                                */
@@ -83,11 +83,7 @@ public slots:
     void slotRefresh();
 
 protected slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     void slotBind( Qt::CheckState );
-#else
-    void slotBind( int );
-#endif
 
 protected:
     LSEllipse *    pSetting;

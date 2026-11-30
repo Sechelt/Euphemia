@@ -43,6 +43,12 @@ QWidget *LSBackground::getPanel( QWidget *pParent )
     return new LSBackgroundWidget( pParent, Qt::Vertical );
 }
 
+void LSBackground::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Background"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSBackground::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSBackground" );
@@ -78,13 +84,9 @@ LSBackgroundWidget::LSBackgroundWidget( QWidget *pParent, Qt::Orientation n )
     : QWidget( pParent )
 {
     setObjectName( "LSBackgroundWidget" );
+    setWindowTitle( tr("Background") );
 
-    pSetting = (LSBackground*)g_SSettings->getSetting( "LSBackground" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [LSBackground].";
-        return;
-    }
+    pSetting = (LSBackground*)g_SSettings->getSetting( "LSBackground" ); Q_ASSERT( pSetting );
 
     QBrush brush = pSetting->getTransparency();
     if ( brush.style() == Qt::NoBrush ) brush.setTextureImage( QImage(":W/Transparent") );

@@ -130,6 +130,12 @@ QWidget *LSPointer::getPanel( QWidget *pParent )
     return new LSPointerWidget( pParent, Qt::Vertical );
 }
 
+void LSPointer::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Pointer"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSPointer::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSPointer" );
@@ -180,13 +186,9 @@ LSPointerWidget::LSPointerWidget( QWidget *pParent, Qt::Orientation n )
     : QWidget( pParent )
 {
     setObjectName( "LSPointerWidget" );
+    setWindowTitle( tr("Pointer") );
 
-    pSetting = (LSPointer*)g_SSettings->getSetting( "LSPointer" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [LSPointer].";
-        return;
-    }
+    pSetting = (LSPointer*)g_SSettings->getSetting( "LSPointer" ); Q_ASSERT( pSetting );
 
     pStandard = new QComboBox( this );
     pStandard->setInsertPolicy( QComboBox::InsertAtBottom );

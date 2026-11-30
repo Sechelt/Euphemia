@@ -52,6 +52,12 @@ QWidget *SPen::getSwatch( QWidget *pParent )
     return new SPenSwatch( pParent );
 }
 
+void SPen::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Pen"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SPen::doReset()
 {
     pen = pen2;
@@ -99,19 +105,12 @@ SPenButton::SPenButton( QWidget *pParent )
 {
     setObjectName( "SPenButton" );
 
-    pPen = (SPen*)g_SSettings->getSetting( "SPen" );
-    if ( pPen )
-    {
-        setIcon( getIcon() );
+    pPen = (SPen*)g_SSettings->getSetting( "SPen" ); Q_ASSERT( pPen );
+    setIcon( getIcon() );
 
-        connect( pPen, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
-        connect( pPen, SIGNAL(signalSync()), SLOT(slotRefresh()) );
-        connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
-    }
-    else
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SPen].";
-    }
+    connect( pPen, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pPen, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+    connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
 }
 
 void SPenButton::slotRefresh()
@@ -121,8 +120,7 @@ void SPenButton::slotRefresh()
 
 void SPenButton::slotClicked()
 {
-    SDialog dialog( this, "SPen", "Pen" );
-    dialog.exec();
+    pPen->doDialog( this );
 }
 
 QPixmap SPenButton::getIcon()
@@ -173,12 +171,17 @@ SPenToolBar::SPenToolBar( QWidget *pParent )
 
             // add popup arrow to invoke panel as a popup window
             QMenu *pMenu = new QMenu( pMore );
-            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-            pWidgetAction->setDefaultWidget( pPen->getPanel( pMenu ) );
-            pMenu->addAction( pWidgetAction );
-            pMore->setMenu( pMenu );
-            pMore->setPopupMode( QToolButton::MenuButtonPopup );
-
+            QWidget *pPopUp = pPen->getPanelPopUp( pMenu );
+            if ( pPopUp )
+            {
+                QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+                pWidgetAction->setDefaultWidget( pPopUp );
+                pMenu->addAction( pWidgetAction );
+                pMore->setMenu( pMenu );
+                pMore->setPopupMode( QToolButton::MenuButtonPopup );
+            }
+            else
+                delete pMenu;
             pLayout->addWidget( pMore );
         }
 
@@ -221,8 +224,7 @@ void SPenToolBar::slotWidth( int n )
 
 void SPenToolBar::slotMore()
 {
-    SDialog dialog( this, "SPen", "Pen" );
-    dialog.exec();
+    pPen->doDialog( this );
 }
 
 /****************************************************************

@@ -32,21 +32,9 @@ QWidget *SSetting::getPanel( QWidget * )
     return nullptr;
 }
 
-QWidget *SSetting::getPanelMax( QWidget *pParent )
+QWidget *SSetting::getAdditionalPanels( QWidget * )
 {
-    // default to panel + swatch but many may return a qtoolbox to handle a lot of settings
-    QWidget *p = new QWidget( pParent );
-    QWidget *pPanel = getPanel( p );
-    if ( !pPanel ) return p;
-    QVBoxLayout *pLayout = new QVBoxLayout( p );
-    pLayout->addWidget( pPanel );
-    QWidget *pSwatch = getSwatch( p );
-    if ( pSwatch )
-    {
-        pLayout->addWidget( pSwatch );
-//        pLayout->addStretch( 10 );
-    }
-    return p;
+    return nullptr;
 }
 
 QWidget *SSetting::getSwatch( QWidget * )
@@ -54,36 +42,44 @@ QWidget *SSetting::getSwatch( QWidget * )
     return nullptr;
 }
 
-void SSetting::doDialog( QWidget *pParent, bool bThis )
+QWidget *SSetting::getPanelPopUp( QWidget *pParent )
 {
-    // NOTE: Default is to use the className as the key and as the window title.
-    //
-    //       Assumes that the toolbar/panel/swatch are autonomous in that they each 
-    //       use the setting object directly for read/write/refresh. 
-    //
-    //       You should override if you want something else. 
-
-    if ( bThis )
-    {
-        SDialog dialog( pParent, this );
-        dialog.exec();
-    }
-    else
-    {
-        SDialog dialog( pParent, metaObject()->className() );
-        dialog.exec();
-    }
+    return getPanel( pParent );
 }
 
-void SSetting::doDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel )
+QWidget *SSetting::getPanelDialog( QWidget *pParent )
 {
-    SDialog dialog( pParent, stringKey, stringTitle, pPanel );
-    dialog.exec();
+    //
+    QWidget *pPanel = getPanel( pParent );
+    //
+    QWidget *pPanels = getAdditionalPanels( pParent );
+    // empty!
+    if ( !pPanel && !pPanels ) return nullptr;
+
+    if ( !pPanel ) return pPanels;
+    if ( !pPanels ) return pPanel;
+
+    // put it together
+    if ( pPanels->inherits( "QToolBox" ) )
+    {
+        // add panel to 'additional' tool box
+        QToolBox *pToolBox = (QToolBox*)pPanels;
+        pToolBox->insertItem( 0, pPanel, QIcon(), ( pPanel->windowTitle().isEmpty() ? tr("Panel") : pPanel->windowTitle() ) );
+        return pToolBox;
+    }
+
+    // add both to a new tool box (this could be QVBoxLayout based widget but tool box to be more consistent)
+    // derived class can override to get different result
+    QToolBox *pToolBox = new QToolBox( pParent );
+    pToolBox->addItem( pPanel, ( pPanel->windowTitle().isEmpty() ? tr("Panel") : pPanel->windowTitle() ) );
+    pToolBox->addItem( pPanels, ( pPanels->windowTitle().isEmpty() ? tr("Additional") : pPanels->windowTitle() ) );
+    return pToolBox;
 }
 
 /****************************************************************
  * SDialog
  ****************************************************************/
+/*
 SDialog::SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle )
     : QDialog( pParent )
 {
@@ -94,7 +90,7 @@ SDialog::SDialog( QWidget *pParent, const QString &stringKey, const QString &str
     QVBoxLayout *pLayoutTop = new QVBoxLayout( this );
     {
         SSetting *pSetting = g_SSettings->getSetting( stringKey ); Q_ASSERT( pSetting );
-        QWidget *pPanel = pSetting->getPanelMax( this );
+        QWidget *pPanel = pSetting->getAdditionalPanels( this );
         pLayoutTop->addWidget( pPanel );
     }
 
@@ -118,7 +114,7 @@ SDialog::SDialog( QWidget *pParent, SSetting *pSetting, const QString &stringTit
 
     QVBoxLayout *pLayoutTop = new QVBoxLayout( this );
     {
-        QWidget *pPanel = pSetting->getPanelMax( this );
+        QWidget *pPanel = pSetting->getAdditionalPanels( this );
         pLayoutTop->addWidget( pPanel );
     }
 
@@ -130,6 +126,7 @@ SDialog::SDialog( QWidget *pParent, SSetting *pSetting, const QString &stringTit
 
     doLoadState();
 }
+*/
 
 SDialog::SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel /* we take ownership of this */ )
     : QDialog( pParent )

@@ -50,6 +50,12 @@ QWidget *PASSpray::getPanel( QWidget *pParent )
     return new PASSprayPanel( pParent );
 }
 
+void PASSpray::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Spray"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASSpray::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASSpray" );

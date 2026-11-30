@@ -755,14 +755,19 @@ QWidget *DRSObject::getPanel( QWidget *pParent )
     return pTextContent->getPanel( pParent );
 }
 
-QWidget *DRSObject::getPanelMax( QWidget *pParent )
+QWidget *DRSObject::getAdditionalPanels( QWidget *pParent )
 {
     QToolBox *p = new QToolBox( pParent );
-    p->addItem( pTextContent->getPanel( p ), QIcon(), "Text Content" );
     p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
     p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
     p->addItem( pBrush->getPanel( p ), QIcon(), "Brush" );
     return p;
+}
+
+void DRSObject::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Object"), getPanelDialog( nullptr ) );
+    dialog.exec();
 }
 
 void DRSObject::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

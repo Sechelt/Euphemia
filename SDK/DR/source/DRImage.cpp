@@ -192,9 +192,9 @@ QWidget *DRSImage::getSwatch( QWidget *pParent )
     return new DRSImageSwatch( pParent );
 }
 
-QWidget *DRSImage::getPanelMax( QWidget *pParent )
+QWidget *DRSImage::getAdditionalPanels( QWidget *pParent )
 {
-    QWidget *pWidget = DRSRectangleBase::getPanelMax( pParent );
+    QWidget *pWidget = DRSRectangleBase::getAdditionalPanels( pParent );
     Q_ASSERT( pWidget );
     Q_ASSERT( pWidget->inherits( "QToolBox" ) );
     QToolBox *pToolBox = (QToolBox*)pWidget;

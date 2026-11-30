@@ -63,6 +63,12 @@ QWidget *PASFreeHand::getPanel( QWidget *pParent )
     return new PASFreeHandPanel( pParent );
 }
 
+void PASFreeHand::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("FreeHand"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASFreeHand::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASFreeHand" );

@@ -48,6 +48,12 @@ QWidget *PASGradient::getPanel( QWidget *pParent )
     return new PASGradientPanel( pParent );
 }
 
+void PASGradient::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Gradient"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASGradient::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASGradient" );

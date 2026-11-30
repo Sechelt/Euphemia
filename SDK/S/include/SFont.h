@@ -33,13 +33,14 @@ public:
     void setSelected( const QFont & ); 
 
     QFont       getValue() { return font; }
-    QWidget *   getButton( QWidget *pParent ) override;
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getSwatch( QWidget *pParent ) override;
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getSwatch( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     QFont font;               // current 

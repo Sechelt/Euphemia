@@ -35,14 +35,15 @@ public:
     void setSelected( const CBD::CBDText & );
 
     CBD::CBDText    getValue() { return text; }
-    QWidget *       getButton( QWidget *pParent ) override;
-    QWidget *       getToolBar( QWidget *pParent ) override;
-    QWidget *       getPanel( QWidget *pParent ) override;
-    QWidget *       getSwatch( QWidget *pParent ) override;
+    virtual QWidget *       getButton( QWidget *pParent ) override;
+    virtual QWidget *       getToolBar( QWidget *pParent ) override;
+    virtual QWidget *       getPanel( QWidget *pParent ) override;
+    virtual QWidget *       getSwatch( QWidget *pParent ) override;
 
+    virtual void doDialog( QWidget *pParent ) override;
     virtual void doReset() override;
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     // values last set by a object

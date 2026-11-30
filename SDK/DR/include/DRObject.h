@@ -176,12 +176,13 @@ public:
     SText *         pTextFormat;
     STextContent *  pTextContent;
 
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    void doLoad( QDomElement *pdomElem ) override;                          // does nothing
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
+    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
 
 };
 

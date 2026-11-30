@@ -164,11 +164,15 @@ QWidget *PASText::getSwatch( QWidget *pParent )
     return pSettingTextFormat->getSwatch( pParent );
 }
 
-QWidget *PASText::getPanelMax( QWidget *pParent )
+QWidget *PASText::getAdditionalPanels( QWidget *pParent )
 {
-    QToolBox *p = new QToolBox( pParent );
-    p->addItem( new PASTextPanel( pParent ), QIcon(), "Text" );
-    return p;
+    return pSettingTextFormat->getAdditionalPanels( pParent );
+}
+
+void PASText::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Text"), getPanelDialog( nullptr ) );
+    dialog.exec();
 }
 
 void PASText::doReset()
@@ -217,9 +221,60 @@ void PASTextButton::slotClicked()
  * PASTextToolBar
  ****************************************************************/
 PASTextToolBar::PASTextToolBar( QWidget *pParent )
-    : STextToolBar( pParent )
+    : QWidget( pParent )
 {
     setObjectName( "PASTextToolBar" );
+
+    pSetting = (PASText*)g_SSettings->getSetting( "PASText" ); Q_ASSERT( pSetting );
+
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
+
+    pLayout->addWidget( new QLabel( tr("Text:"), this ) );
+
+    {
+        pLineEdit = new QLineEdit( this );
+        pLineEdit->setText( pSetting->getText() );
+        connect( pLineEdit, SIGNAL(textChanged(const QString &)), SLOT(slotTextChanged(const QString &)) );
+        pLayout->addWidget( pLineEdit );
+    }
+
+    {
+        pMore = new QToolButton( this );
+        pMore->setToolTip( tr("more") );
+        pMore->setText( ":" );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
+        QMenu *pMenu = new QMenu( pMore );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pMenu );
+        if ( pPopUp )
+        {
+            // add popup arrow to invoke panel as a popup window
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
+
+        pLayout->addWidget( pMore );
+    }
+
+    pLayout->addStretch( 11 );
+
+    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void PASTextToolBar::slotRefresh()
+{
+    pLineEdit->setText( pSetting->getText() );
+}
+
+void PASTextToolBar::slotTextChanged( const QString &t )
+{
+    pSetting->setText( t );
 }
 
 void PASTextToolBar::slotMore()
@@ -242,10 +297,14 @@ PASTextPanel::PASTextPanel( QWidget *pParent )
 
     QVBoxLayout *pLayoutRows = new QVBoxLayout( this );
 
-    pLineEdit = new QLineEdit( this );
-    pLineEdit->setText( pSetting->getText() );
-    connect( pLineEdit, SIGNAL(textChanged(const QString &)), SLOT(slotTextChanged(const QString &)) );
-    pLayoutRows->addWidget( pLineEdit );
+    {
+        QFormLayout *pLayout = new QFormLayout();
+        pLineEdit = new QLineEdit( this );
+        pLineEdit->setText( pSetting->getText() );
+        connect( pLineEdit, SIGNAL(textChanged(const QString &)), SLOT(slotTextChanged(const QString &)) );
+        pLayout->addRow( new QLabel( tr("Text:"), this ), pLineEdit );
+        pLayoutRows->addLayout( pLayout );
+    }
 
     pLayoutRows->addWidget( new STextPanel( pParent ) );
 
@@ -253,14 +312,14 @@ PASTextPanel::PASTextPanel( QWidget *pParent )
     connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }
 
-void PASTextPanel::slotTextChanged( const QString &t )
-{
-    pSetting->setText( t );
-}
-
 void PASTextPanel::slotRefresh()
 {
     pLineEdit->setText( pSetting->getText() );
+}
+
+void PASTextPanel::slotTextChanged( const QString &t )
+{
+    pSetting->setText( t );
 }
 
 

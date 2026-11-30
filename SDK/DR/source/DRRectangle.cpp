@@ -325,19 +325,20 @@ QWidget *DRSRectangle::getPanel( QWidget *pParent )
     return pRectangle->getPanel( pParent );
 }
 
-QWidget *DRSRectangle::getSwatch( QWidget *pParent )
+/*
+QWidget *DRSRectangle::getAdditionalPanels( QWidget *pParent )
 {
-    return pRectangle->getSwatch( pParent );
-}
-
-QWidget *DRSRectangle::getPanelMax( QWidget *pParent )
-{
-    QWidget *pWidget = DRSObject::getPanelMax( pParent );
+    QWidget *pWidget = DRSObject::getAdditionalPanels( pParent );
     Q_ASSERT( pWidget );
     Q_ASSERT( pWidget->inherits( "QToolBox" ) );
     QToolBox *pToolBox = (QToolBox*)pWidget;
-    pToolBox->insertItem( 0, pRectangle->getPanel( pToolBox ), QIcon(), "Rectangle" );
+    pToolBox->insertItem( 0, pTextContent->getPanel( pToolBox ), QIcon(), "Text Content" );
     return pWidget;
+}
+*/
+QWidget *DRSRectangle::getSwatch( QWidget *pParent )
+{
+    return pRectangle->getSwatch( pParent );
 }
 
 void DRSRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

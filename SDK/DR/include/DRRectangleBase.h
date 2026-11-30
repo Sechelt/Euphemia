@@ -74,7 +74,7 @@ protected slots:
  * 
  * This does not contain its own settings - just brings in some useful settings from elsewhere.
  * Does not use all properties (ie Radius in \sa LSRectangle) and these are not shown in the
- * control widgets create here.
+ * control widgets created here.
  * 
  * \author pharvey (2026-11-23)
  */
@@ -86,12 +86,12 @@ public:
 
     LSRectangle *pRectangle;        /*!< we just use bBind here */
 
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    void doLoad( QDomElement *pdomElem ) override;                          // does nothing
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
+    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
 
 };
 
@@ -125,11 +125,7 @@ public slots:
     void slotRefresh();
 
 protected slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     void slotBind( Qt::CheckState );
-#else
-    void slotBind( int );
-#endif
 
 protected:
     DRSRectangleBase *    pSetting;

@@ -31,12 +31,12 @@ public:
     QPainter::CompositionMode   getCompositionMode()    { return nCompositionMode;  }
     bool                        getStamp()              { return bStamp;            }
 
-    QWidget *getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *getToolBar( QWidget *pParent );
-    QWidget *getPanel( QWidget *pParent );
+    virtual QWidget *getToolBar( QWidget *pParent )override;
+    virtual QWidget *getPanel( QWidget *pParent )override;
 
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem );
-    void doLoad( QDomElement *pdomElem );
+    virtual void doDialog( QWidget *pParent ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )override;
+    virtual void doLoad( QDomElement *pdomElem )override;
 
 protected:
     QPainter::CompositionMode nCompositionMode = QPainter::CompositionMode_SourceOver;

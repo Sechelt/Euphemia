@@ -58,6 +58,12 @@ QWidget *PASErase::getPanel( QWidget *pParent )
     return new PASErasePanel( pParent );
 }
 
+void PASErase::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Erase"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASErase::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASErase" );

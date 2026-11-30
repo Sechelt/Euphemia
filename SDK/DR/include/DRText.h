@@ -22,6 +22,10 @@ class DRSText;
  * 
  * This dumbs-down DRRectangleBase to display text only - no rect. 
  * 
+ * NEED TO HAVE THE DERIVED FROM DRObject TO AVOID bBind ETC BEING CHANGED ON US
+ * IE IN A MULTI OBJECT SELECT WITH Drrectangle AS THE PREFERRED OBJECT
+ * 
+ * 
  * \author pharvey (2026-11-23)
  */
 class DRText : public DRRectangleBase
@@ -38,6 +42,9 @@ protected:
     virtual void doDraw( QPainter * ) override;
     virtual void doConnectSettings() override;
     virtual void doDisconnectSettings() override;
+
+protected slots:
+    virtual void slotRefreshRectangle() override;
 };
 
 /*!
@@ -57,11 +64,14 @@ public:
     SText *         pText;
     STextContent *  pTextContent;
 
-    QWidget *   getButton( QWidget *pParent ) override;
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    // no need for DRSRectangle, DRSRectangleBase, or even DRSObject stuff here
+    // we just use SText and STextContent
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
+    virtual void doDialog( QWidget *pParent ) override;
     virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     virtual void doLoad( QDomElement *pdomElem ) override;                       
 };

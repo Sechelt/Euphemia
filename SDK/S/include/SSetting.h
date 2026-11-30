@@ -79,6 +79,10 @@ public:
     /*!
      * \brief Get a button that can be used, for example, to invoke a dialog from a tool bar.
      * 
+     * In some cases this *is* the tool bar.
+     * 
+     * DEFAULT: nullptr
+     * 
      * \author pharvey (2026-11-27)
      * 
      * \param pParent 
@@ -89,9 +93,12 @@ public:
     /*!
      * \brief Get a widget that can be used in a tool bar.
      * 
-     * This widget should contain 1-3 most needed properties and a button to invoke a dialog as may be needed.
+     * This widget should contain 1-3 most needed properties and a button to invoke a dialog and popup as may be needed.
      * The properties are usually just from this setting class.
      * This should be suitable for a tool bar; tool bar height and horizontal layout.
+     * This should complement \sa getPanelDialog, \sa getPanelPopUp. 
+     * 
+     * DEFAULT: nullptr
      * 
      * \author pharvey (2026-11-27)
      * 
@@ -101,11 +108,26 @@ public:
      */
     virtual QWidget *   getToolBar( QWidget *pParent );
     /*!
+     * \brief Get the panel for this class.
+     * 
+     * As a guide - only includes properties introduced in this class.
+     * This should complement \sa getAdditionalPanels.
+     * 
+     * \author pharvey (2026-11-30)
+     * 
+     * \param pParent 
+     * 
+     * \return QWidget* 
+     */
+    virtual QWidget *   getPanel( QWidget *pParent );
+    /*!
      * \brief Get a widget that can be used in, for example, a popup.
      * 
      * This typically contains the tool bar properties and more.
-     * The properties are usually just from this setting class.
+     * The properties are usually just from this setting class but may be more.
      * This should use a vertical layout - often a form.
+     * 
+     * DEFAULT: returns \sa getPanel.
      * 
      * \author pharvey (2026-11-27)
      * 
@@ -113,12 +135,26 @@ public:
      * 
      * \return QWidget* will be a nullptr if not supported
      */
-    virtual QWidget *   getPanel( QWidget *pParent );
+    virtual QWidget *   getPanelPopUp( QWidget *pParent );
+    /*!
+     * \brief Get a widget for use in a dialog.
+     * 
+     * DEFAULT: Combines \sa getPanel and \sa getAdditionalPanels.
+     * 
+     * \author pharvey (2026-11-30)
+     * 
+     * \param pParent 
+     * 
+     * \return QWidget* 
+     */
+    virtual QWidget *   getPanelDialog( QWidget *pParent );
     /*!
      * \brief Get a widget that shows an example.
      * 
      * This is may be used as a compliment to the panel.
      * The best example of this is example text when selecting a; font, font colors, etc.
+     * 
+     * DEFAULT: nullptr
      * 
      * \author pharvey (2026-11-27)
      * 
@@ -128,9 +164,12 @@ public:
      */
     virtual QWidget *   getSwatch( QWidget *pParent );
     /*!
-     * \brief Get a widget which shows the panel from this class but also panels from related setting objects.
+     * \brief Get a widget which shows panels from related setting objects.
      * 
      * This can be, but does not have to be, a QToolBox with panel widgets.
+     * Should NOT include the panel for this class.
+     * 
+     * DEFAULT: nullptr
      * 
      * \author pharvey (2026-11-27)
      * 
@@ -138,7 +177,7 @@ public:
      * 
      * \return QWidget* will be a nullptr if not supported
      */
-    virtual QWidget *   getPanelMax( QWidget *pParent );
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent );
     /*!
      * \brief Reset values.
      * 
@@ -152,24 +191,23 @@ public:
      * 
      * \note Use SSettings::doLoad to reset to startup context.
      * 
+     * DEFAULT: noop
+     * 
      * \author pharvey (2026-11-29)
      */
     virtual void doReset() {}
     /*!
      * \brief Invoke a dialog.
      * 
-     * The dialog will contain widget from getPanelMax or getPanel+getSwatch or specified panel.
-     * The panel widget will come from this (or derived) class or be provided.
+     * The dialog will contain \sa getPanelDialog.
      * 
      * \sa SDialog
      * 
      * \author pharvey (2026-11-27)
      * 
-     * \param pParent 
-     * \param bThis   
+     * \param pParent       parent widget 
      */
-    virtual void doDialog( QWidget *pParent, bool bThis = false );
-    virtual void doDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel );
+    virtual void doDialog( QWidget *pParent ) = 0;
     /*!
      * \brief These are used to save/load the properties for this class.
      * 
@@ -212,8 +250,8 @@ class SDialog : public QDialog
 {
     Q_OBJECT
 public:
-    SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle = QString() );
-    SDialog( QWidget *pParent, SSetting *pSetting, const QString &stringTitle = QString() );
+//    SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle = QString() );
+//    SDialog( QWidget *pParent, SSetting *pSetting, const QString &stringTitle = QString() );
     SDialog( QWidget *pParent, const QString &stringKey, const QString &stringTitle, QWidget *pPanel );
     ~SDialog();
 

@@ -64,6 +64,12 @@ QWidget *LSGeneral::getPanel( QWidget *pParent )
     return new LSGeneralWidget( pParent, Qt::Vertical );
 }
 
+void LSGeneral::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("General"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSGeneral::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSGeneral" );
@@ -91,6 +97,7 @@ LSGeneralWidget::LSGeneralWidget( QWidget *pParent, Qt::Orientation n )
     : QWidget( pParent )
 {
     setObjectName( "LSGeneralWidget" );
+    setWindowTitle( tr("General") );
 
     pSetting = (LSGeneral*)g_SSettings->getSetting( "LSGeneral" ); Q_ASSERT( pSetting );
 

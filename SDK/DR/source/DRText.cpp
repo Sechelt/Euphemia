@@ -21,6 +21,8 @@ DRText::DRText( DRDraw *pCanvas, const QPointF &pointPos )
 {
     // We want to use the single global DRSText - not a local instantiation.
     pSettingText = (DRSText*)g_SSettings->getSetting( "DRSText" ); Q_ASSERT( pSettingText );
+
+    bBind = false; // never bind - settings will also avoid presenting this
 }
 
 QPixmap DRText::getIcon()
@@ -75,6 +77,11 @@ void DRText::doDisconnectSettings()
     DRObject::doDisconnectSettings();
 }
 
+void DRText::slotRefreshRectangle()
+{
+    // we do not factor in things like; radius or bind - so nothing to do here
+}
+
 DRSText::DRSText()
 {
     pText        = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pText );
@@ -96,13 +103,17 @@ QWidget *DRSText::getPanel( QWidget *pParent )
     return pTextContent->getPanel( pParent );
 }
 
-QWidget *DRSText::getPanelMax( QWidget *pParent )
+QWidget *DRSText::getAdditionalPanels( QWidget *pParent )
 {
     QToolBox *p = new QToolBox( pParent );
-    p->addItem( pTextContent->getPanel( p ), QIcon(), "Content" );
     p->addItem( pText->getPanel( p ), QIcon(), "Format" );
-    p->addItem( new DRSRectangleBasePanel( p ), QIcon(), "Rectangle" );
     return p;
+}
+
+void DRSText::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Text"), getPanelDialog( nullptr ) );
+    dialog.exec();
 }
 
 void DRSText::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

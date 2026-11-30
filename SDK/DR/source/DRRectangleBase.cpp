@@ -309,13 +309,13 @@ QWidget *DRSRectangleBase::getPanel( QWidget *pParent )
     return new DRSRectangleBasePanel( pParent );
 }
 
-QWidget *DRSRectangleBase::getPanelMax( QWidget *pParent )
+QWidget *DRSRectangleBase::getAdditionalPanels( QWidget *pParent )
 {
-    QWidget *pWidget = DRSObject::getPanelMax( pParent );
+    QWidget *pWidget = DRSObject::getAdditionalPanels( pParent );
     Q_ASSERT( pWidget );
     Q_ASSERT( pWidget->inherits( "QToolBox" ) );
     QToolBox *pToolBox = (QToolBox*)pWidget;
-    pToolBox->insertItem( 0, new DRSRectangleBasePanel( pToolBox ), QIcon(), "Rectangle" );
+    pToolBox->insertItem( 0, pTextContent->getPanel( pToolBox ), QIcon(), "Text Content" );
     return pWidget;
 }
 
@@ -356,11 +356,17 @@ DRSRectangleBaseToolBar::DRSRectangleBaseToolBar( QWidget *p )
         connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
         // add popup arrow to invoke panel as a popup window
         QMenu *pMenu = new QMenu( pMore );
-        QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
-        pWidgetAction->setDefaultWidget( pSetting->getPanel( pMenu ) );
-        pMenu->addAction( pWidgetAction );
-        pMore->setMenu( pMenu );
-        pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pMenu );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
         pLayout->addWidget( pMore );
     }
 
@@ -392,6 +398,9 @@ void DRSRectangleBaseToolBar::slotMore()
 DRSRectangleBasePanel::DRSRectangleBasePanel( QWidget *p )
     : QWidget( p )
 {
+    setObjectName( "DRSRectangleBasePanel" );
+    setWindowTitle( tr("Object") );
+
     pSetting = (DRSRectangleBase*)g_SSettings->getSetting( "DRSRectangleBase" ); Q_ASSERT( pSetting );
 
     QFormLayout *pLayout = new QFormLayout( this );
@@ -402,6 +411,7 @@ DRSRectangleBasePanel::DRSRectangleBasePanel( QWidget *p )
     pBind->setCheckState( pSetting->pRectangle->getBind() ? Qt::Checked : Qt::Unchecked );
     pLayout->addRow( tr("Bind (x/y)"), pBind );
     connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
+
     connect( pSetting->pRectangle, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
     connect( pSetting->pRectangle, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }

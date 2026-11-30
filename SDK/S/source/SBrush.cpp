@@ -52,6 +52,12 @@ QWidget *SBrush::getSwatch( QWidget *pParent )
     return new SBrushSwatch( pParent );
 }
 
+void SBrush::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Brush"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SBrush::doReset()
 {
     brush = brush2;
@@ -116,8 +122,7 @@ void SBrushButton::slotRefresh()
 
 void SBrushButton::slotClicked()
 {
-    SDialog dialog( this, "SBrush", "Brush" );
-    dialog.exec();
+    pBrush->doDialog( this );
 }
 
 QPixmap SBrushButton::getIcon()
@@ -219,8 +224,7 @@ void SBrushToolBar::slotImage()
 
 void SBrushToolBar::slotMore()
 {
-    SDialog dialog( this, "SBrush", tr("Brush") );
-    dialog.exec();
+    pSettingsBrush->doDialog( this );
 }
 
 /****************************************************************

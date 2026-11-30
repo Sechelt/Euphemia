@@ -1387,12 +1387,12 @@ void DDiagram::mouseReleaseObjects( QGraphicsSceneMouseEvent *pEvent )
 
 void DDiagram::slotSettingGrid()
 {
-    pGrid->doDialog( getEditorWidgetParent(), true );
+    pGrid->doDialog( getEditorWidgetParent() );
 }
 
 void DDiagram::slotSettingRuler()
 {
-    pRuler->doDialog( getEditorWidgetParent(), true );
+    pRuler->doDialog( getEditorWidgetParent() );
 }
 
 bool DDiagram::slotOpenEditor()

@@ -51,6 +51,12 @@ QWidget *SRuler::getPanel( QWidget *pParent )
     return new SRulerWidget( this, pParent, Qt::Vertical );
 }
 
+void SRuler::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Ruler"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SRuler::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
     QDomElement domElemThis = pdomDoc->createElement( "SRuler" );

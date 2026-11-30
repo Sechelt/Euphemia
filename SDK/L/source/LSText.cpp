@@ -63,6 +63,12 @@ QWidget *LSText::getPanel( QWidget *pParent )
     return new LSTextPanel( pParent, Qt::Vertical );
 }
 
+void LSText::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Text"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSText::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSText" );
@@ -103,12 +109,10 @@ void LSText::doLoad( QDomElement *pdomElem )
 LSTextPanel::LSTextPanel( QWidget *p, Qt::Orientation nOrientation )
     : QWidget( p )
 {
-    pSetting = (LSText*)g_SSettings->getSetting( "LSText" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [LSText].";
-        return;
-    }
+    setObjectName( "LSTextPanel" );
+    setWindowTitle( tr("Text") );
+
+    pSetting = (LSText*)g_SSettings->getSetting( "LSText" ); Q_ASSERT( pSetting );
 
     // create widgets
     SFontToolBar *  pFontToolBar    = nullptr;

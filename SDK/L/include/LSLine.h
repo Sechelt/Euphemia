@@ -48,14 +48,15 @@ public:
     qreal           getBeginSize()  { return nBeginSize;    }
     qreal           getEndSize()    { return nEndSize;      }
 
-    QWidget *   getButton( QWidget *pParent );
-    QWidget *   getToolBar( QWidget *pParent );
-    QWidget *   getPanel( QWidget *pParent );
-    QWidget *   getSwatch( QWidget *pParent );
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getSwatch( QWidget *pParent ) override;
 
+    virtual void doDialog( QWidget *pParent ) override;
     virtual void doReset() override;
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem );
-    void doLoad( QDomElement *pdomElem );
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     // values last set by a object
@@ -123,7 +124,7 @@ protected slots:
     void slotEnd( int );
     void slotBeginSize( qreal n );
     void slotEndSize( qreal n );
-    void slotMore();
+    virtual void slotMore();
 };
 
 /*!

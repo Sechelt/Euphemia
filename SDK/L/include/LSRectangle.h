@@ -38,14 +38,14 @@ public:
     qreal           getXRadius()    { return nXRadius;  }   
     qreal           getYRadius()    { return nYRadius;  }   
 
-    QWidget *   getButton( QWidget * /* pParent */ ) { return nullptr; }
-    QWidget *   getToolBar( QWidget *pParent ) override;
-    QWidget *   getPanel( QWidget *pParent ) override;
-    QWidget *   getPanelMax( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
+    virtual void doDialog( QWidget *pParent ) override;
     virtual void doReset() override;
-    void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    void doLoad( QDomElement *pdomElem ) override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
     // values last set by a object
@@ -112,11 +112,7 @@ public slots:
     void slotRefresh();
 
 protected slots:
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     void slotBind( Qt::CheckState );
-#else
-    void slotBind( int );
-#endif
     void slotMode( int );
     void slotXRadius( qreal );
     void slotYRadius( qreal );

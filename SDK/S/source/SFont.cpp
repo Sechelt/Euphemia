@@ -51,6 +51,12 @@ QWidget *SFont::getSwatch( QWidget *pParent )
     return new SFontSwatch( pParent );
 }
 
+void SFont::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Font"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SFont::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
     QDomElement domElemThis = pdomDoc->createElement( "SFont" );
@@ -91,19 +97,12 @@ SFontButton::SFontButton( QWidget *pParent )
 {
     setObjectName( "SFontButton" );
 
-    pFont = (SFont*)g_SSettings->getSetting( "SFont" );
-    if ( pFont )
-    {
-        setIcon( getIcon() );
+    pFont = (SFont*)g_SSettings->getSetting( "SFont" ); Q_ASSERT( pFont );
+    setIcon( getIcon() );
 
-        connect( pFont, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
-        connect( pFont, SIGNAL(signalSync()), SLOT(slotRefresh()) );
-        connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
-    }
-    else
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SFont].";
-    }
+    connect( pFont, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pFont, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+    connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
 }
 
 void SFontButton::slotRefresh()
@@ -113,8 +112,7 @@ void SFontButton::slotRefresh()
 
 void SFontButton::slotClicked()
 {
-    SDialog dialog( this, "SFont", "Font" );
-    dialog.exec();
+    pFont->doDialog( this );
 }
 
 QPixmap SFontButton::getIcon()
@@ -195,8 +193,7 @@ void SFontToolBar::slotSize( int n )
 
 void SFontToolBar::slotMore()
 {
-    SDialog dialog( this, "SFont", tr("Font") );
-    dialog.exec();
+    pSetting->doDialog( this );
 }
 
 /****************************************************************

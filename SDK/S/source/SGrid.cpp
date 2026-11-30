@@ -72,6 +72,12 @@ QWidget *SGrid::getPanel( QWidget *pParent )
     return new SGridWidget( pParent, Qt::Vertical, this );
 }
 
+void SGrid::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Grid"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void SGrid::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "SGrid" );

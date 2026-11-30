@@ -66,6 +66,12 @@ QWidget *LSImage::getPanel( QWidget *pParent )
     return new LSImageWidget( pParent, Qt::Vertical );
 }
 
+void LSImage::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Image"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void LSImage::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "LSImage" );
@@ -92,12 +98,10 @@ void LSImage::doLoad( QDomElement *pdomElem )
 LSImageWidget::LSImageWidget( QWidget *p, Qt::Orientation n )
     : QWidget( p )
 {
-    pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not load [LSImage].";
-        return;
-    }
+    setObjectName( "LSImageWidget" );
+    setWindowTitle( tr("Image") );
+
+    pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" ); Q_ASSERT( pSetting );
 
     // nImageConversion
     pColorMode = new QComboBox( this );

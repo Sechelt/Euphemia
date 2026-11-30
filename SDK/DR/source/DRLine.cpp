@@ -371,7 +371,7 @@ QWidget *DRSLine::getButton( QWidget *pParent )
 
 QWidget *DRSLine::getToolBar( QWidget *pParent )
 {
-    return pLine->getToolBar( pParent );
+    return new DRSLineToolBar( pParent );
 }
 
 QWidget *DRSLine::getPanel( QWidget *pParent )
@@ -384,13 +384,12 @@ QWidget *DRSLine::getSwatch( QWidget *pParent )
     return pLine->getSwatch( pParent );
 }
 
-QWidget *DRSLine::getPanelMax( QWidget *pParent )
+QWidget *DRSLine::getAdditionalPanels( QWidget *pParent )
 {
     QToolBox *p = new QToolBox( pParent );
     p->addItem( pTextContent->getPanel( p ), QIcon(), "Text Content" );
     p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
     p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
-    p->addItem( pLine->getPanel( p ), QIcon(), "Line" );
     return p;
 }
 
@@ -405,6 +404,18 @@ void DRSLine::doLoad( QDomElement *pdomElem )
     Q_UNUSED( pdomElem );
 }
 
+
+DRSLineToolBar::DRSLineToolBar( QWidget *pParent )
+    : LSLineToolBar( pParent )
+{
+    setObjectName( "DRSLineToolBar" );
+}
+
+void DRSLineToolBar::slotMore()
+{
+    DRSLine *pSetting = (DRSLine*)g_SSettings->getSetting( "DRSLine" ); Q_ASSERT( pSetting );
+    pSetting->doDialog( this );
+}
 
 
 

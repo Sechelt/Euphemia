@@ -50,6 +50,12 @@ QWidget *PASPaste::getPanel( QWidget *pParent )
     return new PASPastePanel( pParent );
 }
 
+void PASPaste::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Paste"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
 void PASPaste::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
     QDomElement domElem = pdomDoc->createElement( "PASPaste" );

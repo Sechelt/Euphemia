@@ -71,6 +71,9 @@ public:
     void doSave();
     void doLoad();
 
+public slots:
+    virtual void slotChangedHasSelection( bool b );
+
 protected:
     QString stringFileName;
     Mode nMode = ModeContext;

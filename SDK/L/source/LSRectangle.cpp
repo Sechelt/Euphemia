@@ -23,6 +23,7 @@ void LSRectangle::setBind( bool t )
 {
     if ( t == bBind ) return;
     bBind = t;
+    bBind2 = t;
     emit signalChanged();
 }
 
@@ -30,6 +31,7 @@ void LSRectangle::setSizeMode( Qt::SizeMode t )
 {
     if ( t == nSizeMode ) return;
     nSizeMode = t;
+    nSizeMode2 = t;
     emit signalChanged();
 }
 
@@ -37,6 +39,7 @@ void LSRectangle::setXRadius( qreal t )
 {
     if ( t == nXRadius ) return;
     nXRadius = t;
+    nXRadius2 = t;
     emit signalChanged();
 }
 
@@ -44,6 +47,7 @@ void LSRectangle::setYRadius( qreal t )
 {
     if ( t == nYRadius ) return;
     nYRadius = t;
+    nYRadius2 = t;
     emit signalChanged();
 }
 
@@ -87,6 +91,16 @@ QWidget *LSRectangle::getPanelMax( QWidget *pParent )
     pToolBox->addItem( getPanel( pToolBox ), QIcon(), "Rectangle" );
 
     return pToolBox;
+}
+
+void LSRectangle::doReset()
+{
+    bBind       = bBind2;     
+    nSizeMode   = nSizeMode2; 
+    nXRadius    = nXRadius2;  
+    nYRadius    = nYRadius2;  
+
+    emit signalSync();
 }
 
 void LSRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

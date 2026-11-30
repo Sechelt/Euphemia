@@ -43,14 +43,21 @@ public:
     QWidget *   getPanel( QWidget *pParent ) override;
     QWidget *   getPanelMax( QWidget *pParent ) override;
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     void doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    // values last set by a object
     bool            bBind           = false;            /*!< true = make squares/circles                                */
     Qt::SizeMode    nSizeMode       = Qt::RelativeSize; /*!< for rounded rect                                           */
     qreal           nXRadius        = 0;                /*!< for rounded rect                                           */
     qreal           nYRadius        = 0;                /*!< for rounded rect                                           */
+    // values last set by a control
+    bool            bBind2          = false;
+    Qt::SizeMode    nSizeMode2      = Qt::RelativeSize;
+    qreal           nXRadius2       = 0;
+    qreal           nYRadius2       = 0;
 };
 
 /*!

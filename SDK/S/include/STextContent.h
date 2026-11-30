@@ -53,17 +53,24 @@ public:
     QWidget *       getToolBar( QWidget *pParent ) override;
     QWidget *       getPanel( QWidget *pParent ) override;
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     void doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    // these always reset to empty
     QString stringCode;
     QString stringName;
     QString stringComment;
 
-    bool bDisplayCode = false;
-    bool bDisplayName = false;
-    bool bDisplayComment = false;
+    // values last set by a object
+    bool bDisplayCode       = false;
+    bool bDisplayName       = false;
+    bool bDisplayComment    = false;
+    // values last set by a control
+    bool bDisplayCode2      = false;
+    bool bDisplayName2      = false;
+    bool bDisplayComment2   = false;
 };
 
 class STextContentToolBar : public QWidget

@@ -10,9 +10,11 @@
 #ifndef H_PAText
 #define H_PAText
 
-#include <SSetting.h>
+#include <SText.h>
 
 #include "PARectangle.h"
+
+class PASText;
 
 class PAText : public PARectangle
 {
@@ -24,15 +26,83 @@ public:
     virtual void doCommit() override;
 
 protected:
-    SSetting *pSettingText;
-    QString stringText;
-    Qt::AlignmentFlag nHAlign = Qt::AlignHCenter;
-    Qt::AlignmentFlag nVAlign = Qt::AlignVCenter;
+    PASText *       pSetting;
+    CBD::CBDText    textFormat;
+    QString         stringText; // need way to edit this
 
     virtual void doPaint( QPainter *, bool bCommit = true );
 
 protected slots:
-    void slotRefreshText();
+    void slotRefresh();
 };
+
+class PASText : public SSetting 
+{
+    Q_OBJECT
+public:
+    PASText();
+
+    void setText( const QString & );
+    void setTextFormat( CBD::CBDText & );
+
+    void setSelectedText( const QString & );
+    void setSelectedTextFormat( const CBD::CBDText & );
+
+    QString getText() { return stringText; }
+    CBD::CBDText getTextFormat() { return pSettingTextFormat->getValue(); }
+
+    QWidget *   getButton( QWidget *pParent ) override;
+    QWidget *   getToolBar( QWidget *pParent ) override;
+    QWidget *   getPanel( QWidget *pParent ) override;
+    QWidget *   getSwatch( QWidget *pParent ) override;
+    QWidget *   getPanelMax( QWidget *pParent ) override;
+
+    virtual void doReset() override;
+    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual void doLoad( QDomElement *pdomElem ) override;                       
+
+protected:
+    SText *pSettingTextFormat;
+    // values last set by a object
+    QString stringText;
+    // values last set by a control
+    QString stringText2;
+};
+
+class PASTextButton : public STextButton
+{
+    Q_OBJECT
+public:
+    PASTextButton( QWidget *pParent );
+
+protected slots:
+    void slotClicked();
+};
+
+class PASTextToolBar : public STextToolBar
+{
+    Q_OBJECT
+public:
+    PASTextToolBar( QWidget *pParent );
+
+protected slots:
+    virtual void slotMore() override;
+};
+
+class PASTextPanel : public QWidget
+{
+    Q_OBJECT
+public:
+    PASTextPanel( QWidget *pParent = nullptr );
+
+protected:
+    PASText *   pSetting;
+    QLineEdit * pLineEdit;
+
+protected slots:
+    void slotTextChanged( const QString & );
+    void slotRefresh();
+};
+
 
 #endif

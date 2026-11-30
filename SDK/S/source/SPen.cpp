@@ -21,6 +21,7 @@ void SPen::setValue( const QPen &t )
 {
     if ( t == pen ) return;
     pen = t;
+    pen2 = t;
     emit signalChanged();
 }
 
@@ -49,6 +50,13 @@ QWidget *SPen::getPanel( QWidget *pParent )
 QWidget *SPen::getSwatch( QWidget *pParent )
 {
     return new SPenSwatch( pParent );
+}
+
+void SPen::doReset()
+{
+    pen = pen2;
+
+    emit signalSync();
 }
 
 void SPen::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )

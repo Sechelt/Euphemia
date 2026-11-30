@@ -10,7 +10,6 @@
 #ifndef H_DRText
 #define H_DRText
 
-// #include <LSText.h>
 #include <SText.h>
 #include <STextContent.h>
 

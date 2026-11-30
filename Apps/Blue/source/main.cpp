@@ -42,6 +42,7 @@
 #include <PASPaste.h>     
 #include <PASPolygonFilled.h>
 #include <PASSpray.h>     
+#include <PAText.h>
 
 // Settings created for DR tools (may combine the others)
 // #include <DRObject.h>           // DRSObject
@@ -188,6 +189,7 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "PASErase", new PASErase() );     
     g_SSettings->doInsert( "PASFreeHand", new PASFreeHand() );  
     g_SSettings->doInsert( "PASGradient", new PASGradient() );  
+    g_SSettings->doInsert( "PASText", new PASText() );  
 
     g_SSettings->doInsert( "DRSObject", new DRSObject() );
     g_SSettings->doInsert( "DRSRectangleBase", new DRSRectangleBase() );

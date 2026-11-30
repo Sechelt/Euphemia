@@ -21,6 +21,7 @@ void SBrush::setValue( const QBrush &t )
 {
     if ( t == brush ) return;
     brush = t;
+    brush2 = t;
     emit signalChanged();
 }
 
@@ -49,6 +50,13 @@ QWidget *SBrush::getPanel( QWidget *pParent )
 QWidget *SBrush::getSwatch( QWidget *pParent )
 {
     return new SBrushSwatch( pParent );
+}
+
+void SBrush::doReset()
+{
+    brush = brush2;
+
+    emit signalSync();
 }
 
 void SBrush::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
@@ -91,12 +99,7 @@ SBrushButton::SBrushButton( QWidget *pParent )
 {
     setObjectName( "SBrushButton" );
 
-    pBrush = (SBrush*)g_SSettings->getSetting( "SBrush" );
-    if ( !pBrush )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find key [SBrush].";
-        Q_ASSERT( pBrush );
-    }
+    pBrush = (SBrush*)g_SSettings->getSetting( "SBrush" ); Q_ASSERT( pBrush );
 
     setIcon( getIcon() );
 
@@ -104,6 +107,7 @@ SBrushButton::SBrushButton( QWidget *pParent )
     connect( pBrush, SIGNAL(signalSync()), SLOT(slotRefresh()) );
     connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
 }
+
 
 void SBrushButton::slotRefresh()
 {
@@ -120,7 +124,10 @@ QPixmap SBrushButton::getIcon()
 {
     QPixmap pixmap( ":W/Brush" );
     QPainter p( &pixmap );
-    p.fillRect( QRect( 0, 13, 16, 5 ), pBrush->getValue().color() );
+    QBrush brush = pBrush->getValue();
+    if ( brush.color().alpha() == 0 ) return pixmap;
+    if ( brush.style() == Qt::NoBrush ) return pixmap;
+    p.fillRect( QRect( 0, 13, 16, 5 ), pBrush->getValue() );
     return pixmap;
 }
 

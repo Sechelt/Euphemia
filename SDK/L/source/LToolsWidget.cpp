@@ -12,6 +12,8 @@
 
 #include <WIconLayout.h>
 
+#include "LSGeneral.h"
+
 //
 // LToolsWidget
 //
@@ -28,8 +30,12 @@ LToolsWidget::LToolsWidget( QWidget *pParent )
         addWidget( pScrollAreaTools );
     }
 
-    // bottom area is the settings panel (if any) for the currently selected tool
-    if ( bPanelArea ) doNewPanelArea();
+    doLoadState();
+}
+
+LToolsWidget::~LToolsWidget()
+{
+    doSaveState();
 }
 
 void LToolsWidget::setLayers( LFile *p )
@@ -263,6 +269,21 @@ void LToolsWidget::slotTriggered( QAction *p )
 {
     nTool = p->property( "Tool" ).toInt();
     pLayer->setTool( nTool ); // this is a request if accepted we will get slotChangedTool
+}
+
+void LToolsWidget::doSaveState()
+{
+    QSettings settings;
+    settings.setValue( "/LToolsWidget" + QString("/ShowPanel"), bPanelArea );
+    settings.setValue( "/LToolsWidget/geometry", saveState() );
+}
+
+void LToolsWidget::doLoadState()
+{
+    QSettings settings;
+    bPanelArea  = settings.value( "/LToolsWidget" + QString("/ShowPanel"), bPanelArea ).toBool();
+    if ( bPanelArea ) doNewPanelArea();
+    restoreState( settings.value("/LToolsWidget/geometry").toByteArray() );
 }
 
 void LToolsWidget::slotShowPanel( bool b )

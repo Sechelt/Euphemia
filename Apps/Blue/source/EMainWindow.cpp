@@ -624,6 +624,9 @@ void EMainWindow::doInitDockWindows()
     doInitDockColors();
     doInitDockMagnifier();
     doInitDockPanner();
+    tabifyDockWidget( pDockLayers, pDockScratch );
+    tabifyDockWidget( pDockScratch, pDockPixels );
+    pDockLayers->raise();
 }
 
 void EMainWindow::doInitDockTools()
@@ -658,24 +661,24 @@ void EMainWindow::doInitDockToolBox()
 
 void EMainWindow::doInitDockLayers()
 {
-    QDockWidget *pDockLayers = new QDockWidget( tr("Layers"), this );
+    pDockLayers = new QDockWidget( tr("Layers"), this );
     pDockLayers->setObjectName( "DockLayers" );
     pDockLayers->setAllowedAreas( Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea );
     pLayersWidget = new LLayersWidget( pDockLayers );
     pDockLayers->setWidget( pLayersWidget );
-    addDockWidget( Qt::LeftDockWidgetArea, pDockLayers );
+    addDockWidget( Qt::RightDockWidgetArea, pDockLayers );
 
     pMenuDocks->addAction( pDockLayers->toggleViewAction() );
 }
 
 void EMainWindow::doInitDockScratch()
 {
-    QDockWidget *pDockScratch = new QDockWidget( tr("Scratch"), this );
+    pDockScratch = new QDockWidget( tr("Scratch"), this );
     pDockScratch->setObjectName( "DockScratch" );
     pDockScratch->setAllowedAreas( Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea );
     pScratchWidget = new LScratchWidget( pDockScratch );
     pDockScratch->setWidget( pScratchWidget );
-    addDockWidget( Qt::LeftDockWidgetArea, pDockScratch );
+    addDockWidget( Qt::RightDockWidgetArea, pDockScratch );
 
     // enable when;
     // - when canvas has selection (selection only)     
@@ -699,7 +702,7 @@ void EMainWindow::doInitDockColors()
     LColorsWidget *p = new LColorsWidget( pDockColors );
     pDockColors->setWidget( p );
 
-    addDockWidget( Qt::LeftDockWidgetArea, pDockColors );
+    addDockWidget( Qt::RightDockWidgetArea, pDockColors );
 
     slotPaletteColorWindowTitle();
     connect( g_SColors, SIGNAL(signalModifiedFileName()), SLOT(slotPaletteColorWindowTitle()) );

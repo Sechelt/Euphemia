@@ -25,6 +25,7 @@ class LToolsWidget : public QSplitter
     Q_OBJECT
 public:
     LToolsWidget( QWidget *pParent );
+    ~LToolsWidget();
 
     void setLayers( LFile *p );
 
@@ -62,6 +63,9 @@ protected:
 
     void doNewPanelArea();
     void doDeletePanelArea();
+
+    void doLoadState();
+    void doSaveState();
 
 protected slots:
     void slotShowPanel( bool );

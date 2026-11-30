@@ -36,11 +36,15 @@ public:
     QWidget *   getPanel( QWidget *pParent ) override;
     QWidget *   getSwatch( QWidget *pParent ) override;
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     void doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    QBrush  brush;              // current brush
+    // values last set by a object
+    QBrush  brush;
+    // values last set by a control
+    QBrush  brush2;
 };
 
 /*!

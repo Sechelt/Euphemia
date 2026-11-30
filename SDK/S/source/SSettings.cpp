@@ -182,7 +182,16 @@ void SSettings::doLoad()
     return;
 }
 
-
+void SSettings::slotChangedHasSelection( bool b )
+{
+    if ( b ) return;
+    QMapIterator<QString, SSetting *> i( mapSettings );
+    while ( i.hasNext() ) 
+    {
+        i.next();
+        ((SSetting*)i.value())->doReset();
+    }
+}
 
 /*!
  * \brief Single global instance for context.

@@ -37,11 +37,15 @@ public:
     QWidget *   getPanel( QWidget *pParent ) override;
     QWidget *   getSwatch( QWidget *pParent ) override;
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     void doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    // values last set by a object
     QPen pen;
+    // values last set by a control
+    QPen pen2;
 };
 
 /*!

@@ -23,6 +23,7 @@ void LSLine::setBegin( LineEndStyles n )
 {
     if ( n == nBegin ) return;
     nBegin = n;
+    nBegin2 = n;
     emit signalChanged();
 }
 
@@ -30,6 +31,7 @@ void LSLine::setEnd( LineEndStyles n )
 {
     if ( n == nEnd ) return;
     nEnd = n;
+    nEnd2 = n;
     emit signalChanged();
 }
 
@@ -37,6 +39,7 @@ void LSLine::setBeginSize( qreal n )
 {
     if ( n == nBeginSize ) return;
     nBeginSize = n;
+    nBeginSize2 = n;
     emit signalChanged();
 }
 
@@ -44,6 +47,7 @@ void LSLine::setEndSize( qreal n )
 {
     if ( n == nEndSize ) return;
     nEndSize = n;
+    nEndSize2 = n;
     emit signalChanged();
 }
 
@@ -74,6 +78,16 @@ QWidget *LSLine::getPanel( QWidget *pParent )
 QWidget *LSLine::getSwatch( QWidget *pParent )
 {
     return new LSLineSwatch( pParent );
+}
+
+void LSLine::doReset()
+{
+    nBegin      = nBegin2;    
+    nEnd        = nEnd2;      
+    nBeginSize  = nBeginSize2;
+    nEndSize    = nEndSize2;  
+
+    emit signalSync();
 }
 
 void LSLine::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )

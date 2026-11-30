@@ -36,6 +36,7 @@ DRDraw::DRDraw( LFile *pParent, const QString &stringName )
 
     pSelectionManager = new ADObjectSelectionManager( this );
     connect( pSelectionManager, SIGNAL(signalChangedSelection()), this, SIGNAL(signalSelectionChanged()) );
+    connect( pSelectionManager, SIGNAL(signalChangedHasSelection(bool)), g_SSettings, SLOT(slotChangedHasSelection(bool)) );
 
     // settings
     pSettingGeneral = g_SSettings->getSetting( "LSGeneral" ); Q_ASSERT( pSettingGeneral );

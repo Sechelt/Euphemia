@@ -40,11 +40,15 @@ public:
     QWidget *       getPanel( QWidget *pParent ) override;
     QWidget *       getSwatch( QWidget *pParent ) override;
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     void doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    // values last set by a object
     CBD::CBDText text;
+    // values last set by a control
+    CBD::CBDText text2;
 };
 
 /*!
@@ -67,7 +71,7 @@ protected:
     QPixmap getIcon();
 
 protected slots:
-    void slotClicked();
+    virtual void slotClicked();
 };
 
 /*!
@@ -98,7 +102,7 @@ protected:
 protected slots:
     void slotFont( const QFont & );
     void slotSize( int );
-    void slotMore();
+    virtual void slotMore();
 };
 
 /*!

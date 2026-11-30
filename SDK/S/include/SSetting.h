@@ -52,7 +52,7 @@ public:
      * Derived classes can add setters for their properties here.
      * These are called by 'controls' to request a value change.
      * They should do nothing (short circuit) if value is same.
-     * They emit signalChanged after value changed. This should be connected a slot in any interested objects - including 'controls' in thier ie slotRefresh().
+     * They emit signalChanged after value changed. This should be connected to a slot in any interested objects - including 'controls' in thier ie slotRefresh().
      * They should NEVER emit signalSync.
      *
      * void setxxx()            
@@ -139,6 +139,22 @@ public:
      * \return QWidget* will be a nullptr if not supported
      */
     virtual QWidget *   getPanelMax( QWidget *pParent );
+    /*!
+     * \brief Reset values.
+     * 
+     * This is useful when going from a state where there are 'selected' object(s) to none 'selected'.
+     * 
+     * Derived classes may have two versions of all of the properties.
+     * For example;
+     *      A. property value last set using a setxxx()     - set by controls.
+     *      B. property value last set using setSelectxxx() - set by 'object'.
+     * Calling this can make B = A and emit signalSync. 
+     * 
+     * \note Use SSettings::doLoad to reset to startup context.
+     * 
+     * \author pharvey (2026-11-29)
+     */
+    virtual void doReset() {}
     /*!
      * \brief Invoke a dialog.
      * 

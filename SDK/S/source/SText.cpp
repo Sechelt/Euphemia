@@ -26,6 +26,7 @@ void SText::setValue( const CBD::CBDText &t1 )
          text.nHAlign == t1.nHAlign && 
          text.nVAlign == t1.nVAlign ) return;
     text = t1;
+    text2 = t1;
     emit signalChanged();
 }
 
@@ -58,6 +59,13 @@ QWidget *SText::getPanel( QWidget *pParent )
 QWidget *SText::getSwatch( QWidget *pParent )
 {
     return new STextSwatch( pParent );
+}
+
+void SText::doReset()
+{
+    text = text2;
+
+    emit signalSync();
 }
 
 void SText::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )

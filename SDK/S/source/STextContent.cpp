@@ -41,21 +41,21 @@ void STextContent::setComment( const QString &t )
 void STextContent::setDisplayCode( bool b )
 {
     if ( b == bDisplayCode ) return;
-    bDisplayCode = b;
+    bDisplayCode = bDisplayCode2 = b;
     emit signalChanged();
 }
 
 void STextContent::setDisplayName( bool b )
 {
     if ( b == bDisplayName ) return;
-    bDisplayName = b;
+    bDisplayName = bDisplayName2 = b;
     emit signalChanged();
 }
 
 void STextContent::setDisplayComment( bool b )
 {
     if ( b == bDisplayComment ) return;
-    bDisplayComment = b;
+    bDisplayComment = bDisplayComment2 = b;
     emit signalChanged();
 }
 
@@ -115,6 +115,20 @@ QWidget *STextContent::getToolBar( QWidget *pParent )
 QWidget *STextContent::getPanel( QWidget *pParent )
 {
     return new STextContentPanel( pParent );
+}
+
+void STextContent::doReset()
+{
+    // we always clear these
+    stringCode.clear();
+    stringName.clear();
+    stringComment.clear();
+    // we reset these
+    bDisplayCode    = bDisplayCode2;
+    bDisplayName    = bDisplayName2;
+    bDisplayComment = bDisplayComment2;
+
+    emit signalSync();
 }
 
 void STextContent::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )

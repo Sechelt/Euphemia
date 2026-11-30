@@ -1,10 +1,10 @@
 /* XPM */
-static const char *xpmBrush16[]={
+static char *dummy[]={
 "16 16 23 1",
 ". c None",
+"u c None",
 "e c #000000",
 "a c #4d2500",
-"u c #606060",
 "d c #61360f",
 "m c #613c17",
 "# c #7a4b1d",

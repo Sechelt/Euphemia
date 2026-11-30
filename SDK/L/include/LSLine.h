@@ -53,14 +53,21 @@ public:
     QWidget *   getPanel( QWidget *pParent );
     QWidget *   getSwatch( QWidget *pParent );
 
+    virtual void doReset() override;
     void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem );
     void doLoad( QDomElement *pdomElem );
 
 protected:
+    // values last set by a object
     LineEndStyles   nBegin      = LineEndNone;
     LineEndStyles   nEnd        = LineEndNone;
     qreal           nBeginSize  = 5;
     qreal           nEndSize    = 5;
+    // values last set by a control
+    LineEndStyles   nBegin2     = LineEndNone;
+    LineEndStyles   nEnd2       = LineEndNone;
+    qreal           nBeginSize2 = 5;
+    qreal           nEndSize2   = 5;
 };
 
 /*!

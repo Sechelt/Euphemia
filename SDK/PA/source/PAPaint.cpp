@@ -126,7 +126,7 @@ QWidget *PAPaint::getToolBar( QWidget *pParent )
         case ToolDrawPolygonFilled:  
             return g_SSettings->getSetting( "PASPolygonFilled" )->getToolBar( pParent );
         case ToolDrawText:
-            return g_SSettings->getSetting( "LSText" )->getToolBar( pParent );
+            return g_SSettings->getSetting( "PASText" )->getToolBar( pParent );
         case ToolFillFlood:
             break;
         case ToolFillGradient:       
@@ -176,7 +176,7 @@ QWidget *PAPaint::getPanel( QWidget *pParent )
         case ToolDrawPolygonFilled:  
             return g_SSettings->getSetting( "PASPolygonFilled" )->getPanel( pParent );
         case ToolDrawText:
-            return g_SSettings->getSetting( "LSText" )->getPanel( pParent );
+            return g_SSettings->getSetting( "PASText" )->getPanel( pParent );
         case ToolFillFlood:
             break;
         case ToolFillGradient:       
@@ -226,7 +226,7 @@ QWidget *PAPaint::getToolBox( QWidget *pParent )
         case ToolDrawPolygonFilled:  
             return g_SSettings->getSetting( "PASPolygonFilled" )->getPanelMax( pParent );
         case ToolDrawText:
-            return g_SSettings->getSetting( "LSText" )->getPanelMax( pParent );
+            return g_SSettings->getSetting( "PASText" )->getPanelMax( pParent );
         case ToolFillFlood:
             break;
         case ToolFillGradient:       
@@ -260,7 +260,7 @@ QWidget *PAPaint::getToolBoxStack( QWidget *pParent )
     p->insertWidget( ToolDrawRectangleFilled, new QWidget( pParent ) );
     p->insertWidget( ToolDrawEllipseFilled, new QWidget( pParent ) );
     p->insertWidget( ToolDrawPolygonFilled, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawText, new QWidget( pParent ) );
+    p->insertWidget( ToolDrawText, g_SSettings->getSetting( "PASText" )->getPanelMax( pParent ) );
     p->insertWidget( ToolFillFlood, new QWidget( pParent ) );
     p->insertWidget( ToolFillGradient, new QWidget( pParent ) );
 

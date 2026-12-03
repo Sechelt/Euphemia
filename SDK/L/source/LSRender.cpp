@@ -58,12 +58,12 @@ void LSRender::setSelected( int nAntialiasing, int nTextAntialiasing, int nSmoot
 
 QWidget *LSRender::getToolBar( QWidget *pParent )
 {
-    return new LSRenderWidget( pParent, Qt::Horizontal );
+    return new LSRenderToolBar( pParent );
 }
 
 QWidget *LSRender::getPanel( QWidget *pParent )
 {
-    return new LSRenderWidget( pParent, Qt::Vertical );
+    return new LSRenderPanel( pParent );
 }
 
 void LSRender::doDialog( QWidget *pParent )
@@ -92,13 +92,10 @@ void LSRender::doLoad( QDomElement *pdomElem )
     nLosslessImageRendering = pdomElem->attribute( "LosslessImageRendering", QString::number( nLosslessImageRendering ) ).toInt();
 }
 
-/****************************************************************
- * LSRenderWidget
- ****************************************************************/
-LSRenderWidget::LSRenderWidget( QWidget *p, Qt::Orientation n )
+LSRenderToolBar::LSRenderToolBar( QWidget *p )
     : QWidget( p )
 {
-    setObjectName( "LSRenderWidget" );
+    setObjectName( "LSRenderToolBar" );
     setWindowTitle( tr("Render") );
 
     pSetting = (LSRender*)g_SSettings->getSetting( "LSRender" ); Q_ASSERT( pSetting );
@@ -129,41 +126,23 @@ LSRenderWidget::LSRenderWidget( QWidget *p, Qt::Orientation n )
     pLosslessImageRendering->setChecked( pSetting->getRenderLosslessImageRendering() );
     connect( pLosslessImageRendering, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRenderLosslessImageRendering(Qt::CheckState)) );
 
-    if ( n == Qt::Horizontal )
-    {
-        pAntialiasing->setText( tr("Antialiasing") );
-        pTextAntialiasing->setText( tr("TextAntialiasing") );
-        pSmoothPixmapTransform->setText( tr("SmoothPixmapTransform") );
-        pLosslessImageRendering->setText( tr("LosslessImageRendering") );
+    pAntialiasing->setText( tr("Antialiasing") );
+    pTextAntialiasing->setText( tr("TextAntialiasing") );
+    pSmoothPixmapTransform->setText( tr("SmoothPixmapTransform") );
+    pLosslessImageRendering->setText( tr("LosslessImageRendering") );
 
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
-        pLayout->addWidget( pAntialiasing );
-        pLayout->addWidget( pTextAntialiasing );
-        pLayout->addWidget( pSmoothPixmapTransform );
-        pLayout->addWidget( pLosslessImageRendering );
-        pLayout->addStretch( 10 );
-    }
-    else
-    {
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
-        {
-            QGroupBox *pGroupBox = new QGroupBox( tr("Render Hint") );
-            QFormLayout *pForm = new QFormLayout();
-            pGroupBox->setLayout( pForm );
-            pForm->addRow( tr("Antialiasing"), pAntialiasing );
-            pForm->addRow( tr("TextAntialiasing"), pTextAntialiasing );
-            pForm->addRow( tr("SmoothPixmapTransform"), pSmoothPixmapTransform );
-            pForm->addRow( tr("LosslessImageRendering"), pLosslessImageRendering );
-            pLayout->addWidget( pGroupBox );
-        }
-        pLayout->addStretch( 10 );
-    }
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
+    pLayout->addWidget( pAntialiasing );
+    pLayout->addWidget( pTextAntialiasing );
+    pLayout->addWidget( pSmoothPixmapTransform );
+    pLayout->addWidget( pLosslessImageRendering );
+    pLayout->addStretch( 10 );
 
     connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
     connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }
 
-void LSRenderWidget::slotRefresh()
+void LSRenderToolBar::slotRefresh()
 {
     pAntialiasing->setChecked( pSetting->getRenderAntialiasing() );
     pTextAntialiasing->setChecked( pSetting->getRenderTextAntialiasing() );
@@ -171,22 +150,105 @@ void LSRenderWidget::slotRefresh()
     pLosslessImageRendering->setChecked( pSetting->getRenderLosslessImageRendering() );
 }
 
-void LSRenderWidget::slotRenderAntialiasing( Qt::CheckState t )
+void LSRenderToolBar::slotRenderAntialiasing( Qt::CheckState t )
 {
     pSetting->setRenderAntialiasing( t );
 }
 
-void LSRenderWidget::slotRenderTextAntialiasing( Qt::CheckState t )
+void LSRenderToolBar::slotRenderTextAntialiasing( Qt::CheckState t )
 {
     pSetting->setRenderTextAntialiasing( t );
 }
 
-void LSRenderWidget::slotRenderSmoothPixmapTransform( Qt::CheckState t )
+void LSRenderToolBar::slotRenderSmoothPixmapTransform( Qt::CheckState t )
 {
     pSetting->setRenderSmoothPixmapTransform( t );
 }
 
-void LSRenderWidget::slotRenderLosslessImageRendering( Qt::CheckState t )
+void LSRenderToolBar::slotRenderLosslessImageRendering( Qt::CheckState t )
+{
+    pSetting->setRenderLosslessImageRendering( t );
+}
+
+
+/****************************************************************
+ * LSRenderPanel
+ ****************************************************************/
+LSRenderPanel::LSRenderPanel( QWidget *p )
+    : QWidget( p )
+{
+    setObjectName( "LSRenderPanel" );
+    setWindowTitle( tr("Render") );
+
+    pSetting = (LSRender*)g_SSettings->getSetting( "LSRender" ); Q_ASSERT( pSetting );
+
+    // nRenderHint
+    pAntialiasing = new QCheckBox( this );
+    pAntialiasing->setTristate( false );
+    pAntialiasing->setToolTip( tr("Indicates that the engine should antialias edges of primitives if possible.") );
+    pAntialiasing->setChecked( pSetting->getRenderAntialiasing() );
+    connect( pAntialiasing, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRenderAntialiasing(Qt::CheckState)) );
+
+
+    pTextAntialiasing = new QCheckBox( this );
+    pTextAntialiasing->setTristate( false );
+    pTextAntialiasing->setToolTip( tr("Indicates that the engine should antialias text if possible.") );
+    pTextAntialiasing->setChecked( pSetting->getRenderTextAntialiasing() );
+    connect( pTextAntialiasing, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRenderTextAntialiasing(Qt::CheckState)) );
+
+    pSmoothPixmapTransform = new QCheckBox( this );
+    pSmoothPixmapTransform->setTristate( false );
+    pSmoothPixmapTransform->setToolTip( tr("Indicates that the engine should use a smooth pixmap\ntransformation algorithm (such as bilinear) rather than nearest neighbor.") );
+    pSmoothPixmapTransform->setChecked( pSetting->getRenderSmoothPixmapTransform() );
+    connect( pSmoothPixmapTransform, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRenderSmoothPixmapTransform(Qt::CheckState)) );
+
+    pLosslessImageRendering = new QCheckBox( this );
+    pLosslessImageRendering->setTristate( false );
+    pLosslessImageRendering->setToolTip( tr("Encode images using a lossless compression algorithm instead of lossy JPEG compression.") );
+    pLosslessImageRendering->setChecked( pSetting->getRenderLosslessImageRendering() );
+    connect( pLosslessImageRendering, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRenderLosslessImageRendering(Qt::CheckState)) );
+
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
+    {
+        QGroupBox *pGroupBox = new QGroupBox( tr("Render Hint") );
+        QFormLayout *pForm = new QFormLayout();
+        pGroupBox->setLayout( pForm );
+        pForm->addRow( tr("Antialiasing"), pAntialiasing );
+        pForm->addRow( tr("TextAntialiasing"), pTextAntialiasing );
+        pForm->addRow( tr("SmoothPixmapTransform"), pSmoothPixmapTransform );
+        pForm->addRow( tr("LosslessImageRendering"), pLosslessImageRendering );
+        pLayout->addWidget( pGroupBox, 10 );
+    }
+    pLayout->addStretch( 10 );
+
+    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void LSRenderPanel::slotRefresh()
+{
+    pAntialiasing->setChecked( pSetting->getRenderAntialiasing() );
+    pTextAntialiasing->setChecked( pSetting->getRenderTextAntialiasing() );
+    pSmoothPixmapTransform->setChecked( pSetting->getRenderSmoothPixmapTransform() );
+    pLosslessImageRendering->setChecked( pSetting->getRenderLosslessImageRendering() );
+}
+
+void LSRenderPanel::slotRenderAntialiasing( Qt::CheckState t )
+{
+    pSetting->setRenderAntialiasing( t );
+}
+
+void LSRenderPanel::slotRenderTextAntialiasing( Qt::CheckState t )
+{
+    pSetting->setRenderTextAntialiasing( t );
+}
+
+void LSRenderPanel::slotRenderSmoothPixmapTransform( Qt::CheckState t )
+{
+    pSetting->setRenderSmoothPixmapTransform( t );
+}
+
+void LSRenderPanel::slotRenderLosslessImageRendering( Qt::CheckState t )
 {
     pSetting->setRenderLosslessImageRendering( t );
 }

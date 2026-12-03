@@ -242,23 +242,38 @@ QWidget *DRDraw::getToolBox( QWidget *pParent )
 
 QWidget *DRDraw::getToolBoxStack( QWidget *pParent )
 {
-    QStackedWidget *pWidget = new QStackedWidget( pParent );
+    QStackedWidget *p = new QStackedWidget( pParent );
 
-    // IMPORTANT: order must be same as in enum 0-n
-    pWidget->insertWidget( ToolSelectRectangle, new QWidget( pParent ) );
-    pWidget->insertWidget( ToolSelectPolygon, new QWidget( pParent ) );
-    pWidget->insertWidget( ToolManipulate, new QWidget( pParent ) );
-    pWidget->insertWidget( ToolDrawArc, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawChord, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawImage, ( g_SSettings->getSetting( "LSImage" ) ? g_SSettings->getSetting( "LSImage" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawPie, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawLine, ( g_SSettings->getSetting( "LSLine" ) ? g_SSettings->getSetting( "LSLine" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawRectangle, ( g_SSettings->getSetting( "LSRectangle" ) ? g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawEllipse, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawPolygon, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawPolyline, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    pWidget->insertWidget( ToolDrawText, ( g_SSettings->getSetting( "LSObject" ) ? g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) : new QWidget( pParent ) ) );
-    return pWidget;
+    // IMPORTANT:   - order must be same as in enum 0-n
+    //              - there must be a widget for each tool
+    for ( int nTool = ToolSelectRectangle; nTool <= ToolDrawText; nTool++ )
+    {
+        QString stringKey = getToolSettingKey( (Tools)nTool );
+        if ( stringKey.isNull() )
+        {
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+
+        SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+        if ( !pSetting )
+        {
+            qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+        QWidget *pWidget = pSetting->getAdditionalPanels( pParent );
+        if ( !pWidget )
+        {
+            qWarning( "[%s][%s][%d] WARNING: Failed to get additional panels from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+
+        p->insertWidget( nTool, pWidget );
+    }
+
+    return p;
 }
 
 ADObject* DRDraw::getObject( const QString &s, ADObject * )
@@ -1830,98 +1845,67 @@ LHandle* DRDraw::getHandle( const QPointF &point )
     return nullptr;
 }
 
-QWidget *DRDraw::getToolBar( QWidget *p, Tools n )
+QWidget *DRDraw::getToolBar( QWidget *pParent, Tools n )
 {
-    switch ( n )
+    QString stringKey = getToolSettingKey( n );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        case ToolSelectRectangle:
-        case ToolSelectPolygon:
-        case ToolManipulate:
-            qFatal() << "[PAH][" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Tool:" << getToolString( n ) << "does not provide a tool bar.";
-            break;
-        case ToolDrawArc:
-        case ToolDrawChord:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
-        case ToolDrawImage:
-            return g_SSettings->getSetting( "LSImage" )->getToolBar( p );
-        case ToolDrawPie:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getToolBar( p );
-        case ToolDrawRectangle:
-            return g_SSettings->getSetting( "LSRectangle" )->getToolBar( p );
-        case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
-        case ToolDrawPolygon:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
-        case ToolDrawPolyline:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( p );
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getToolBar( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get tool bar from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
-QWidget *DRDraw::getPanel( QWidget *p, Tools n )
+QWidget *DRDraw::getPanel( QWidget *pParent, Tools n )
 {
-    switch ( n )
+    QString stringKey = getToolSettingKey( n );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        case ToolSelectRectangle:
-        case ToolSelectPolygon:
-        case ToolManipulate:
-            qFatal() << "[PAH][" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Tool:" << getToolString( n ) << "does not provide a panel.";
-            break;
-        case ToolDrawArc:
-        case ToolDrawChord:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
-        case ToolDrawImage:
-            return g_SSettings->getSetting( "LSImage" )->getPanel( p );
-        case ToolDrawPie:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getPanel( p );
-        case ToolDrawRectangle:
-            return g_SSettings->getSetting( "LSRectangle" )->getPanel( p );
-        case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
-        case ToolDrawPolygon:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
-        case ToolDrawPolyline:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
-            break;
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( p );
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getPanel( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get panel from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
-QWidget *DRDraw::getToolBox( QWidget *p, Tools n )
+QWidget *DRDraw::getToolBox( QWidget *pParent, Tools n )
 {
-    switch ( n )
+    QString stringKey = getToolSettingKey( n );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        case ToolSelectRectangle:
-        case ToolSelectPolygon:
-        case ToolManipulate:
-            qFatal() << "[PAH][" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Tool:" << getToolString( n ) << "does not provide a tool box.";
-            break;
-        case ToolDrawArc:
-        case ToolDrawChord:
-        case ToolDrawPie:
-        case ToolDrawPolygon:
-        case ToolDrawPolyline:
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( p );
-        case ToolDrawImage:
-            return g_SSettings->getSetting( "LSImage" )->getAdditionalPanels( p );
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getAdditionalPanels( p );
-        case ToolDrawRectangle:
-            return g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( p );
-        case ToolDrawEllipse:
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( p );
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( p );
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getAdditionalPanels( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get additional panels from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
 DRDraw::Tools DRDraw::getPreferredSelectedObjectTool()
@@ -1958,6 +1942,34 @@ DRDraw::Tools DRDraw::getPreferredSelectedObjectTool()
         }
     }
     return nTool;
+}
+
+QString DRDraw::getToolSettingKey( Tools nTool )
+{
+    switch ( nTool )
+    {
+        case ToolSelectRectangle:
+        case ToolSelectPolygon:
+        case ToolManipulate:
+            break;
+        case ToolDrawPie:
+        case ToolDrawChord:
+        case ToolDrawPolygon:
+            return "LSObject";
+        case ToolDrawArc:
+        case ToolDrawLine:
+        case ToolDrawPolyline:
+            return "LSLine";
+        case ToolDrawImage:
+            return "LSImage";
+        case ToolDrawRectangle:
+            return "LSRectangle";
+        case ToolDrawEllipse:
+            return "LSObject";
+        case ToolDrawText:
+            return "LSText";
+    }
+    return QString();
 }
 
 void DRDraw::doSelectAll( const QRectF &rect )

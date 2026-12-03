@@ -176,6 +176,9 @@ protected slots:
 
 protected:
     void paint( QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget = 0 ) override;
+
+    QString getToolSettingKey( Tools n );
+
     void doToolDelete();
     void doToolNew();
     void doToolNew( const QImage & );

@@ -58,7 +58,7 @@ HEADERS += \
         include/LSPointer.h \
         include/LSRectangle.h \
         include/LSRender.h \
-#        include/LSText.h \
+        include/LSText.h \
         include/LToolsWidget.h
 
 SOURCES += \
@@ -90,6 +90,6 @@ SOURCES += \
         source/LSPointer.cpp \
         source/LSRectangle.cpp \
         source/LSRender.cpp \
-#        source/LSText.cpp \
+        source/LSText.cpp \
         source/LToolsWidget.cpp
 

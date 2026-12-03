@@ -43,6 +43,23 @@ QWidget *PASPolygonFilled::getPanel( QWidget *pParent )
     return new PASPolygonFilledPanel( pParent );
 }
 
+QWidget *PASPolygonFilled::getAdditionalPanels( QWidget *pParent )
+{
+    SSetting *pPen         = g_SSettings->getSetting( "SPen" );         Q_ASSERT( pPen );
+    SSetting *pBrush       = g_SSettings->getSetting( "SBrush" );       Q_ASSERT( pBrush );
+    SSetting *pTextFormat  = g_SSettings->getSetting( "SText" );        Q_ASSERT( pTextFormat );
+    SSetting *pTextContent = g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pTextFormat );
+    SSetting *pRender      = g_SSettings->getSetting( "LSRender" );     Q_ASSERT( pRender );
+
+    QToolBox *p = new QToolBox( pParent );
+    p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
+    p->addItem( pTextContent->getPanel( p ), QIcon(), "Text Content" );
+    p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
+    p->addItem( pBrush->getPanel( p ), QIcon(), "Brush" );
+    p->addItem( pRender->getPanel( p ), QIcon(), "Render" );
+    return p;
+}
+
 void PASPolygonFilled::doDialog( QWidget *pParent )
 {
     SDialog dialog( pParent, metaObject()->className(), tr("Polygon Filled"), getPanelDialog( nullptr ) );

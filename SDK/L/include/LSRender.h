@@ -54,16 +54,40 @@ protected:
     int nLosslessImageRendering = 1;
 };
 
+class LSRenderToolBar : public QWidget
+{
+    Q_OBJECT
+public:
+    LSRenderToolBar( QWidget *p );
+
+public slots:
+    void slotRefresh();
+
+protected:
+    LSRender *       pSetting;
+    // nRenderHint
+    QCheckBox *     pAntialiasing;
+    QCheckBox *     pTextAntialiasing;
+    QCheckBox *     pSmoothPixmapTransform;
+    QCheckBox *     pLosslessImageRendering;
+
+protected slots:
+    void slotRenderAntialiasing( Qt::CheckState );
+    void slotRenderTextAntialiasing( Qt::CheckState );
+    void slotRenderSmoothPixmapTransform( Qt::CheckState );
+    void slotRenderLosslessImageRendering( Qt::CheckState );
+};
+
 /*!
  * \brief Widget to edit LSRender.
  * 
  * \author pharvey (4/21/23)
  */
-class LSRenderWidget : public QWidget
+class LSRenderPanel : public QWidget
 {
     Q_OBJECT
 public:
-    LSRenderWidget( QWidget *p, Qt::Orientation n );
+    LSRenderPanel( QWidget *p );
 
 public slots:
     void slotRefresh();

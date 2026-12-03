@@ -175,6 +175,8 @@ void PARectangle::doPaint( QPainter *pPainter, bool )
         pPainter->drawRoundedRect( r, nXRadius, nYRadius, nSizeMode );
     else
         pPainter->drawRect( r );
+
+    doPaintText( pPainter );
 }
 
 bool PARectangle::doPaintText( QPainter *pPainter )

@@ -70,6 +70,7 @@
             <F N="source/LObject.cpp"/>
             <F N="source/LPanner.cpp"/>
             <F N="source/LPixelsWidget.cpp"/>
+            <F N="source/LSArc.cpp"/>
             <F N="source/LSBackground.cpp"/>
             <F N="source/LScratchWidget.cpp"/>
             <F N="source/LSEllipse.cpp"/>
@@ -106,6 +107,7 @@
             <F N="include/LObject.h"/>
             <F N="include/LPanner.h"/>
             <F N="include/LPixelsWidget.h"/>
+            <F N="include/LSArc.h"/>
             <F N="include/LSBackground.h"/>
             <F N="include/LScratchWidget.h"/>
             <F N="include/LSEllipse.h"/>

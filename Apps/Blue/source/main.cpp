@@ -35,7 +35,7 @@
 #include <LSRender.h>     
 #include <LSImage.h>     
 #include <LSImageConversionLayer.h>     
-// #include <LSText.h>      
+#include <LSText.h>      
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
@@ -177,7 +177,7 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "LSObject", new LSObject() );     
     g_SSettings->doInsert( "LSLine", new LSLine() );     
 //    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
-//    g_SSettings->doInsert( "LSText", new LSText() );      
+    g_SSettings->doInsert( "LSText", new LSText() );      
     g_SSettings->doInsert( "LSImage", new LSImage() );     
     g_SSettings->doInsert( "LSImageConversionLayer", new LSImageConversionLayer() );     
     g_SSettings->doInsert( "LSRectangle", new LSRectangle() ); 

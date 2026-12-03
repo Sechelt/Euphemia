@@ -13,12 +13,13 @@
 #include <WTextHAlignComboBox.h>
 #include <WTextVAlignComboBox.h>
 
-#include "SSetting.h"
+#include "SText.h"
+#include "STextContent.h"
 
 /*!
  * \brief DRText settings.
  * 
- * This provides settings for DRText.
+ * This provides settings for PAText and DRText.
  * We do not display a rect so we want to ignore pen and brush in our settings.
  * 
  * \author pharvey (2026-11-23)
@@ -32,7 +33,7 @@ public:
     SText *         pText;
     STextContent *  pTextContent;
 
-    // no need for DRSRectangle, DRSRectangleBase, or even DRSObject stuff here
+    // no need for LSRectangle, or even LSObject stuff here
     // we just use SText and STextContent
     virtual QWidget *   getButton( QWidget *pParent ) override;
     virtual QWidget *   getToolBar( QWidget *pParent ) override;

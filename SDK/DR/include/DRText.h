@@ -17,10 +17,6 @@
  * 
  * This dumbs-down DRRectangleBase to display text only - no rect. 
  * 
- * NEED TO HAVE THE DERIVED FROM DRObject TO AVOID bBind ETC BEING CHANGED ON US
- * IE IN A MULTI OBJECT SELECT WITH Drrectangle AS THE PREFERRED OBJECT
- * 
- * 
  * \author pharvey (2026-11-23)
  */
 class DRText : public DRRectangleBase
@@ -37,7 +33,7 @@ protected:
     virtual void doDisconnectSettings() override;
 
 protected slots:
-    virtual void slotRefreshRectangle() override; // just we can noop it
+    virtual void slotRefreshRectangle() override; // just so we can noop it
 };
 
 #endif

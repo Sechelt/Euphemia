@@ -234,6 +234,7 @@ protected:
     QWidget *   getPanel( QWidget *, Tools );
     QWidget *   getToolBox( QWidget *, Tools );
     Tools       getPreferredSelectedObjectTool();
+    QString     getToolSettingKey( Tools n );
 
     void doSelectAll( const QRectF & );
     void doSelectAll( const QPolygonF & );

@@ -89,174 +89,99 @@ QImage PAPaint::getCopyImage()
 
 QWidget *PAPaint::getToolBar( QWidget *pParent )
 {
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
-    switch ( nTool )
+    QString stringKey = getToolSettingKey( nTool );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        // pen only
-        case ToolDrawArc:      
-        case ToolDrawChord:      
-        case ToolDrawPolyline:        
-        case ToolDrawEllipse:        
-        case ToolDrawPie:      
-        case ToolDrawPolygon:        
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( pParent );
-        case ToolDrawRectangle:      
-            return g_SSettings->getSetting( "LSRectangle" )->getToolBar( pParent );
-        // pen and brush
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getToolBar( pParent ); // brush needed for any line ends
-        case ToolDrawEllipseFilled:  
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( pParent );
-        case ToolDrawRectangleFilled:
-            return g_SSettings->getSetting( "LSRectangle" )->getToolBar( pParent );
-        // custom
-        case ToolDrawFreeHand:               
-            return g_SSettings->getSetting( "PASFreeHand" )->getToolBar( pParent );
-        case ToolDrawSpray:               
-            return g_SSettings->getSetting( "PASSpray" )->getToolBar( pParent );
-        case ToolDrawErase:               
-            return g_SSettings->getSetting( "PASErase" )->getToolBar( pParent );
-        case ToolDrawPolygonFilled:  
-            return g_SSettings->getSetting( "PASPolygonFilled" )->getToolBar( pParent );
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getToolBar( pParent );
-        // brush only
-        case ToolFillFlood:
-            break;
-        case ToolFillGradient:       
-            return g_SSettings->getSetting( "PASGradient" )->getToolBar( pParent );
-        // none
-        case ToolSelectRectangle:    
-        case ToolSelectEllipse:      
-        case ToolSelectPolygon:      
-        case ToolMagnifierSelection:
-            break;
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getToolBar( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get tool bar from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
 QWidget *PAPaint::getPanel( QWidget *pParent )
 {
-    switch ( nTool )
+    QString stringKey = getToolSettingKey( nTool );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        // pen only
-        case ToolDrawArc:      
-        case ToolDrawChord:      
-        case ToolDrawPolyline:        
-        case ToolDrawEllipse:        
-        case ToolDrawPie:      
-        case ToolDrawPolygon:        
-            return g_SSettings->getSetting( "LSObject" )->getPanel( pParent );
-        case ToolDrawRectangle:      
-            return g_SSettings->getSetting( "LSRectangle" )->getPanel( pParent );
-        // pen and brush
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getPanel( pParent ); // brush needed for any line ends
-        case ToolDrawEllipseFilled:  
-            return g_SSettings->getSetting( "LSObject" )->getPanel( pParent );
-        case ToolDrawRectangleFilled:
-            return g_SSettings->getSetting( "LSRectangle" )->getPanel( pParent );
-        // custom
-        case ToolDrawFreeHand:               
-            return g_SSettings->getSetting( "PASFreeHand" )->getPanel( pParent );
-        case ToolDrawSpray:               
-            return g_SSettings->getSetting( "PASSpray" )->getPanel( pParent );
-        case ToolDrawErase:               
-            return g_SSettings->getSetting( "PASErase" )->getPanel( pParent );
-        case ToolDrawPolygonFilled:  
-            return g_SSettings->getSetting( "PASPolygonFilled" )->getPanel( pParent );
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getPanel( pParent );
-        // brush only
-        case ToolFillFlood:
-            break;
-        case ToolFillGradient:       
-            return g_SSettings->getSetting( "PASGradient" )->getPanel( pParent );
-        // none
-        case ToolSelectRectangle:    
-        case ToolSelectEllipse:      
-        case ToolSelectPolygon:      
-        case ToolMagnifierSelection:
-            break;
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getPanel( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get panel from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
 QWidget *PAPaint::getToolBox( QWidget *pParent )
 {
-    switch ( nTool )
+    QString stringKey = getToolSettingKey( nTool );
+
+    if ( stringKey.isNull() ) return nullptr;
+
+    SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+    if ( !pSetting )
     {
-        // pen only
-        case ToolDrawArc:      
-        case ToolDrawChord:      
-        case ToolDrawPolyline:        
-        case ToolDrawEllipse:        
-        case ToolDrawPie:      
-        case ToolDrawPolygon:        
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent );
-        case ToolDrawRectangle:      
-            return g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( pParent );
-        // pen and brush
-        case ToolDrawLine:
-            return g_SSettings->getSetting( "LSLine" )->getAdditionalPanels( pParent ); // brush needed for any line ends
-        case ToolDrawEllipseFilled:  
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent );
-        case ToolDrawRectangleFilled:
-            return g_SSettings->getSetting( "LSRectangle" )->getAdditionalPanels( pParent );
-        // custom
-        case ToolDrawFreeHand:               
-            return g_SSettings->getSetting( "PASFreeHand" )->getAdditionalPanels( pParent );
-        case ToolDrawSpray:               
-            return g_SSettings->getSetting( "PASSpray" )->getAdditionalPanels( pParent );
-        case ToolDrawErase:               
-            return g_SSettings->getSetting( "PASErase" )->getAdditionalPanels( pParent );
-        case ToolDrawPolygonFilled:  
-            return g_SSettings->getSetting( "PASPolygonFilled" )->getAdditionalPanels( pParent );
-        case ToolDrawText:
-            return g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent );
-        // brush only
-        case ToolFillFlood:
-            break;
-        case ToolFillGradient:       
-            return g_SSettings->getSetting( "PASGradient" )->getAdditionalPanels( pParent );
-        // none
-        case ToolSelectRectangle:    
-        case ToolSelectEllipse:      
-        case ToolSelectPolygon:      
-        case ToolMagnifierSelection:
-            break;
+        qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
     }
-    return nullptr;
+    QWidget *pWidget = pSetting->getAdditionalPanels( pParent );
+    if ( !pWidget )
+    {
+        qWarning( "[%s][%s][%d] WARNING: Failed to get additional panels from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+        return nullptr;
+    }
+    return pWidget;
 }
 
 QWidget *PAPaint::getToolBoxStack( QWidget *pParent )
 {
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
     QStackedWidget *p = new QStackedWidget( pParent );
 
-    // IMPORTANT: order must be same as in enum 0-n
-    p->insertWidget( ToolMagnifierSelection, new QWidget( pParent ) );
-    p->insertWidget( ToolSelectRectangle, new QWidget( pParent ) );
-    p->insertWidget( ToolSelectEllipse, new QWidget( pParent ) );
-    p->insertWidget( ToolSelectPolygon, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawArc, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawChord, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawPie, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawFreeHand, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawSpray, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawErase, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawLine, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawRectangle, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawEllipse, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawPolygon, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawPolyline, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawRectangleFilled, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawEllipseFilled, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawPolygonFilled, new QWidget( pParent ) );
-    p->insertWidget( ToolDrawText, g_SSettings->getSetting( "LSObject" )->getAdditionalPanels( pParent ) );
-    p->insertWidget( ToolFillFlood, new QWidget( pParent ) );
-    p->insertWidget( ToolFillGradient, new QWidget( pParent ) );
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+    // IMPORTANT:   - order must be same as in enum 0-n
+    //              - there must be a widget for each tool
+    for ( int nTool = ToolMagnifierSelection; nTool <= ToolFillGradient; nTool++ )
+    {
+        QString stringKey = getToolSettingKey( (Tools)nTool );
+        if ( stringKey.isNull() )
+        {
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+
+        SSetting *pSetting = g_SSettings->getSetting( stringKey ); 
+        if ( !pSetting )
+        {
+            qWarning( "[%s][%s][%d] WARNING: Failed to get setting [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+        QWidget *pWidget = pSetting->getAdditionalPanels( pParent );
+        if ( !pWidget )
+        {
+            qWarning( "[%s][%s][%d] WARNING: Failed to get additional panels from [%s].\n", __FILE__, __FUNCTION__, __LINE__, stringKey.toLatin1().constData() );
+            p->insertWidget( nTool, new QWidget( pParent ) );
+            continue;
+        }
+
+        p->insertWidget( nTool, pWidget );
+    }
 
     return p;
 }
@@ -749,6 +674,45 @@ void PAPaint::paint( QPainter *pPainter, const QStyleOptionGraphicsItem *pOption
 
         pPainter->drawImage( 0, 0, image, flagsImageConversion );
     }
+}
+
+QString PAPaint::getToolSettingKey( Tools nTool )
+{
+    switch ( nTool )
+    {
+        case ToolDrawChord:      
+        case ToolDrawPie:      
+        case ToolDrawPolygon:
+        case ToolDrawEllipse:        
+        case ToolDrawEllipseFilled:  
+            return "LSObject";
+        case ToolDrawRectangle:      
+        case ToolDrawRectangleFilled:
+            return "LSRectangle";
+        case ToolDrawArc:      
+        case ToolDrawPolyline:        
+        case ToolDrawLine:
+            return "LSLine";
+        case ToolDrawText:
+            return "LSText";
+        case ToolDrawFreeHand:               
+            return "PASFreeHand";
+        case ToolDrawSpray:               
+            return "PASSpray";
+        case ToolDrawErase:               
+            return "PASErase";
+        case ToolDrawPolygonFilled:  
+            return "PASPolygonFilled";
+        case ToolFillGradient:       
+            return "PASGradient";
+        case ToolFillFlood:
+        case ToolSelectRectangle:    
+        case ToolSelectEllipse:      
+        case ToolSelectPolygon:      
+        case ToolMagnifierSelection:
+            break;
+    }
+    return QString();
 }
 
 void PAPaint::doToolDelete()

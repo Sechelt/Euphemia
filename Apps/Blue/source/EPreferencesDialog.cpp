@@ -28,7 +28,7 @@
 #include <LSRender.h>     
 #include <LSImage.h>     
 #include <LSImageConversionLayer.h>     
-// #include <LSText.h>      
+#include <LSText.h>      
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
@@ -92,7 +92,7 @@ EPreferencesDialog::EPreferencesDialog( QWidget *pParent, SSettings::Mode nMode 
     pItem02 = doAddPanel( pItem01, tr("Rectangle"), g_SSettings->getSetting( "LSRectangle" )->getPanel( pPanels ) );
 //    pItem02 = doAddPanel( pItem01, tr("Ellipse"), g_SSettings->getSetting( "LSEllipse" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Spray"), g_SSettings->getSetting( "PASSpray" )->getPanel( pPanels ) );
-//    pItem02 = doAddPanel( pItem01, tr("Text"), g_SSettings->getSetting( "LSText" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Text"), g_SSettings->getSetting( "LSText" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Paste"), g_SSettings->getSetting( "PASPaste" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Gradient"), g_SSettings->getSetting( "PASGradient" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Image"), g_SSettings->getSetting( "LSImage" )->getPanel( pPanels ) );
@@ -135,7 +135,7 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
         settings.doInsert( "LSLine", new LSLine() ); 
         settings.doInsert( "LSRectangle", new LSRectangle() ); 
         settings.doInsert( "PASSpray", new PASSpray() );     
-//        settings.doInsert( "LSText", new LSText() );      
+        settings.doInsert( "LSText", new LSText() );      
         settings.doInsert( "LSBackground", new LSBackground() );     
         settings.doInsert( "LSGeneral", new LSGeneral() );     
         settings.doInsert( "SRuler", new SRuler() );     

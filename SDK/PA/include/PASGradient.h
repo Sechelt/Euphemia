@@ -73,7 +73,7 @@ protected:
     QComboBox *pSpread;
 
 private:
-    QPixmap getSwatch( const QSize size, int nType );
+    QPixmap getSwatch( const QSizeF size, int nType );
 
     void doAddType( const QString &stringText, int nType );
 };

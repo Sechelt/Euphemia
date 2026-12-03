@@ -18,26 +18,26 @@ class PAFloodFill : public PAToolFree
 public:
     PAFloodFill( PAPaint *pLayer );
 
-    virtual QRect getRect() { return r; }
+    virtual QRectF getRect() { return r; }
 
     void doPress( PMouseEvent *pEvent ) override;
     void doMove( PMouseEvent *pEvent ) override;
     void doRelease( PMouseEvent *pEvent ) override;
 
 protected:
-    QRect       r;                  /*!< cursor rect                                                            */
+    QRectF       r;                  /*!< cursor rect                                                            */
     QImage *    pImage = nullptr;
 
     void doPaint( QPainter *pPainter, bool bCommit = true ) override;
 
-    void doDrawState( const QPoint & ) override {}
+    void doDrawState( const QPointF & ) override {}
     void doIdleState() override {} 
 
 private:
-    void doFillFlood( const QPoint &pointSeed );    
-    void doFillFloodColor( const QPoint &pointSeed );    
-    void doFillFloodTiled( const QPoint &pointSeed );
-    void doFillGradient( const QPoint &pointSeed );    
+    void doFillFlood( const QPointF &pointSeed );    
+    void doFillFloodColor( const QPointF &pointSeed );    
+    void doFillFloodTiled( const QPointF &pointSeed );
+    void doFillGradient( const QPointF &pointSeed );    
 };
 
 #endif

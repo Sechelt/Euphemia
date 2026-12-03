@@ -19,6 +19,20 @@ LSImage::LSImage()
 {
 }
 
+void LSImage::setPixmap( const QPixmap &t )
+{
+    if ( t.toImage() == pixmap.toImage() ) return;
+    pixmap = t;
+    emit signalChanged();
+}
+
+void LSImage::setPlacement( W::WImagePlacements n )
+{
+    if ( n == nPlacement ) return;
+    nPlacement = n;
+    emit signalChanged();
+}
+
 void LSImage::setImageColorMode( Qt::ImageConversionFlag t )
 {
     if ( t == nColorMode ) return;
@@ -47,6 +61,14 @@ void LSImage::setImageDitherMode( Qt::ImageConversionFlag t )
     emit signalChanged();
 }
 
+void LSImage::setSelected( const QPixmap &t, W::WImagePlacements n )
+{
+    if ( t.toImage() == pixmap.toImage() && n == nPlacement ) return;
+    pixmap = t;
+    nPlacement = n;
+    emit signalSync();
+}
+
 void LSImage::setSelected( Qt::ImageConversionFlag nColorMode, Qt::ImageConversionFlag nAlphaDither, Qt::ImageConversionFlag nDither, Qt::ImageConversionFlag nDitherMode )
 {
     this->nColorMode    = nColorMode;
@@ -56,14 +78,52 @@ void LSImage::setSelected( Qt::ImageConversionFlag nColorMode, Qt::ImageConversi
     emit signalSync();
 }
 
+QWidget *LSImage::getButton( QWidget *pParent )
+{
+    return new LSImageButton( pParent );
+}
+
 QWidget *LSImage::getToolBar( QWidget *pParent )
 {
-    return new LSImageWidget( pParent, Qt::Horizontal );
+    return new LSImageToolBar( pParent );
 }
 
 QWidget *LSImage::getPanel( QWidget *pParent )
 {
-    return new LSImageWidget( pParent, Qt::Vertical );
+    return new LSImagePanel( pParent );
+}
+
+QWidget *LSImage::getSwatch( QWidget *pParent )
+{
+    return new LSImageSwatch( pParent );
+}
+
+QWidget *LSImage::getAdditionalPanels( QWidget *pParent )
+{
+    // do NOT include our own panel
+    QToolBox *p = new QToolBox( pParent );
+
+    // could just instantiate the setting editor classes but 
+    // lets get them from the global setting instance for better code resiliency
+    SSetting *  pSettingBrush      = g_SSettings->getSetting( "SBrush" );       Q_ASSERT( pSettingBrush );
+    SSetting *  pSettingPen        = g_SSettings->getSetting( "SPen" );         Q_ASSERT( pSettingPen );
+    SSetting *  pSettingTextFormat = g_SSettings->getSetting( "SText" );        Q_ASSERT( pSettingTextFormat );
+    SSetting *  pSettingTextContent= g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pSettingTextContent );
+    SSetting *  pSettingRender     = g_SSettings->getSetting( "LSRender" );     Q_ASSERT( pSettingRender );
+
+    QWidget *pPanelBrush      = pSettingBrush->getPanel( p ); 
+    QWidget *pPanelPen        = pSettingPen->getPanel( p ); 
+    QWidget *pPanelTextFormat = pSettingTextFormat->getPanel( p ); 
+    QWidget *pPanelTextContent= pSettingTextContent->getPanel( p ); 
+    QWidget *pPanelRender     = pSettingRender->getPanel( p );
+
+    if ( pPanelBrush )          p->addItem( pPanelBrush, QIcon(), "Brush" );                else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelPen )            p->addItem( pPanelPen, QIcon(), "Pen" );                    else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextFormat )     p->addItem( pPanelTextFormat, QIcon(), "Text Format" );     else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextContent )    p->addItem( pPanelTextContent, QIcon(), "Text Content" );   else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelRender )         p->addItem( pPanelRender, QIcon(), "Render" );              else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+
+    return p;
 }
 
 void LSImage::doDialog( QWidget *pParent )
@@ -81,6 +141,11 @@ void LSImage::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
     domElem.setAttribute( "Dither", nDither );
     domElem.setAttribute( "DitherMode", nDitherMode );
 
+    ulong nBytesCompressed = 0;
+    QString stringEncodedImage = CBDPersistUtility::getEncodedImage( pixmap.toImage(), &nBytesCompressed );
+    domElem.setAttribute( "ImageSize", QString::number( nBytesCompressed ) );
+    domElem.setAttribute( "ImageData", stringEncodedImage );
+
     pdomElem->appendChild( domElem );
 }
 
@@ -90,83 +155,177 @@ void LSImage::doLoad( QDomElement *pdomElem )
     nAlphaDither    = Qt::ImageConversionFlag(pdomElem->attribute( "AlphaDither", QString::number( int(nAlphaDither) ) ).toInt());
     nDither         = Qt::ImageConversionFlag(pdomElem->attribute( "Dither", QString::number( int(nDither) ) ).toInt());
     nDitherMode     = Qt::ImageConversionFlag(pdomElem->attribute( "DitherMode", QString::number( int(nDitherMode) ) ).toInt());
+
+    ulong nBytesCompressed = pdomElem->attribute( "ImageSize", "0" ).toULong();
+    if ( nBytesCompressed )
+    { 
+        QString stringAttribute = pdomElem->attribute( "ImageData" );
+        if ( !stringAttribute.isEmpty() )
+            pixmap = QPixmap::fromImage( CBDPersistUtility::getDecodedImage( stringAttribute, nBytesCompressed ) );
+    }
 }
 
 /****************************************************************
- * LSImageWidget
+ * DRSImageButton
  ****************************************************************/
-LSImageWidget::LSImageWidget( QWidget *p, Qt::Orientation n )
-    : QWidget( p )
+LSImageButton::LSImageButton( QWidget *pParent )
+    : QToolButton( pParent )
 {
-    setObjectName( "LSImageWidget" );
+    setObjectName( "LSImageButton" );
+    setWindowTitle( tr("Image Button") );
+
+    pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" ); Q_ASSERT( pSetting );
+
+printf( "[PAH][%s][%s][%d] ToDo: change to L icon\n", __FILE__, __FUNCTION__, __LINE__ );
+    setIcon( QPixmap( ":DR/Image" ) );
+    setToolTip( tr("image") );
+    setText( ":" );
+
+    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+    connect( this, SIGNAL(clicked()), SLOT(slotClicked()) );
+}
+
+void LSImageButton::slotRefresh()
+{
+    // leave icon as default
+}
+
+void LSImageButton::slotClicked()
+{
+    QFileDialog fileDialog( nullptr );
+    fileDialog.setAcceptMode( QFileDialog::AcceptOpen );
+    fileDialog.setNameFilter("Bitmap files (*.png *.xpm *.jpg)");
+    fileDialog.setWindowTitle(tr("Select Bitmap..."));
+
+    if ( fileDialog.exec() != QDialog::Accepted ) return;
+
+    QString stringFileName = fileDialog.selectedFiles().constFirst();
+    QPixmap pixmap;
+    bool b = pixmap.load( stringFileName );
+    if ( !b ) 
+    {
+        QMessageBox::warning( this, tr("Image Load..."), tr("Failed to load the image file.") );
+        return;
+    }
+
+    pSetting->setPixmap( pixmap );
+}
+
+/****************************************************************
+ * LSImageToolBar
+ ****************************************************************/
+LSImageToolBar::LSImageToolBar( QWidget *pParent )
+    : QWidget( pParent )
+{
+    setObjectName( "LSImageToolBar" );
     setWindowTitle( tr("Image") );
 
     pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" ); Q_ASSERT( pSetting );
 
-    // nImageConversion
-    pColorMode = new QComboBox( this );
-    pColorMode->addItem( "AutoColor", Qt::AutoColor );
-    pColorMode->addItem( "ColorOnly", Qt::ColorOnly );
-    pColorMode->addItem( "MonoOnly", Qt::MonoOnly );
-    pColorMode->setToolTip( tr("Color/Mono preference.") );
-    pColorMode->setCurrentIndex( pColorMode->findData( pSetting->getImageColorMode() ) );
-    connect( pColorMode, SIGNAL(currentIndexChanged(int)), SLOT(slotImageColorMode(int)) );
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
 
-    pDither = new QComboBox( this );
-    pDither->addItem( "DiffuseDither", Qt::DiffuseDither );
-    pDither->addItem( "OrderedDither", Qt::OrderedDither );
-    pDither->addItem( "ThresholdDither", Qt::ThresholdDither );
-    pDither->setToolTip( tr("Dither mode preference.") );
-    pDither->setCurrentIndex( pDither->findData( pSetting->getImageDither() ) );
-    connect( pDither, SIGNAL(currentIndexChanged(int)), SLOT(slotImageDither(int)) );
+    pImageButton = new LSImageButton( this ); // will catch its own click event
+    pLayout->addWidget( pImageButton );
 
-    pAlphaDither = new QComboBox( this );
-    pAlphaDither->addItem( "ThresholdAlphaDither", Qt::ThresholdAlphaDither );
-    pAlphaDither->addItem( "OrderedAlphaDither", Qt::OrderedAlphaDither );
-    pAlphaDither->addItem( "DiffuseAlphaDither", Qt::DiffuseAlphaDither );
-    pAlphaDither->setToolTip( tr("Dither mode preference for 1-bit alpha masks.") );
-    pAlphaDither->setCurrentIndex( pAlphaDither->findData( pSetting->getImageAlphaDither() ) );
-    connect( pAlphaDither, SIGNAL(currentIndexChanged(int)), SLOT(slotImageAlphaDither(int)) );
+    pPlacement = new QComboBox( this );
+    pPlacement->addItem( "Normal", (int)W::WImagePlacementNormal );
+    pPlacement->addItem( "Tiled", (int)W::WImagePlacementTiled );
+    pPlacement->addItem( "Scaled", (int)W::WImagePlacementScaled );
+    WSetComboBox( pPlacement, pSetting->getPlacement() );
+    pLayout->addWidget( pPlacement );
 
-    pDitherMode = new QComboBox( this );
-    pDitherMode->addItem( "AutoDither", Qt::AutoDither );
-    pDitherMode->addItem( "PreferDither", Qt::PreferDither );
-    pDitherMode->addItem( "AvoidDither", Qt::AvoidDither );
-    pDitherMode->addItem( "NoOpaqueDetection", Qt::DiffuseAlphaDither );
-    pDitherMode->setToolTip( tr("Color matching versus dithering preference.") );
-    pDitherMode->setCurrentIndex( pDitherMode->findData( pSetting->getImageDitherMode() ) );
-    connect( pDitherMode, SIGNAL(currentIndexChanged(int)), SLOT(slotImageDitherMode(int)) );
+    pLayout->addStretch( 10 );
 
-    if ( n == Qt::Horizontal )
-    {
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
-        pLayout->addWidget( pColorMode );
-        pLayout->addWidget( pDither );
-        pLayout->addWidget( pAlphaDither );
-        pLayout->addWidget( pDitherMode );
-        pLayout->addStretch( 10 );
-    }
-    else
-    {
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
-        {
-            QGroupBox *pGroupBox = new QGroupBox( tr("Image Conversion") );
-            QFormLayout *pForm = new QFormLayout();
-            pGroupBox->setLayout( pForm );
-            pForm->addRow( tr("ColorMono"), pColorMode );
-            pForm->addRow( tr("Dither"), pDither );
-            pForm->addRow( tr("DitherMask"), pAlphaDither );
-            pForm->addRow( tr("ColorMatching"), pDitherMode );
-            pLayout->addWidget( pGroupBox );
-        }
-        pLayout->addStretch( 10 );
-    }
+    connect( pPlacement, SIGNAL(currentIndexChanged(int)), SLOT(slotChangedPlacement(int)) );
 
     connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
     connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
 }
 
-void LSImageWidget::slotRefresh()
+void LSImageToolBar::slotRefresh()
+{
+    WSetComboBox( pPlacement, pSetting->getPlacement() );
+}
+
+void LSImageToolBar::slotChangedPlacement( int nIndex )
+{
+    pSetting->setPlacement( W::WImagePlacements(pPlacement->itemData( nIndex ).toInt()) );
+}
+
+/****************************************************************
+ * LSImagePanel
+ ****************************************************************/
+LSImagePanel::LSImagePanel( QWidget *p )
+    : QWidget( p )
+{
+    setObjectName( "LSImagePanel" );
+    setWindowTitle( tr("Image") );
+
+    pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" ); Q_ASSERT( pSetting );
+
+    QVBoxLayout *pLayoutTop = new QVBoxLayout( this );
+
+    // image
+    {
+        QVBoxLayout *pLayout = new QVBoxLayout();
+        pLayout->addWidget( new LSImageToolBar( this ) );
+        pLayout->addWidget( new LSImageSwatch( this ), 10 );
+        pLayoutTop->addLayout( pLayout );
+    }
+
+    // nImageConversion
+    {
+        QGroupBox *pGroupBox = new QGroupBox( tr("Image Conversion") );
+        QFormLayout *pForm = new QFormLayout();
+        pGroupBox->setLayout( pForm );
+
+        pColorMode = new QComboBox( this );
+        pColorMode->addItem( "AutoColor", Qt::AutoColor );
+        pColorMode->addItem( "ColorOnly", Qt::ColorOnly );
+        pColorMode->addItem( "MonoOnly", Qt::MonoOnly );
+        pColorMode->setToolTip( tr("Color/Mono preference.") );
+        pColorMode->setCurrentIndex( pColorMode->findData( pSetting->getImageColorMode() ) );
+        connect( pColorMode, SIGNAL(currentIndexChanged(int)), SLOT(slotImageColorMode(int)) );
+        pForm->addRow( tr("ColorMono"), pColorMode );
+
+        pDither = new QComboBox( this );
+        pDither->addItem( "DiffuseDither", Qt::DiffuseDither );
+        pDither->addItem( "OrderedDither", Qt::OrderedDither );
+        pDither->addItem( "ThresholdDither", Qt::ThresholdDither );
+        pDither->setToolTip( tr("Dither mode preference.") );
+        pDither->setCurrentIndex( pDither->findData( pSetting->getImageDither() ) );
+        connect( pDither, SIGNAL(currentIndexChanged(int)), SLOT(slotImageDither(int)) );
+        pForm->addRow( tr("Dither"), pDither );
+
+        pAlphaDither = new QComboBox( this );
+        pAlphaDither->addItem( "ThresholdAlphaDither", Qt::ThresholdAlphaDither );
+        pAlphaDither->addItem( "OrderedAlphaDither", Qt::OrderedAlphaDither );
+        pAlphaDither->addItem( "DiffuseAlphaDither", Qt::DiffuseAlphaDither );
+        pAlphaDither->setToolTip( tr("Dither mode preference for 1-bit alpha masks.") );
+        pAlphaDither->setCurrentIndex( pAlphaDither->findData( pSetting->getImageAlphaDither() ) );
+        connect( pAlphaDither, SIGNAL(currentIndexChanged(int)), SLOT(slotImageAlphaDither(int)) );
+        pForm->addRow( tr("DitherMask"), pAlphaDither );
+
+        pDitherMode = new QComboBox( this );
+        pDitherMode->addItem( "AutoDither", Qt::AutoDither );
+        pDitherMode->addItem( "PreferDither", Qt::PreferDither );
+        pDitherMode->addItem( "AvoidDither", Qt::AvoidDither );
+        pDitherMode->addItem( "NoOpaqueDetection", Qt::DiffuseAlphaDither );
+        pDitherMode->setToolTip( tr("Color matching versus dithering preference.") );
+        pDitherMode->setCurrentIndex( pDitherMode->findData( pSetting->getImageDitherMode() ) );
+        connect( pDitherMode, SIGNAL(currentIndexChanged(int)), SLOT(slotImageDitherMode(int)) );
+        pForm->addRow( tr("ColorMatching"), pDitherMode );
+
+        pLayoutTop->addWidget( pGroupBox );
+    }
+    pLayoutTop->addStretch( 10 );
+
+    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void LSImagePanel::slotRefresh()
 {
     pColorMode->setCurrentIndex( pColorMode->findData( pSetting->getImageColorMode() ) );
     pDither->setCurrentIndex( pDither->findData( pSetting->getImageDither() ) );
@@ -174,24 +333,57 @@ void LSImageWidget::slotRefresh()
     pDitherMode->setCurrentIndex( pDitherMode->findData( pSetting->getImageDitherMode() ) );
 }
 
-void LSImageWidget::slotImageColorMode( int )
+void LSImagePanel::slotImageColorMode( int )
 {
     pSetting->setImageColorMode( Qt::ImageConversionFlag(pColorMode->currentData().toInt()) );
 }
 
-void LSImageWidget::slotImageAlphaDither( int )
+void LSImagePanel::slotImageAlphaDither( int )
 {
     pSetting->setImageAlphaDither( Qt::ImageConversionFlag(pAlphaDither->currentData().toInt()) );
 }
 
-void LSImageWidget::slotImageDither( int )
+void LSImagePanel::slotImageDither( int )
 {
     pSetting->setImageDither( Qt::ImageConversionFlag(pDither->currentData().toInt()) );
 }
 
-void LSImageWidget::slotImageDitherMode( int )
+void LSImagePanel::slotImageDitherMode( int )
 {
     pSetting->setImageDitherMode( Qt::ImageConversionFlag(pDitherMode->currentData().toInt()) );
 }
+
+/****************************************************************
+ * LSImageSwatch
+ ****************************************************************/
+LSImageSwatch::LSImageSwatch( QWidget *pParent )
+    : QWidget( pParent )
+{
+    pSetting = (LSImage*)g_SSettings->getSetting( "LSImage" ); Q_ASSERT( pSetting );
+
+    pixmap = pSetting->getPixmap();
+    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
+    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+}
+
+void LSImageSwatch::slotRefresh()
+{
+    pixmap = pSetting->getPixmap();
+    update();
+}
+
+void LSImageSwatch::paintEvent( QPaintEvent *pEvent )
+{
+    Q_UNUSED(pEvent);
+
+    QPainter painter(this);
+    painter.drawPixmap( 0, 0, pixmap.scaled( size() ) );
+}
+
+QSize LSImageSwatch::sizeHint() const
+{
+    return QSize( 48, 48 );
+}
+
 
 

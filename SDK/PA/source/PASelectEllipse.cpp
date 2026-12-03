@@ -27,7 +27,7 @@ PASelectEllipse::PASelectEllipse( PAPaint *pLayer )
 QImage PASelectEllipse::getCopy()
 {
     // get a copy of r
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     // get a mask (solid black ellipse of r) and use it to trim imageCopy
     return getTrimmed( r, imageCopy, getMask() );
 }
@@ -37,7 +37,7 @@ void PASelectEllipse::doCut()
     emit signalPreCommit();
 
     QClipboard *pClipboard = QGuiApplication::clipboard();
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     pClipboard->setImage( getTrimmed( r, imageCopy, getMask(), true ) );
 
     emit signalCommitted();
@@ -54,7 +54,7 @@ void PASelectEllipse::doDelete()
 {
     emit signalPreCommit();
 
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     getTrimmed( r, imageCopy, getMask(), true );
 
     emit signalCommitted();
@@ -63,7 +63,7 @@ void PASelectEllipse::doDelete()
 QImage PASelectEllipse::getMask()
 {
     // create a mask where the area we want is black and the rest is transparent
-    QImage imageMask( r.size(), QImage::Format_ARGB32 );
+    QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
     {
         imageMask.fill( Qt::transparent );
         QPainter painter( &imageMask );

@@ -26,8 +26,8 @@ PASelectPolygon::PASelectPolygon( PAPaint *pLayer )
  */
 QImage PASelectPolygon::getCopy()
 {
-    QRect r = polygon.boundingRect();
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QRectF r = polygon.boundingRect();
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     return getTrimmed( r, imageCopy, getMask() );
 }
 
@@ -52,9 +52,9 @@ void PASelectPolygon::doCut()
 {
     emit signalPreCommit();
 
-    QRect r = polygon.boundingRect();
+    QRectF r = polygon.boundingRect();
     QClipboard *pClipboard = QGuiApplication::clipboard();
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     pClipboard->setImage( getTrimmed( r, imageCopy, getMask(), true ) );
 
     emit signalCommitted();
@@ -64,8 +64,8 @@ void PASelectPolygon::doDelete()
 {
     emit signalPreCommit();
 
-    QRect r = polygon.boundingRect();
-    QImage imageCopy = pLayer->getImageRef()->copy( r );
+    QRectF r = polygon.boundingRect();
+    QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
     getTrimmed( r, imageCopy, getMask(), true );
 
     emit signalCommitted();
@@ -74,8 +74,8 @@ void PASelectPolygon::doDelete()
 QImage PASelectPolygon::getMask()
 {
     // create a mask where the area we want is black and the rest is transparent
-    QRect r = polygon.boundingRect();
-    QImage imageMask( r.size(), QImage::Format_ARGB32 );
+    QRectF r = polygon.boundingRect();
+    QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
     {
         QPolygonF polygonCopy = polygon;
         polygonCopy.translate( -r.left(), -r.top() );
@@ -112,7 +112,7 @@ void PASelectPolygon::doPaint( QPainter *pPainter, bool )
     // paint
     if ( nState == StateDraw )
     {
-        QPolygon poly = polygon;
+        QPolygonF poly = polygon;
         poly.append( pointMouse );
 
         // temp outline of area

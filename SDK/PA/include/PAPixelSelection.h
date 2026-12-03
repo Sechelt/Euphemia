@@ -19,7 +19,7 @@ public:
     PAPixelSelection( PAPaint *pLayer );
     virtual ~PAPixelSelection();
 
-    virtual QRect  getRect() override { return r.normalized(); }
+    virtual QRectF  getRect() override { return r.normalized(); }
 
     virtual void doDoubleClick( PMouseEvent *pEvent ) override;
     virtual void doPress( PMouseEvent *pEvent ) override;
@@ -32,18 +32,18 @@ public:
     virtual bool    canCopy()   override { return false; }
 
 signals:
-    void signalMoved( const QPoint & );
+    void signalMoved( const QPointF & );
 
 protected:
-    QRect r;
+    QRectF r;
 
     virtual void doPaint( QPainter *, bool bCommit = true );
-    virtual void doDrawState( const QPoint & ) override;
+    virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;
     virtual void doIdleState() override;
     virtual void doCreateHandles() override;
     virtual void doSyncHandles() override;
-    virtual void doMoveHandle( const QPoint &pointPos );
+    virtual void doMoveHandle( const QPointF &pointPos );
 };
 
 #endif

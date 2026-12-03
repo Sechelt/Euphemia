@@ -31,12 +31,12 @@ QImage PASelectRectangle::getCopy()
     if ( nXRadius || nYRadius )
     {
         // get a copy of r
-        QImage imageCopy = pLayer->getImageRef()->copy( r );
+        QImage imageCopy = pLayer->getImageRef()->copy( r.toRect() );
         // get a mask (solid black ellipse of r) and use it to trim imageCopy
         return getTrimmed( r, imageCopy, getMask() );
     }
 
-    return pLayer->getImageRef()->copy( r );
+    return pLayer->getImageRef()->copy( r.toRect() );
 }
 
 // this removes the auto commit
@@ -74,7 +74,7 @@ void PASelectRectangle::doCut()
 
     // copy
     QClipboard *clipboard = QGuiApplication::clipboard();
-    clipboard->setImage( pImage->copy( r ) );
+    clipboard->setImage( pImage->copy( r.toRect() ) );
     // delete (drawRect() with a transparent brush is a NoOp) so scan pixels
     QPainter painter( pImage );
     painter.setRenderHint( QPainter::Antialiasing, nAntialiasing );    
@@ -148,7 +148,7 @@ printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
 QImage PASelectRectangle::getMask()
 {
     // create a mask where the area we want is black and the rest is transparent
-    QImage imageMask( r.size(), QImage::Format_ARGB32 );
+    QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
     {
         imageMask.fill( Qt::transparent );
         QPainter painter( &imageMask );

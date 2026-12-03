@@ -16,74 +16,51 @@
 #include "SSetting.h"
 
 /*!
- * \brief 
+ * \brief DRText settings.
  * 
- * NOTE: Use SText for alignment?
+ * This provides settings for DRText.
+ * We do not display a rect so we want to ignore pen and brush in our settings.
  * 
- * \author pharvey (3/15/23)
+ * \author pharvey (2026-11-23)
  */
 class LSText : public SSetting 
 {
     Q_OBJECT
-    Q_PROPERTY(QString stringText READ getText WRITE setText NOTIFY signalChanged)
-    Q_PROPERTY(Qt::AlignmentFlag nHAlign READ getHAlign WRITE setHAlign NOTIFY signalChanged)
-    Q_PROPERTY(Qt::AlignmentFlag nVAlign READ getVAlign WRITE setVAlign NOTIFY signalChanged)
 public:
     LSText();
 
-    void setText( const QString & );
-    void setHAlign( Qt::AlignmentFlag );
-    void setVAlign( Qt::AlignmentFlag );
-    void setSelected( const QString & );
-    void setSelected( Qt::AlignmentFlag, Qt::AlignmentFlag );
+    SText *         pText;
+    STextContent *  pTextContent;
 
-    QString             getText()       { return stringText;    }
-    Qt::AlignmentFlag   getHAlign()     { return nHAlign;       }
-    Qt::AlignmentFlag   getVAlign()     { return nVAlign;       }
-
-    virtual QWidget *getToolBar( QWidget *pParent ) override;
-    virtual QWidget *getPanel( QWidget *pParent ) override;
+    // no need for DRSRectangle, DRSRectangleBase, or even DRSObject stuff here
+    // we just use SText and STextContent
+    virtual QWidget *   getButton( QWidget *pParent ) override;
+    virtual QWidget *   getToolBar( QWidget *pParent ) override;
+    virtual QWidget *   getPanel( QWidget *pParent ) override;
+    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
 
     virtual void doDialog( QWidget *pParent ) override;
     virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    virtual void doLoad( QDomElement *pdomElem ) override;
-
-protected:
-    QString stringText;
-    Qt::AlignmentFlag nHAlign = Qt::AlignHCenter;
-    Qt::AlignmentFlag nVAlign = Qt::AlignVCenter;
+    virtual void doLoad( QDomElement *pdomElem ) override;                       
 };
 
 /*!
- * \brief   This does double-duty. 
- *          Use as a tool bar widget - set orientation to horizontal.
- *          Use as a panel widget - set orientation to vertical
+ * \brief Tool bar widget for LSText.
  * 
- * \author pharvey (3/15/23)
+ * We have this because we need to invoke a dialog for LSText not STextContent.
+ * 
+ * \author pharvey (2026-11-27)
  */
-class LSTextPanel : public QWidget
+class LSTextToolBar : public STextContentToolBar
 {
     Q_OBJECT
 public:
-    LSTextPanel( QWidget *p, Qt::Orientation nOrientation = Qt::Vertical );
-
-public slots:
-    void slotRefresh();
+    LSTextToolBar( QWidget *pParent );
 
 protected slots:
-    void slotText( const QString & );
-    void slotHAlign( Qt::AlignmentFlag n );
-    void slotVAlign( Qt::AlignmentFlag n );
-    void slotMore();
-
-protected:
-    LSText *                 pSetting;
-
-    QLineEdit *             pLineEdit = nullptr;
-    WTextHAlignComboBox *   pHAlign;
-    WTextVAlignComboBox *   pVAlign;
-    QToolButton *           pMore;
+    virtual void slotMore() override;
 };
+
 
 #endif
 

@@ -92,6 +92,20 @@ namespace CBD
         QBrush              brush;   // background
         Qt::AlignmentFlag   nVAlign;
         Qt::AlignmentFlag   nHAlign;
+
+        // C++ 20 
+        // bool operator==(const CBDText& other) const = default;
+
+        // C++ 17
+        bool operator==(const CBDText& other) const 
+        {
+            return  font    == other.font && 
+                    color   == other.color &&
+                    brush   == other.brush &&
+                    nVAlign == other.nVAlign &&
+                    nHAlign == other.nHAlign;
+        }
+
     } CBDText;
 
     [[maybe_unused]]

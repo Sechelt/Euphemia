@@ -17,16 +17,18 @@
 #include <SFont.h>      
 #include <SRuler.h>      
 
+#include <LSObject.h>     
 #include <LSGeneral.h>     
 #include <LSBackground.h>     
 #include <LSPage.h>     
 #include <LSGrid.h>      
 #include <LSPointer.h>      
 #include <LSLine.h>     
-#include <LSEllipse.h>     
+// #include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
-#include <LSText.h>      
+#include <LSImageConversionLayer.h>     
+// #include <LSText.h>      
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
@@ -88,9 +90,9 @@ EPreferencesDialog::EPreferencesDialog( QWidget *pParent, SSettings::Mode nMode 
     pItem02 = doAddPanel( pItem01, tr("Free Hand"), g_SSettings->getSetting( "PASFreeHand" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Line"), g_SSettings->getSetting( "LSLine" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Rectangle"), g_SSettings->getSetting( "LSRectangle" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Ellipse"), g_SSettings->getSetting( "LSEllipse" )->getPanel( pPanels ) );
+//    pItem02 = doAddPanel( pItem01, tr("Ellipse"), g_SSettings->getSetting( "LSEllipse" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Spray"), g_SSettings->getSetting( "PASSpray" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Text"), g_SSettings->getSetting( "LSText" )->getPanel( pPanels ) );
+//    pItem02 = doAddPanel( pItem01, tr("Text"), g_SSettings->getSetting( "LSText" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Paste"), g_SSettings->getSetting( "PASPaste" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Gradient"), g_SSettings->getSetting( "PASGradient" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Image"), g_SSettings->getSetting( "LSImage" )->getPanel( pPanels ) );
@@ -124,7 +126,7 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
         settings.doInsert( "LSPage", new LSPage() );      
         settings.doInsert( "LSGrid", new LSGrid() );      
         settings.doInsert( "LSPointer", new LSPointer() );      
-        settings.doInsert( "LSEllipse", new LSEllipse() );     
+//        settings.doInsert( "LSEllipse", new LSEllipse() );     
         settings.doInsert( "PASErase", new PASErase() );     
         settings.doInsert( "PASFreeHand", new PASFreeHand() );  
         settings.doInsert( "PASGradient", new PASGradient() );  
@@ -133,7 +135,7 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
         settings.doInsert( "LSLine", new LSLine() ); 
         settings.doInsert( "LSRectangle", new LSRectangle() ); 
         settings.doInsert( "PASSpray", new PASSpray() );     
-        settings.doInsert( "LSText", new LSText() );      
+//        settings.doInsert( "LSText", new LSText() );      
         settings.doInsert( "LSBackground", new LSBackground() );     
         settings.doInsert( "LSGeneral", new LSGeneral() );     
         settings.doInsert( "SRuler", new SRuler() );     

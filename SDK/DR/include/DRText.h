@@ -10,12 +10,7 @@
 #ifndef H_DRText
 #define H_DRText
 
-#include <SText.h>
-#include <STextContent.h>
-
 #include "DRRectangleBase.h"
-
-class DRSText;
 
 /*!
  * \brief Text with the rectangle not displayed.
@@ -37,60 +32,12 @@ public:
     virtual QPixmap     getIcon() override;
 
 protected:
-    DRSText *pSettingText;
-
     virtual void doDraw( QPainter * ) override;
     virtual void doConnectSettings() override;
     virtual void doDisconnectSettings() override;
 
 protected slots:
-    virtual void slotRefreshRectangle() override;
-};
-
-/*!
- * \brief DRText settings.
- * 
- * This provides settings for DRText.
- * We do not display a rect so we want to ignore pen and brush in our settings.
- * 
- * \author pharvey (2026-11-23)
- */
-class DRSText : public SSetting 
-{
-    Q_OBJECT
-public:
-    DRSText();
-
-    SText *         pText;
-    STextContent *  pTextContent;
-
-    // no need for DRSRectangle, DRSRectangleBase, or even DRSObject stuff here
-    // we just use SText and STextContent
-    virtual QWidget *   getButton( QWidget *pParent ) override;
-    virtual QWidget *   getToolBar( QWidget *pParent ) override;
-    virtual QWidget *   getPanel( QWidget *pParent ) override;
-    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
-
-    virtual void doDialog( QWidget *pParent ) override;
-    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
-    virtual void doLoad( QDomElement *pdomElem ) override;                       
-};
-
-/*!
- * \brief Tool bar widget for DRSText.
- * 
- * We have this because we need to invoke a dialog for DRSText not STextContent.
- * 
- * \author pharvey (2026-11-27)
- */
-class DRSTextToolBar : public STextContentToolBar
-{
-    Q_OBJECT
-public:
-    DRSTextToolBar( QWidget *pParent );
-
-protected slots:
-    virtual void slotMore() override;
+    virtual void slotRefreshRectangle() override; // just we can noop it
 };
 
 #endif

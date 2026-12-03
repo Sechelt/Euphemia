@@ -13,15 +13,10 @@
 #include "DR.h"
 
 #include <CBDPersist.h>
-#include <SPen.h>
-#include <SBrush.h>
-#include <SText.h>
-#include <STextContent.h>
 #include <LObject.h>
 #include <LHandle.h>
 
 class DRDraw;
-class DRSObject;
 
 /*!
  * \brief Extends LObject to provide methods/properties common to all DR shapes/lines.
@@ -57,21 +52,9 @@ public:
     virtual void setSelected( bool b = true ) override;
     virtual void setSelected( SelectionStates );
     virtual void setTransparentHandles( bool b = true, LHandle *pHandleGrabbed = nullptr );
-    virtual void setPen( const QPen &pen );
-    virtual void setBrush( const QBrush &brush );
-    virtual void setTextFormat( const CBD::CBDText &text );
-    virtual void setTextDisplayCode( bool bCode );
-    virtual void setTextDisplayName( bool bName );
-    virtual void setTextDisplayComment( bool bComment );
      
     virtual SelectionStates getSelectionState()     { return nSelectionState;   }
     virtual QImage          getImage() = 0;
-    virtual QPen            getPen()                { return pen; }
-    virtual QBrush          getBrush()              { return brush; }
-    virtual CBD::CBDText    getTextFormat()         { return text; }
-    virtual bool            getTextDisplayCode()    { return bDisplayCode; }
-    virtual bool            getTextDisplayName()    { return bDisplayName; }
-    virtual bool            getTextDisplayComment() { return bDisplayComment; }
     virtual QRectF          getRect() const = 0;
     virtual LHandle *       getGrab( const QPointF &pointPos, bool bSizing = false );
     virtual LHandle *       getHandle( const QPointF &pointPos );
@@ -102,17 +85,6 @@ signals:
    void signalCommitted();                      /*!< so DRDraw can update modified status                   */
 
 protected:
-    // settings
-    DRSObject * pSettingObject;
-    // local setting values
-    QPen            pen;        // line (incl. color)
-    QBrush          brush;      // fill (incl. color)
-    CBD::CBDText    text;       // text format
-
-    bool bDisplayCode = false;
-    bool bDisplayName = false;
-    bool bDisplayComment = false;
-
     //
     SelectionStates     nSelectionState = SelectionStateNone;   /*!< this is independent of ADObject::bSelected but SelectionStateNone should be eq to false    */
     DRDraw *            pLayer;                                 /*!< layer we are drawing on (which is a QGraphicsObject)                                       */
@@ -142,66 +114,10 @@ protected:
     virtual void doSyncHandles();                   /*!< usually called after view zoom/scale change    */
     virtual void doSyncHandleTypes();
 
-    virtual void doConnectSettings();
-    virtual void doDisconnectSettings();
-
     virtual void doCreateHandlesStandard() = 0;
     virtual void doCreateHandlesTransform();
     virtual void doSyncHandlesStandard() = 0;
     virtual void doSyncHandlesTransform();
-
-protected slots:
-    virtual void slotRefreshPen();
-    virtual void slotRefreshBrush();
-    virtual void slotRefreshTextFormat();
-    virtual void slotRefreshTextContent();
 };
-
-/*!
- * \brief Common settings from all based upon DRObject.
- * 
- * This does not contain its own settings - just brings in some useful settings from elsewhere.
- * Another notable thing this provides is a QToolBox with the widgets for the settings used - pre-loaded.
- * 
- * \author pharvey (2026-11-26)
- */
-class DRSObject : public SSetting 
-{
-    Q_OBJECT
-public:
-    DRSObject();
-
-    SPen *          pPen;
-    SBrush *        pBrush;
-    SText *         pTextFormat;
-    STextContent *  pTextContent;
-
-    virtual QWidget *   getToolBar( QWidget *pParent ) override;
-    virtual QWidget *   getPanel( QWidget *pParent ) override;
-    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
-
-    virtual void doDialog( QWidget *pParent ) override;
-    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
-
-};
-
-/*!
- * \brief Tool bar widget for DRSObject.
- * 
- * We have this because we need to invoke a dialog for DRSObjectToolBar not STextContent.
- * 
- * \author pharvey (2026-11-27)
- */
-class DRSObjectToolBar : public STextContentToolBar
-{
-    Q_OBJECT
-public:
-    DRSObjectToolBar( QWidget *pParent );
-
-protected slots:
-    virtual void slotMore() override;
-};
-
 
 #endif

@@ -17,13 +17,6 @@
 PAEllipse::PAEllipse( PAPaint *pLayer )
     : PARectangle( pLayer )
 {
-    // we want to ignore rectangle settings - particularly bind - and use ellipse version
-    pSettingEllipse   = g_SSettings->getSetting( "LSEllipse" ); Q_ASSERT( pSettingEllipse );
-
-    slotRefreshEllipse();
-
-    disconnect( pSettingRectangle, SIGNAL(signalChanged()), this, SLOT(slotRefreshRectangle()) );
-    connect( pSettingEllipse, SIGNAL(signalChanged()), SLOT(slotRefreshEllipse()) );
 }
 
 void PAEllipse::doPaint( QPainter *pPainter, bool )
@@ -37,8 +30,4 @@ void PAEllipse::doPaint( QPainter *pPainter, bool )
     pPainter->drawEllipse( r.normalized() );                         
 }
 
-void PAEllipse::slotRefreshEllipse()
-{
-    bBind = pSettingEllipse->property( "bBind" ).toInt();
-}
 

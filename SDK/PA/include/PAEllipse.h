@@ -19,13 +19,7 @@ public:
     PAEllipse( PAPaint *pLayer );
 
 protected:
-    SSetting *pSettingEllipse;
-
     virtual void doPaint( QPainter *, bool bCommit = true );
-
-
-protected slots:
-    void slotRefreshEllipse();
 };
 
 

@@ -46,6 +46,7 @@ SSetting *SSettings::getSetting( const QString &stringKey )
     if ( !mapSettings.contains( stringKey ) )
     {
         qInfo() << "CAUTION: [" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not find [" << stringKey << "].";
+        qInfo() << mapSettings;
         return nullptr;
     }
 

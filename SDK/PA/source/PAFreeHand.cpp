@@ -158,7 +158,7 @@ void PAFreeHand::doPaint( QPainter *pPainter, bool )
     pPainter->drawImage( r, imagePen );
 }
 
-void PAFreeHand::doDraw( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDraw( QPainter *pPainter, const QRectF &r )
 {
     switch ( nShape )
     {
@@ -178,7 +178,7 @@ void PAFreeHand::doDraw( QPainter *pPainter, const QRect &r )
     pLayerGraphics->update();
 }
 
-void PAFreeHand::doDrawPen( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDrawPen( QPainter *pPainter, const QRectF &r )
 {
     // draw point
     pPainter->setPen( pen );
@@ -188,7 +188,7 @@ void PAFreeHand::doDrawPen( QPainter *pPainter, const QRect &r )
         pPainter->drawPoint( r.center() );
 }
 
-void PAFreeHand::doDrawEllipse( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDrawEllipse( QPainter *pPainter, const QRectF &r )
 {
     // draw ellipse
     pPainter->setPen( pen );
@@ -196,7 +196,7 @@ void PAFreeHand::doDrawEllipse( QPainter *pPainter, const QRect &r )
     pPainter->drawEllipse( r );
 }
 
-void PAFreeHand::doDrawRectangle( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDrawRectangle( QPainter *pPainter, const QRectF &r )
 {
     // draw rectangle
     pPainter->setPen( pen );
@@ -204,7 +204,7 @@ void PAFreeHand::doDrawRectangle( QPainter *pPainter, const QRect &r )
     pPainter->drawRect( r );
 }
 
-void PAFreeHand::doDrawCross( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDrawCross( QPainter *pPainter, const QRectF &r )
 {
     // draw cross
     pPainter->setPen( pen );
@@ -212,12 +212,12 @@ void PAFreeHand::doDrawCross( QPainter *pPainter, const QRect &r )
     pPainter->drawLine( r.center().x(), r.top(), r.center().x(), r.bottom() );
 }
 
-void PAFreeHand::doDrawImage( QPainter *pPainter, const QRect &r )
+void PAFreeHand::doDrawImage( QPainter *pPainter, const QRectF &r )
 {
     pPainter->drawImage( r.topLeft(), image );
 }
 
-void PAFreeHand::doDrawState( const QPoint &point )
+void PAFreeHand::doDrawState( const QPointF &point )
 {
     r.setSize( getPenSize() );
     r.moveCenter( point );
@@ -237,7 +237,7 @@ void PAFreeHand::slotRefreshPen()
     switch ( nShape )
     {
         case PASFreeHand::ShapePen:
-            pen = pSettingPen->property( "pen" ).value<QPen>();
+            pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
             brush.setStyle( Qt::NoBrush );
             break;
         case PASFreeHand::ShapeEllipse:
@@ -252,7 +252,7 @@ void PAFreeHand::slotRefreshPen()
             break;
     }
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setSize( getPenSize() );
     r.moveCenter( point );
 
@@ -266,10 +266,8 @@ void PAFreeHand::slotRefreshBrush()
         case PASFreeHand::ShapePen:
             break;
         case PASFreeHand::ShapeEllipse:
-            brush = pSettingBrush->property( "brush" ).value<QBrush>();
-            break;
         case PASFreeHand::ShapeRectangle:
-            brush = pSettingBrush->property( "brush" ).value<QBrush>();
+            brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
             break;
         case PASFreeHand::ShapeCross:
             break;
@@ -279,7 +277,7 @@ void PAFreeHand::slotRefreshBrush()
             break;
     }
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setSize( getPenSize() );
     r.moveCenter( point );
 
@@ -296,26 +294,26 @@ void PAFreeHand::slotRefreshFreeHand()
     switch ( nShape )
     {
         case PASFreeHand::ShapePen:
-            pen = pSettingPen->property( "pen" ).value<QPen>();
+            pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
             brush.setStyle( Qt::NoBrush );
             break;
         case PASFreeHand::ShapeEllipse:
             pen.setStyle( Qt::NoPen );
-            brush = pSettingBrush->property( "brush" ).value<QBrush>();
+            brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
             break;
         case PASFreeHand::ShapeRectangle:
             pen.setStyle( Qt::NoPen );
-            brush = pSettingBrush->property( "brush" ).value<QBrush>();
+            brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
             break;
         case PASFreeHand::ShapeCross:
-            pen = pSettingPen->property( "pen" ).value<QPen>();
+            pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
             brush.setStyle( Qt::NoBrush );
             break;
         case PASFreeHand::ShapeImageScaled:
             if ( image.isNull() )
             {
                 nShape = PASFreeHand::ShapePen;
-                pen = pSettingPen->property( "pen" ).value<QPen>();
+                pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
                 brush.setStyle( Qt::NoBrush );
             }
             else
@@ -325,7 +323,7 @@ void PAFreeHand::slotRefreshFreeHand()
             if ( image.isNull() )
             {
                 nShape = PASFreeHand::ShapePen;
-                pen = pSettingPen->property( "pen" ).value<QPen>();
+                pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
                 brush.setStyle( Qt::NoBrush );
             }
             else
@@ -333,7 +331,7 @@ void PAFreeHand::slotRefreshFreeHand()
             break;
     }
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setSize( getPenSize() );
     r.moveCenter( point );
 

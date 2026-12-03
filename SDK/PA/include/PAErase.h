@@ -20,7 +20,7 @@ class PAErase : public PAToolFree
 public:
     PAErase( PAPaint *pLayer );
 
-    virtual QRect getRect() { return r; }
+    virtual QRectF getRect() { return r; }
 
     void doPress( PMouseEvent *pEvent ) override;
     void doMove( PMouseEvent *pEvent ) override;
@@ -35,7 +35,7 @@ protected:
     QImage  image;  
     //
     Qt::MouseButton button  = Qt::NoButton;
-    QRect               r;                  /*!< cursor rect                                                            */
+    QRectF               r;                  /*!< cursor rect                                                            */
     QColor              colorTransparent;   /*!< fully transparent (Qt::transparent is not quite fully transparent)     */
     int                 nWidth;             /*!< width - from current pen config                                        */
     QImage              imageEraser;
@@ -45,24 +45,24 @@ protected:
 
     void doPaint( QPainter *pPainter, bool bCommit = true );
 
-    void doErase( QPainter *pPainter, const QRect & );
-    void doErasePen( QPainter *pPainter, const QRect & );
-    void doEraseEllipse( QPainter *pPainter, const QRect & );
-    void doEraseRectangle( QPainter *pPainter, const QRect & );
-    void doEraseCross( QPainter *pPainter, const QRect & );
-    void doEraseImage( QPainter *pPainter, const QRect & );
+    void doErase( QPainter *pPainter, const QRectF & );
+    void doErasePen( QPainter *pPainter, const QRectF & );
+    void doEraseEllipse( QPainter *pPainter, const QRectF & );
+    void doEraseRectangle( QPainter *pPainter, const QRectF & );
+    void doEraseCross( QPainter *pPainter, const QRectF & );
+    void doEraseImage( QPainter *pPainter, const QRectF & );
 
-    void doDrawState( const QPoint & );
+    void doDrawState( const QPointF & );
     void doIdleState();
 
 protected slots:
-    void slotRefreshPen();
-    void slotRefreshErase();
+    virtual void slotRefreshPen() override;
+    virtual void slotRefreshErase();
 
 private:
     QImage *getMask( QImage *pImage );
 
-    void doErase( const QRect &rect, const QImage &imageMask, QImage *pImageCanvas, const QColor &colorMask );
+    void doErase( const QRectF &rect, const QImage &imageMask, QImage *pImageCanvas, const QColor &colorMask );
 };
 
 #endif

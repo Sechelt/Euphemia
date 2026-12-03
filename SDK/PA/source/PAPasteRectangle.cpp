@@ -125,7 +125,7 @@ bool PAPasteRectangle::doFlipY()
 
 bool PAPasteRectangle::doRotate( int nDegrees )
 {
-    QPoint pointCenter = r.center();
+    QPointF pointCenter = r.center();
     image = image.transformed( QTransform().rotate( nDegrees ) );
     r.setSize( image.size() );
     r.moveCenter( pointCenter );
@@ -155,7 +155,7 @@ void PAPasteRectangle::doPaint( QPainter *pPainter, bool )
     if ( nCompositionMode != QPainter::CompositionMode_SourceOver )
     {
         // dest
-        QImage imageDestination = pLayer->getImageRef()->copy( r );
+        QImage imageDestination = pLayer->getImageRef()->copy( r.toRect() );
         int nWidth = r.width();
         int nHeight = r.height();
 
@@ -175,7 +175,7 @@ void PAPasteRectangle::doPaint( QPainter *pPainter, bool )
     pPainter->drawImage( r, image );
 }
 
-void PAPasteRectangle::doDrawState( const QPoint &point )
+void PAPasteRectangle::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
     r.setTopLeft( point );

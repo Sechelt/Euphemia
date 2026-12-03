@@ -70,12 +70,12 @@ void DRRectangle::doMove( LHandle *pHandle, const QPointF &pointPos )
     {
         if ( pHandle->getType() == LHandle::TypeHRound )
         {
-            pSettingRectangleBase->pRectangle->setProperty( "nXRadius", getXRadiusValidated( getXRadius( pointPos ) ) );
+            pSettingRectangle->setProperty( "nXRadius", getXRadiusValidated( getXRadius( pointPos ) ) );
             return;
         }
         else if ( pHandle->getType() == LHandle::TypeVRound )
         {
-            pSettingRectangleBase->pRectangle->setProperty( "nYRadius", getYRadiusValidated( getYRadius( pointPos ) ) );
+            pSettingRectangle->setProperty( "nYRadius", getYRadiusValidated( getYRadius( pointPos ) ) );
             return;
         }
     }
@@ -164,36 +164,6 @@ qreal DRRectangle::getYRadius( const QPointF &point )
     return nPercent;
 }
 
-qreal DRRectangle::getXRadiusValidated( qreal nXRadius )
-{
-    if ( nSizeMode == Qt::AbsoluteSize )
-    {
-        if ( nXRadius > r.width() / 2 ) nXRadius = r.width() / 2;
-        if ( nXRadius < 0 ) nXRadius = 0;
-    }
-    else
-    {
-        if ( nXRadius > 100 ) nXRadius = 100;
-        if ( nXRadius < 0 ) nXRadius = 0;
-    }
-    return nXRadius;
-}
-
-qreal DRRectangle::getYRadiusValidated( qreal nYRadius )
-{
-    if ( nSizeMode == Qt::AbsoluteSize )
-    {
-        if ( nYRadius > r.height() / 2 ) nYRadius = r.height() / 2;
-        if ( nYRadius < 0 ) nYRadius = 0;
-    }
-    else
-    {
-        if ( nYRadius > 100 ) nYRadius = 100;
-        if ( nYRadius < 0 ) nYRadius = 0;
-    }
-    return nYRadius;
-}
-
 QPointF DRRectangle::getXRadiusPoint( qreal nXRadius )
 {
     if ( nSizeMode == Qt::AbsoluteSize ) return QPointF( r.right() - nXRadius, r.top() );
@@ -272,25 +242,21 @@ void DRRectangle::doSyncHandlesStandard()
 void DRRectangle::doConnectSettings()
 {
     DRRectangleBase::doConnectSettings();
-    pSettingRectangleBase->pRectangle->setSelected( nSizeMode, nXRadius, nYRadius );
-    connect( pSettingRectangleBase->pRectangle, SIGNAL(signalChanged()), this, SLOT(slotRefreshRectangle()) );
+    pSettingRectangle->setSelected( nSizeMode, nXRadius, nYRadius );
+//    connect( pSettingRectangleBase->pRectangle, SIGNAL(signalChanged()), this, SLOT(slotRefreshRectangle()) );
 }
 
+/*
 void DRRectangle::doDisconnectSettings()
 {
     DRRectangleBase::doDisconnectSettings();
     disconnect( pSettingRectangleBase->pRectangle, SIGNAL(signalChanged()), this, SLOT(slotRefreshRectangle()) );
 }
+*/
 
 void DRRectangle::slotRefreshRectangle()
 {
     DRRectangleBase::slotRefreshRectangle();
-
-    // DRRectangleBase ignores Radius so jump in here and do that
-    // accept
-    nSizeMode   = (Qt::SizeMode)pSettingRectangleBase->pRectangle->property( "nSizeMode" ).toInt();
-    nXRadius    = getXRadiusValidated( pSettingRectangleBase->pRectangle->property( "nXRadius" ).toDouble() );
-    nYRadius    = getYRadiusValidated( pSettingRectangleBase->pRectangle->property( "nYRadius" ).toDouble() );
 
     if ( !vectorHandles.count() ) return;
 
@@ -302,55 +268,5 @@ void DRRectangle::slotRefreshRectangle()
 
     getGraphics()->update();
 }
-
-/***************************************************************
- *
- ***************************************************************/
-DRSRectangle::DRSRectangle()
-{
-}
-
-QWidget *DRSRectangle::getButton( QWidget *pParent )
-{
-    return pRectangle->getButton( pParent );
-}
-
-QWidget *DRSRectangle::getToolBar( QWidget *pParent )
-{
-    return pRectangle->getToolBar( pParent );
-}
-
-QWidget *DRSRectangle::getPanel( QWidget *pParent )
-{
-    return pRectangle->getPanel( pParent );
-}
-
-/*
-QWidget *DRSRectangle::getAdditionalPanels( QWidget *pParent )
-{
-    QWidget *pWidget = DRSObject::getAdditionalPanels( pParent );
-    Q_ASSERT( pWidget );
-    Q_ASSERT( pWidget->inherits( "QToolBox" ) );
-    QToolBox *pToolBox = (QToolBox*)pWidget;
-    pToolBox->insertItem( 0, pTextContent->getPanel( pToolBox ), QIcon(), "Text Content" );
-    return pWidget;
-}
-*/
-QWidget *DRSRectangle::getSwatch( QWidget *pParent )
-{
-    return pRectangle->getSwatch( pParent );
-}
-
-void DRSRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomDoc );
-    Q_UNUSED( pdomElem );
-}
-
-void DRSRectangle::doLoad( QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomElem );
-}
-
 
 

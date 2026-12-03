@@ -570,10 +570,10 @@ void EMainWindow::doInitToolbar()
     pMenuToolBars->addAction( pToolBar->toggleViewAction() );
 
     // image
-    pToolBar = addToolBar( tr("Image") );
-    pToolBar->setObjectName( "Image" );
-    pToolBar->setToolTip( tr("image config") );
-    pToolBar->addWidget( g_SSettings->getSetting( "LSImage" )->getToolBar( this ) );
+    pToolBar = addToolBar( tr("Image Conversion Layer") );
+    pToolBar->setObjectName( "ImageConversionLayer" );
+    pToolBar->setToolTip( tr("image conversion for layer config") );
+    pToolBar->addWidget( g_SSettings->getSetting( "LSImageConversionLayer" )->getToolBar( this ) );
     pToolBar->hide();
     pMenuToolBars->addAction( pToolBar->toggleViewAction() );
 }

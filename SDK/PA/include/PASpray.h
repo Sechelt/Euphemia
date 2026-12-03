@@ -20,7 +20,7 @@ class PASpray : public PAToolFree
 public:
     PASpray( PAPaint *pLayer );
 
-    virtual QRect getRect() { return r; }
+    virtual QRectF getRect() { return r; }
 
     virtual void doPress( PMouseEvent *pEvent ) override;
     virtual void doMove( PMouseEvent *pEvent ) override;
@@ -32,13 +32,13 @@ protected:
     int             nPoints = 5;
 
     Qt::MouseButton button  = Qt::NoButton;
-    QRect           r;      /*!< cursor rect                                                            */
+    QRectF           r;      /*!< cursor rect                                                            */
 
     void doPaint( QPainter *pPainter, bool bCommit = true );
 
-    void doSpray( const QPoint & );
+    void doSpray( const QPointF & );
 
-    void doDrawState( const QPoint & );
+    void doDrawState( const QPointF & );
     void doIdleState();
 
 protected slots:

@@ -12,55 +12,32 @@
 
 #include <SFont.h>
 
-/****************************************************************
- * LSText
- ****************************************************************/
 LSText::LSText()
 {
+    pText        = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pText );
+    pTextContent = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pText );
 }
 
-void LSText::setText( const QString & t )
+QWidget *LSText::getButton( QWidget *pParent )
 {
-    if ( t == stringText ) return;
-    stringText = t;
-    emit signalChanged();
-}
-
-void LSText::setHAlign( Qt::AlignmentFlag t )
-{
-    if ( t == nHAlign ) return;
-    nHAlign = t;
-    emit signalChanged();
-}
-
-void LSText::setVAlign( Qt::AlignmentFlag t )
-{
-    if ( t == nVAlign ) return;
-    nVAlign = t;
-    emit signalChanged();
-}
-
-void LSText::setSelected( const QString &stringText )
-{
-    this->stringText    = stringText;
-    emit signalSync();
-}
-
-void LSText::setSelected( Qt::AlignmentFlag nHAlign, Qt::AlignmentFlag nVAlign )
-{
-    this->nHAlign       = nHAlign;
-    this->nVAlign       = nVAlign;
-    emit signalSync();
+    return pText->getButton( pParent );
 }
 
 QWidget *LSText::getToolBar( QWidget *pParent )
 {
-    return new LSTextPanel( pParent, Qt::Horizontal );
+    return new LSTextToolBar( pParent );
 }
 
 QWidget *LSText::getPanel( QWidget *pParent )
 {
-    return new LSTextPanel( pParent, Qt::Vertical );
+    return pTextContent->getPanel( pParent );
+}
+
+QWidget *LSText::getAdditionalPanels( QWidget *pParent )
+{
+    QToolBox *p = new QToolBox( pParent );
+    p->addItem( pText->getPanel( p ), QIcon(), "Format" );
+    return p;
 }
 
 void LSText::doDialog( QWidget *pParent )
@@ -71,125 +48,24 @@ void LSText::doDialog( QWidget *pParent )
 
 void LSText::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 {
-    QDomElement domElem = pdomDoc->createElement( "LSText" );
-
-    // default text - if any
-    if ( !stringText.isEmpty() )
-    {
-        unsigned long nLen = 0;
-        domElem.setAttribute( "Text", CBDPersistUtility::getEncodedText( stringText, &nLen ) ); 
-        domElem.setAttribute( "TextSize", QString::number( nLen ) );
-    }
-
-    domElem.setAttribute( "HAlign", nHAlign );
-    domElem.setAttribute( "VAlign", nVAlign );
-
-    pdomElem->appendChild( domElem );
+    Q_UNUSED( pdomDoc );
+    Q_UNUSED( pdomElem );
 }
 
 void LSText::doLoad( QDomElement *pdomElem )
 {
-    QString stringAttribute = pdomElem->attribute( "TextSize" );
-    if ( !stringAttribute.isNull() )
-    {
-        ulong nLen = stringAttribute.toULong();
-
-        stringAttribute = pdomElem->attribute( "Text" );
-        if ( !stringAttribute.isNull() )
-            stringText = CBDPersistUtility::getDecodedText( stringAttribute, nLen );
-    }
-
-    nHAlign = Qt::AlignmentFlag(pdomElem->attribute( "HAlign", QString::number( int(nHAlign) ) ).toInt());
-    nVAlign = Qt::AlignmentFlag(pdomElem->attribute( "VAlign", QString::number( int(nVAlign) ) ).toInt());
+    Q_UNUSED( pdomElem );
 }
 
-/****************************************************************
- * LSTextPanel
- ****************************************************************/
-LSTextPanel::LSTextPanel( QWidget *p, Qt::Orientation nOrientation )
-    : QWidget( p )
+LSTextToolBar::LSTextToolBar( QWidget *pParent )
+    : STextContentToolBar( pParent )
 {
-    setObjectName( "LSTextPanel" );
-    setWindowTitle( tr("Text") );
-
-    pSetting = (LSText*)g_SSettings->getSetting( "LSText" ); Q_ASSERT( pSetting );
-
-    // create widgets
-    SFontToolBar *  pFontToolBar    = nullptr;
-    SFontPanel *    pFontPanel      = nullptr;
-    //
-    pLineEdit = new QLineEdit( pSetting->getText(), this );
-    connect( pLineEdit, SIGNAL(textChanged(const QString &)), SLOT(slotText(const QString &)) );
-    //
-    pHAlign = new WTextHAlignComboBox( pSetting->getHAlign(), this );
-    connect( pHAlign, SIGNAL(signalChanged(Qt::AlignmentFlag)), SLOT(slotHAlign(Qt::AlignmentFlag)) );
-    //
-    pVAlign = new WTextVAlignComboBox( pSetting->getVAlign(), this );
-    connect( pVAlign, SIGNAL(signalChanged(Qt::AlignmentFlag)), SLOT(slotVAlign(Qt::AlignmentFlag)) );
-    //
-    if ( nOrientation == Qt::Vertical )
-    {
-        pFontPanel = new SFontPanel( this );
-    }
-    else
-    {
-        pFontToolBar = new SFontToolBar( this );
-        pMore = new QToolButton( this );
-        pMore->setText( ":" );
-        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
-    }
-
-    // layout
-    if ( nOrientation == Qt::Vertical )
-    {
-        QHBoxLayout *pLayoutStretch = new QHBoxLayout( this );
-        QFormLayout *pLayout = new QFormLayout();
-        pLayout->addRow( tr("Text"), pLineEdit );
-        pLayout->addRow( tr("H-Align"), pHAlign );
-        pLayout->addRow( tr("V-Align"), pVAlign );
-        pLayout->addRow( tr("Font"), pFontPanel );
-        pLayoutStretch->addLayout( pLayout );
-        pLayoutStretch->addStretch( 10 );
-    }
-    else
-    {
-        QHBoxLayout *pLayout = new QHBoxLayout( this );
-        pLayout->addWidget( pLineEdit );
-        pLayout->addWidget( pHAlign );
-        pLayout->addWidget( pVAlign );
-        pLayout->addWidget( pFontToolBar );
-        pLayout->addWidget( pMore );
-        pLayout->addStretch( 10 );
-    }
-
-    connect( pSetting, SIGNAL(signalChanged()), SLOT(slotRefresh()) );
-    connect( pSetting, SIGNAL(signalSync()), SLOT(slotRefresh()) );
+    setObjectName( "LSTextToolBar" );
 }
 
-void LSTextPanel::slotRefresh()
+void LSTextToolBar::slotMore()
 {
-    pLineEdit->setText( pSetting->getText() );
-    pHAlign->setValue( pSetting->getHAlign() );
-    pVAlign->setValue( pSetting->getVAlign() );
-}
-
-void LSTextPanel::slotText( const QString &t )
-{
-    pSetting->setText( t );
-}
-
-void LSTextPanel::slotHAlign( Qt::AlignmentFlag n )
-{
-    pSetting->setHAlign( n );
-}
-
-void LSTextPanel::slotVAlign( Qt::AlignmentFlag n )
-{
-    pSetting->setVAlign( n );
-}
-
-void LSTextPanel::slotMore()
-{
+    LSText *pSetting = (LSText*)g_SSettings->getSetting( "LSText" ); Q_ASSERT( pSetting );
     pSetting->doDialog( this );
 }
 

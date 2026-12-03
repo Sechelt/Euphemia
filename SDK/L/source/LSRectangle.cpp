@@ -77,19 +77,30 @@ QWidget *LSRectangle::getPanel( QWidget *pParent )
 
 QWidget *LSRectangle::getAdditionalPanels( QWidget *pParent )
 {
-    QToolBox *pToolBox = new QToolBox( pParent );
+    // do NOT include our own panel
+    QToolBox *p = new QToolBox( pParent );
 
-    SSetting *pSettingPen           = g_SSettings->getSetting( "SPen" ); Q_ASSERT( pSettingPen );
-    SSetting *pSettingBrush         = g_SSettings->getSetting( "SBrush" ); Q_ASSERT( pSettingBrush );
-    SSetting *pSettingTextFormat    = g_SSettings->getSetting( "SText" ); Q_ASSERT( pSettingTextFormat );
-    SSetting *pSettingTextContent   = g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pSettingTextContent );
+    // could just instantiate the setting editor classes but 
+    // lets get them from the global setting instance for better code resiliency
+    SSetting *  pSettingBrush      = g_SSettings->getSetting( "SBrush" );       Q_ASSERT( pSettingBrush );
+    SSetting *  pSettingPen        = g_SSettings->getSetting( "SPen" );         Q_ASSERT( pSettingPen );
+    SSetting *  pSettingTextFormat = g_SSettings->getSetting( "SText" );        Q_ASSERT( pSettingTextFormat );
+    SSetting *  pSettingTextContent= g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pSettingTextContent );
+    SSetting *  pSettingRender     = g_SSettings->getSetting( "LSRender" );     Q_ASSERT( pSettingRender );
 
-    pToolBox->addItem( pSettingBrush->getPanel( pToolBox ), QIcon(), "Brush" );
-    pToolBox->addItem( pSettingPen->getPanel( pToolBox ), QIcon(), "Pen" );
-    pToolBox->addItem( pSettingTextFormat->getPanel( pToolBox ), QIcon(), "Text Format" );
-    pToolBox->addItem( pSettingTextContent->getPanel( pToolBox ), QIcon(), "Text Content" );
+    QWidget *pPanelBrush      = pSettingBrush->getPanel( p ); 
+    QWidget *pPanelPen        = pSettingPen->getPanel( p ); 
+    QWidget *pPanelTextFormat = pSettingTextFormat->getPanel( p ); 
+    QWidget *pPanelTextContent= pSettingTextContent->getPanel( p ); 
+    QWidget *pPanelRender     = pSettingRender->getPanel( p );
 
-    return pToolBox;
+    if ( pPanelBrush )          p->addItem( pPanelBrush, QIcon(), "Brush" );                else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelPen )            p->addItem( pPanelPen, QIcon(), "Pen" );                    else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextFormat )     p->addItem( pPanelTextFormat, QIcon(), "Text Format" );     else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextContent )    p->addItem( pPanelTextContent, QIcon(), "Text Content" );   else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelRender )         p->addItem( pPanelRender, QIcon(), "Render" );              else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+
+    return p;
 }
 
 void LSRectangle::doDialog( QWidget *pParent )

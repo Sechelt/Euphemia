@@ -13,7 +13,7 @@
 #include "L.h"
 
 #include <AWObject.h>
-#include <SSetting.h>
+#include "LSObject.h"
 
 class LGraphicsLayer;
 class LGraphicsObject;
@@ -39,6 +39,8 @@ class LLayer;
  * The LLayer will call us to delete our LGraphicsObject *before* the LGraphicsScene 
  * is destroyed. Failing to do this will certianly result in bad things happening 
  * even if not observable.
+ * 
+ * This is inherited by \sa DRObject but, notably, \sa PATool does not inherit this.
  *  
  * \author pharvey (4/6/23)
  */
@@ -53,11 +55,23 @@ public:
     virtual QRectF boundingRect() const;
     virtual QPainterPath shape() const = 0;
     virtual void paint( QPainter *pPainter, const QStyleOptionGraphicsItem *nOption, QWidget *pWidget ) = 0;
-//    virtual void paintAt( QPainter *pPainter, const QPointF &pointPos ) = 0;
+
+    virtual void setPen( const QPen &pen );
+    virtual void setBrush( const QBrush &brush );
+    virtual void setTextFormat( const CBD::CBDText &text );
+    virtual void setTextDisplayCode( bool bCode );
+    virtual void setTextDisplayName( bool bName );
+    virtual void setTextDisplayComment( bool bComment );
 
     virtual LGraphicsObject *   getGraphics();
     virtual LGraphicsScene *    getScene();
     virtual LGraphicsView *     getView();
+    virtual QPen                getPen()                { return pen; }
+    virtual QBrush              getBrush()              { return brush; }
+    virtual CBD::CBDText        getTextFormat()         { return text; }
+    virtual bool                getTextDisplayCode()    { return bDisplayCode; }
+    virtual bool                getTextDisplayName()    { return bDisplayName; }
+    virtual bool                getTextDisplayComment() { return bDisplayComment; }
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );
     virtual bool doLoad( QDomElement *pdomElem );
@@ -68,15 +82,35 @@ public:
 
 protected slots:
     virtual void slotRefreshRender();
+    virtual void slotRefreshPen();
+    virtual void slotRefreshBrush();
+    virtual void slotRefreshTextFormat();
+    virtual void slotRefreshTextContent();
 
 protected:
     LGraphicsObject *pGraphics = nullptr;
+
+    //
+    // SETTINGS
+    //
+    LSObject *pSettingObject;
+
     // Rendering
-    SSetting *pSettingRender;
     int nAntialiasing           = 1;
     int nTextAntialiasing       = 1;
     int nSmoothPixmapTransform  = 1;
     int nLosslessImageRendering = 1;
+    // pen etc
+    QPen            pen;        // line (incl. color)
+    QBrush          brush;      // fill (incl. color)
+    // text
+    CBD::CBDText        text;   // text format (incl pen for text and brush for background of text)
+    bool bDisplayCode   = false;
+    bool bDisplayName   = false;
+    bool bDisplayComment= false;
+
+    virtual void doConnectSettings();
+    virtual void doDisconnectSettings();
 };
 
 #endif

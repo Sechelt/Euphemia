@@ -96,13 +96,13 @@ void PASpray::doPaint( QPainter *pPainter, bool )
     pPainter->drawEllipse( r );
 }
 
-void PASpray::doSpray( const QPoint &point )
+void PASpray::doSpray( const QPointF &point )
 {
     int nX = point.x();     
     int nY = point.y();     
     int nR = nRadius;
     int nN = nPoints;
-    QPoint pointSpray;
+    QPointF pointSpray;
 
     // draw points
     QPainter painter( pLayer->getImageRef() );
@@ -128,7 +128,7 @@ void PASpray::doSpray( const QPoint &point )
     pLayerGraphics->update();
 }
 
-void PASpray::doDrawState( const QPoint &point )
+void PASpray::doDrawState( const QPointF &point )
 {
     r.setWidth( nRadius * 2 + pen.width() );
     r.setHeight(  nRadius * 2 + pen.width() );
@@ -148,7 +148,7 @@ void PASpray::slotRefreshSpray()
     nRadius = pSettingSpray->property( "nRadius" ).toInt();
     nPoints = pSettingSpray->property( "nPoints" ).toInt();
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setWidth( nRadius * 2 + pen.width() );
     r.setHeight(  nRadius * 2 + pen.width() );
     r.moveCenter( point );

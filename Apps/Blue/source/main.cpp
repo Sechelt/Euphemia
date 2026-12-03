@@ -24,16 +24,18 @@
 #include <SText.h>      
 #include <STextContent.h>      
 
+#include <LSObject.h>      
 #include <LSGeneral.h>     
 #include <LSBackground.h>     
 #include <LSPage.h>     
 #include <LSGrid.h>      
 #include <LSPointer.h>      
 #include <LSLine.h>     
-#include <LSEllipse.h>     
+// #include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
-#include <LSText.h>      
+#include <LSImageConversionLayer.h>     
+// #include <LSText.h>      
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
@@ -43,14 +45,6 @@
 #include <PASPolygonFilled.h>
 #include <PASSpray.h>     
 #include <PAText.h>
-
-// Settings created for DR tools (may combine the others)
-// #include <DRObject.h>           // DRSObject
-// #include <DRRectangleBase.h>    // DRSRectangleBase
-#include <DRRectangle.h>        // DRSRectangle
-#include <DRImage.h>            // DRSImage
-#include <DRText.h>             // DRSText
-#include <DRLine.h>             // DRSLine    
 
 int main( int argc, char *argv[] )
 {
@@ -164,6 +158,9 @@ int main( int argc, char *argv[] )
      * this one will exist as long as the main window is working. 
      * Settings such as whether or not to show a splash screen can be in QSetting. 
      */
+    //
+    // !!! ORDER MATTERS !!! - a setting must be inserted AFTER any settings it uses
+    //
     g_SSettings = new SSettings();
     g_SSettings->doInsert( "SPen", new SPen() );       
     g_SSettings->doInsert( "SRuler", new SRuler() );       
@@ -176,11 +173,13 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "LSPage", new LSPage() );      
     g_SSettings->doInsert( "LSGrid", new LSGrid() );      
     g_SSettings->doInsert( "LSPointer", new LSPointer() );      
-    g_SSettings->doInsert( "LSLine", new LSLine() );     
-    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
-    g_SSettings->doInsert( "LSText", new LSText() );      
     g_SSettings->doInsert( "LSRender", new LSRender() );     
+    g_SSettings->doInsert( "LSObject", new LSObject() );     
+    g_SSettings->doInsert( "LSLine", new LSLine() );     
+//    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
+//    g_SSettings->doInsert( "LSText", new LSText() );      
     g_SSettings->doInsert( "LSImage", new LSImage() );     
+    g_SSettings->doInsert( "LSImageConversionLayer", new LSImageConversionLayer() );     
     g_SSettings->doInsert( "LSRectangle", new LSRectangle() ); 
 
     g_SSettings->doInsert( "PASPaste", new PASPaste() );     
@@ -189,14 +188,7 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "PASErase", new PASErase() );     
     g_SSettings->doInsert( "PASFreeHand", new PASFreeHand() );  
     g_SSettings->doInsert( "PASGradient", new PASGradient() );  
-    g_SSettings->doInsert( "PASText", new PASText() );  
-
-    g_SSettings->doInsert( "DRSObject", new DRSObject() );
-    g_SSettings->doInsert( "DRSRectangleBase", new DRSRectangleBase() );
-    g_SSettings->doInsert( "DRSRectangle", new DRSRectangle() );
-    g_SSettings->doInsert( "DRSText", new DRSText() );
-    g_SSettings->doInsert( "DRSImage", new DRSImage() );
-    g_SSettings->doInsert( "DRSLine", new DRSLine() );
+//    g_SSettings->doInsert( "PASText", new PASText() );  
 
     g_SSettings->doLoad();
 

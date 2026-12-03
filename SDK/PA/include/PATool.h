@@ -12,8 +12,9 @@
 
 #include "PA.h"
 
-#include <SSetting.h>
+#include <LSObject.h>
 #include <LHandle.h>
+
 
 class LGraphicsLayer;
 class LGraphicsScene;
@@ -38,7 +39,7 @@ public:
 
     virtual States          getState()   { return nState;    }
     virtual QImage          getCopy()    { return QImage();  }
-    virtual QRect           getRect() = 0;                               /*!< the rect within boundingRect that we are actually using                    */
+    virtual QRectF          getRect() = 0;                               /*!< the rect within boundingRect that we are actually using                    */
 
     virtual void doDoubleClick( PMouseEvent *pEvent ) = 0;      /*!< mouse press from canvas                                                    */
     virtual void doPress( PMouseEvent *pEvent ) = 0;            /*!< mouse press from pLayer                                                    */
@@ -70,24 +71,30 @@ signals:
    void signalCommitted();      /*!< so canvas can update modified status                   */
 
 protected:
-    // pen
-    SSetting *          pSettingPen;
-    QPen                pen;
-    // brush
-    SSetting *          pSettingBrush;
-    QBrush              brush;
-    // font
-    SSetting *          pSettingFont;
-    QFont               font;
+    //
+    // SETTINGS
+    //
     // general
-    SSetting *          pSettingGeneral;
-    bool                bAutoCommit;
+    SSetting *pSettingGeneral;
+    bool      bAutoCommit;
+    // more
+    LSObject *  pSettingObject;
+    QString     stringCode;
+    QString     stringName;
+    QString     stringComment;
+    // pen etc
+    QPen            pen;        // line (incl. color)
+    QBrush          brush;      // fill (incl. color)
+    // text
+    CBD::CBDText        text;   // text format (incl pen for text and brush for background of text)
+    bool bDisplayCode   = false;
+    bool bDisplayName   = false;
+    bool bDisplayComment= false;
     // Rendering
-    SSetting *          pSettingRender;
-    int                 nAntialiasing           = 1;
-    int                 nTextAntialiasing       = 1;
-    int                 nSmoothPixmapTransform  = 1;
-    int                 nLosslessImageRendering = 1;
+    int nAntialiasing           = 1;
+    int nTextAntialiasing       = 1;
+    int nSmoothPixmapTransform  = 1;
+    int nLosslessImageRendering = 1;
 
     //
     States              nState = StateIdle;
@@ -100,15 +107,15 @@ protected:
 
     virtual void doPaint( QPainter *pPainter, bool bCommit = true ) = 0;
 
-    virtual LHandle *  getHandle( const QPoint &pointPos );
+    virtual LHandle *  getHandle( const QPointF &pointPos );
     virtual LHandle *  getHandleUnder( LHandle *pHandle, LHandle::Type n );
     virtual LHandle *  getHandleNext( LHandle *pHandle, LHandle::Type n );
     virtual LHandle *  getHandlePrev( LHandle *pHandle, LHandle::Type n );
     virtual QImage     getMask() { return QImage();  }
-    virtual QImage     getTrimmed( const QRect &r, QImage &image, const QImage &imageMask, bool bErase = false );
+    virtual QImage     getTrimmed( const QRectF &r, QImage &image, const QImage &imageMask, bool bErase = false );
 
     // state changes
-    virtual void doDrawState( const QPoint & ) = 0;
+    virtual void doDrawState( const QPointF & ) = 0;
     virtual void doManipulateState() = 0;
     virtual void doIdleState() = 0;
 
@@ -118,11 +125,12 @@ protected:
     virtual void doShowHandles( bool b = true );
 
 protected slots:
-    virtual void slotRefreshPen();
-    virtual void slotRefreshBrush();
-    virtual void slotRefreshFont();
     virtual void slotRefreshGeneral();
     virtual void slotRefreshRender();
+    virtual void slotRefreshPen();
+    virtual void slotRefreshBrush();
+    virtual void slotRefreshTextFormat();
+    virtual void slotRefreshTextContent();
 };
 
 #endif

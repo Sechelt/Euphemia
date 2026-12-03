@@ -290,10 +290,10 @@ void PASGradientToolBar::slotSpread( int n )
     pSetting->setSpread( (QGradient::Spread)n );
 }
 
-QPixmap PASGradientToolBar::getSwatch( const QSize size, int nType )
+QPixmap PASGradientToolBar::getSwatch( const QSizeF size, int nType )
 {
-    QPixmap pixmap( size );
-    QRect r( 0, 0, size.width(), size.height() );
+    QPixmap pixmap( size.toSize() );
+    QRectF r( 0, 0, size.width(), size.height() );
     pixmap.fill( Qt::white );
     QPainter painter( &pixmap );
 /*
@@ -305,7 +305,7 @@ QPixmap PASGradientToolBar::getSwatch( const QSize size, int nType )
 
     if ( nType == PAGradientFill::StandardGradientLinear )
     {
-        QLinearGradient gradient( QPoint( r.left(), r.center().y() ), QPoint( r.right(),  r.center().y() )  );
+        QLinearGradient gradient( QPointF( r.left(), r.center().y() ), QPointF( r.right(),  r.center().y() )  );
         painter.setBrush( gradient );
         painter.setPen( Qt::NoPen );
         painter.drawRoundedRect( r, 2, 2 );
@@ -563,7 +563,7 @@ void PASGradientPanel::slotSpread( int n )
 QPixmap PASGradientPanel::getSwatch( const QSize size, int nType )
 {
     QPixmap pixmap( size );
-    QRect r( 0, 0, size.width(), size.height() );
+    QRectF r( 0, 0, size.width(), size.height() );
     pixmap.fill( Qt::white );
     QPainter painter( &pixmap );
 /*

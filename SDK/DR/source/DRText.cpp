@@ -19,10 +19,7 @@
 DRText::DRText( DRDraw *pCanvas, const QPointF &pointPos )
     : DRRectangleBase( pCanvas, pointPos )
 {
-    // We want to use the single global DRSText - not a local instantiation.
-    pSettingText = (DRSText*)g_SSettings->getSetting( "DRSText" ); Q_ASSERT( pSettingText );
-
-    bBind = false; // never bind - settings will also avoid presenting this
+    bBind = false; // never bind
 }
 
 QPixmap DRText::getIcon()
@@ -80,63 +77,6 @@ void DRText::doDisconnectSettings()
 void DRText::slotRefreshRectangle()
 {
     // we do not factor in things like; radius or bind - so nothing to do here
-}
-
-DRSText::DRSText()
-{
-    pText        = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pText );
-    pTextContent = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pText );
-}
-
-QWidget *DRSText::getButton( QWidget *pParent )
-{
-    return pText->getButton( pParent );
-}
-
-QWidget *DRSText::getToolBar( QWidget *pParent )
-{
-    return new DRSTextToolBar( pParent );
-}
-
-QWidget *DRSText::getPanel( QWidget *pParent )
-{
-    return pTextContent->getPanel( pParent );
-}
-
-QWidget *DRSText::getAdditionalPanels( QWidget *pParent )
-{
-    QToolBox *p = new QToolBox( pParent );
-    p->addItem( pText->getPanel( p ), QIcon(), "Format" );
-    return p;
-}
-
-void DRSText::doDialog( QWidget *pParent )
-{
-    SDialog dialog( pParent, metaObject()->className(), tr("Text"), getPanelDialog( nullptr ) );
-    dialog.exec();
-}
-
-void DRSText::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomDoc );
-    Q_UNUSED( pdomElem );
-}
-
-void DRSText::doLoad( QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomElem );
-}
-
-DRSTextToolBar::DRSTextToolBar( QWidget *pParent )
-    : STextContentToolBar( pParent )
-{
-    setObjectName( "DRSTextToolBar" );
-}
-
-void DRSTextToolBar::slotMore()
-{
-    DRSText *pSetting = (DRSText*)g_SSettings->getSetting( "DRSText" ); Q_ASSERT( pSetting );
-    pSetting->doDialog( this );
 }
 
 

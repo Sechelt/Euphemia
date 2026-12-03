@@ -47,16 +47,18 @@ HEADERS += \
         include/LPixelsWidget.h \
         include/LSBackground.h \
         include/LScratchWidget.h \
-        include/LSEllipse.h \
+#        include/LSEllipse.h \
         include/LSGeneral.h \
         include/LSGrid.h \
         include/LSImage.h \
+        include/LSImageConversionLayer.h \
         include/LSLine.h \
+        include/LSObject.h \
         include/LSPage.h \
         include/LSPointer.h \
         include/LSRectangle.h \
         include/LSRender.h \
-        include/LSText.h \
+#        include/LSText.h \
         include/LToolsWidget.h
 
 SOURCES += \
@@ -77,15 +79,17 @@ SOURCES += \
         source/LPixelsWidget.cpp \
         source/LSBackground.cpp \
         source/LScratchWidget.cpp \
-        source/LSEllipse.cpp \
+#        source/LSEllipse.cpp \
         source/LSGeneral.cpp \
         source/LSGrid.cpp \
         source/LSImage.cpp \
+        source/LSImageConversionLayer.cpp \
         source/LSLine.cpp \
+        source/LSObject.cpp \
         source/LSPage.cpp \
         source/LSPointer.cpp \
         source/LSRectangle.cpp \
         source/LSRender.cpp \
-        source/LSText.cpp \
+#        source/LSText.cpp \
         source/LToolsWidget.cpp
 

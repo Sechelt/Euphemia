@@ -62,7 +62,7 @@ public:
     PAGradientFill( PAPaint *pLayer );
     virtual ~PAGradientFill();
 
-    virtual QRect  getRect() override;
+    virtual QRectF  getRect() override;
     virtual QImage getCopy() override;
 
     virtual void doDoubleClick( PMouseEvent * ) override;
@@ -79,20 +79,20 @@ protected:
     int                 nType               = 0;    /*!< 0 = invalid (not set)                                                  */
     QGradient::Spread   nSpread;
 
-    QPoint              pointFactory;               /*!< location of first press. where factory handle resides                  */
-    QPolygon            polygon;
+    QPointF              pointFactory;               /*!< location of first press. where factory handle resides                  */
+    QPolygonF            polygon;
 
     // intermediate stops
-    QGradientStops  stops;                          /*!< stops between Start and 'final' Stop (each with a color)               */
-    QGradientStop   stopStart;                      /*!< having this here makes managing stops easier (qreal is always 0)       */
-    QGradientStop   stopStop;                       /*!< having this here makes managing stops easier (qreal is always 1)       */
-    QVector<QPoint> vectorStopPoints;               /*!< stop points in scene coordinates. we can not simply use handle pos.    */
+    QGradientStops      stops;                          /*!< stops between Start and 'final' Stop (each with a color)               */
+    QGradientStop       stopStart;                      /*!< having this here makes managing stops easier (qreal is always 0)       */
+    QGradientStop       stopStop;                       /*!< having this here makes managing stops easier (qreal is always 1)       */
+    QVector<QPointF>    vectorStopPoints;               /*!< stop points in scene coordinates. we can not simply use handle pos.    */
 
     // linear
     struct Linear_t
     {
-        QPoint pointStart;              /*!< start point                                            [Start]                     */
-        QPoint pointStop;               /*!< stop point                                             [Stop]                      */
+        QPointF pointStart;              /*!< start point                                            [Start]                     */
+        QPointF pointStop;               /*!< stop point                                             [Stop]                      */
     };
     Linear_t linear;
 
@@ -123,12 +123,12 @@ protected:
     Conical_t conical;
 
     virtual void doPaint( QPainter *, bool bCommit = true );
-    virtual void doDrawState( const QPoint & ) override;
+    virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;
     virtual void doIdleState() override;
     virtual void doCreateHandles() override;
     virtual void doSyncHandles() override;
-    virtual void doMoveHandle( const QPoint &pointPos );
+    virtual void doMoveHandle( const QPointF &pointPos );
     virtual void doUpdateStop( int n );
     virtual void doUpdateStops();
     virtual void doRemoveStop();
@@ -136,14 +136,14 @@ protected:
     virtual bool shouldRemoveStop();
 
 private:
-    QPolygon getPolygon( const QPoint &point );
+    QPolygonF getPolygon( const QPointF &point );
 
-    QPoint getLeft( const QPoint &point ) { return QPoint( point.y(), -point.x() ); }
-    QPoint getRight( const QPoint &point ) { return QPoint( -point.y(), point.x() ); }
+    QPointF getLeft( const QPointF &point ) { return QPointF( point.y(), -point.x() ); }
+    QPointF getRight( const QPointF &point ) { return QPointF( -point.y(), point.x() ); }
 
-    bool isBoundary( QImage *pImage, const QColor &color, const QPoint &point )
+    bool isBoundary( QImage *pImage, const QColor &color, const QPointF &point )
     {
-        return ( point.x() < 0 || point.x() >= pImage->size().width() || point.y() < 0 || point.y() >= pImage->size().height() || pImage->pixelColor( point ) != color );
+        return ( point.x() < 0 || point.x() >= pImage->size().width() || point.y() < 0 || point.y() >= pImage->size().height() || pImage->pixelColor( point.toPoint() ) != color );
     }
 };
 

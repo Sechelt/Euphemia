@@ -26,23 +26,22 @@ PATool::PATool( PAPaint *pLayer )
     pLayerScene     = (LGraphicsScene*)pLayerGraphics->scene();   
     pLayerView      = pLayerScene->views().first();
 
-    pSettingPen     = g_SSettings->getSetting( "SPen" ); Q_ASSERT( pSettingPen );
-    pSettingBrush   = g_SSettings->getSetting( "SBrush" ); Q_ASSERT( pSettingBrush );
-    pSettingFont    = g_SSettings->getSetting( "SText" ); Q_ASSERT( pSettingFont );
     pSettingGeneral = g_SSettings->getSetting( "LSGeneral" ); Q_ASSERT( pSettingGeneral );
-    pSettingRender  = g_SSettings->getSetting( "LSRender" ); Q_ASSERT( pSettingRender );
+    pSettingObject  = (LSObject*)g_SSettings->getSetting( "LSObject" ); Q_ASSERT( pSettingObject );
 
-    slotRefreshPen();
-    slotRefreshBrush();
-    slotRefreshFont();
     slotRefreshGeneral();
     slotRefreshRender();
+    slotRefreshPen();
+    slotRefreshBrush();
+    slotRefreshTextFormat();
+    slotRefreshTextContent();
 
-    connect( pSettingPen, SIGNAL(signalChanged()), SLOT(slotRefreshPen()) );
-    connect( pSettingBrush, SIGNAL(signalChanged()), SLOT(slotRefreshBrush()) );
-    connect( pSettingFont, SIGNAL(signalChanged()), SLOT(slotRefreshFont()) );
     connect( pSettingGeneral, SIGNAL(signalChanged()), SLOT(slotRefreshGeneral()) );
-    connect( pSettingRender, SIGNAL(signalChanged()), SLOT(slotRefreshRender()) );
+    connect( pSettingObject->pRender, SIGNAL(signalChanged()), this, SLOT(slotRefreshRender()) );
+    connect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
+    connect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
+    connect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
+    connect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
 }
 
 PATool::~PATool()
@@ -110,7 +109,7 @@ void PATool::doScrollChanged( int nX, int nY )
     doSyncHandles();
 }
 
-LHandle *PATool::getHandle( const QPoint &pointPos )
+LHandle *PATool::getHandle( const QPointF &pointPos )
 {
     // search in REVERSE order to reflect z-order
     for ( int n = vectorHandles.count() - 1; n >= 0; n-- )
@@ -136,7 +135,7 @@ LHandle *PATool::getHandle( const QPoint &pointPos )
  */
 LHandle *PATool::getHandleUnder( LHandle *pHandle, LHandle::Type nType )
 {
-    QPoint point = pHandle->geometry().center();
+    QPointF point = pHandle->geometry().center();
 
     // search in REVERSE order to reflect z-order
     for ( int n = vectorHandles.count() - 1; n >= 0; n-- )
@@ -144,7 +143,7 @@ LHandle *PATool::getHandleUnder( LHandle *pHandle, LHandle::Type nType )
         LHandle *p = vectorHandles.at( n );
         if ( p->getType() != nType ) continue;              // looking for a handle this is the same type
         if ( p == pHandle ) continue;                       // and not given handle
-        if ( p->geometry().contains( point ) ) return p;    // and at same pos (roughly)
+        if ( p->geometry().contains( point.toPoint() ) ) return p;    // and at same pos (roughly)
     }
     return nullptr;
 }
@@ -207,7 +206,7 @@ LHandle *PATool::getHandlePrev( LHandle *pHandle, LHandle::Type nType )
  * 
  * \return QImage 
  */
-QImage PATool::getTrimmed( const QRect &r, QImage &imageCopied, const QImage &imageMask, bool bErase )
+QImage PATool::getTrimmed( const QRectF &r, QImage &imageCopied, const QImage &imageMask, bool bErase )
 {
     Q_ASSERT( imageCopied.size() == imageMask.size() );
 
@@ -254,24 +253,6 @@ printf( "[PAH][%s][%s][%d] b=%d\n", __FILE__, __FUNCTION__, __LINE__, b );
     }
 }
 
-void PATool::slotRefreshPen()
-{
-    pen = pSettingPen->property( "pen" ).value<QPen>();
-    update();
-}
-
-void PATool::slotRefreshBrush()
-{
-    brush = pSettingBrush->property( "brush" ).value<QBrush>();
-    update();
-}
-
-void PATool::slotRefreshFont()
-{
-    font = pSettingFont->property( "font" ).value<QFont>();
-    update();
-}
-
 void PATool::slotRefreshGeneral()
 {
     bAutoCommit = pSettingGeneral->property( "bAutoCommit" ).toInt();
@@ -279,10 +260,40 @@ void PATool::slotRefreshGeneral()
 
 void PATool::slotRefreshRender()
 {
-    nAntialiasing           = pSettingRender->property( "nAntialiasing" ).toBool();
-    nTextAntialiasing       = pSettingRender->property( "nTextAntialiasing" ).toBool();
-    nSmoothPixmapTransform  = pSettingRender->property( "nSmoothPixmapTransform" ).toBool();
-    nLosslessImageRendering = pSettingRender->property( "nLosslessImageRendering" ).toBool();
+    nAntialiasing           = pSettingObject->pRender->property( "nAntialiasing" ).toBool();
+    nTextAntialiasing       = pSettingObject->pRender->property( "nTextAntialiasing" ).toBool();
+    nSmoothPixmapTransform  = pSettingObject->pRender->property( "nSmoothPixmapTransform" ).toBool();
+    nLosslessImageRendering = pSettingObject->pRender->property( "nLosslessImageRendering" ).toBool();
     update();
 }
+
+void PATool::slotRefreshPen()
+{
+    pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
+    update();
+}
+
+void PATool::slotRefreshBrush()
+{
+    brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
+    update();
+}
+
+void PATool::slotRefreshTextFormat()
+{
+    text = pSettingObject->pTextFormat->getValue();
+    update();
+}
+
+void PATool::slotRefreshTextContent()
+{
+    stringCode      = pSettingObject->pTextContent->getCode();
+    stringName      = pSettingObject->pTextContent->getName();
+    stringComment   = pSettingObject->pTextContent->getComment();
+    bDisplayCode    = pSettingObject->pTextContent->getDisplayCode();
+    bDisplayName    = pSettingObject->pTextContent->getDisplayName();
+    bDisplayComment = pSettingObject->pTextContent->getDisplayComment();
+    update();
+}
+
 

@@ -20,7 +20,7 @@ class PAFreeHand : public PAToolFree
 public:
     PAFreeHand( PAPaint *pLayer );
 
-    virtual QRect getRect() { return r; }
+    virtual QRectF getRect() { return r; }
 
     void doPress( PMouseEvent *pEvent ) override;
     void doMove( PMouseEvent *pEvent ) override;
@@ -28,14 +28,14 @@ public:
 
 protected:
     SSetting *          pSettingFreeHand;
-    PASFreeHand::Shapes   nShape;
+    PASFreeHand::Shapes nShape;
     QSize               size;
     QImage              image;
     bool                bLineTo;
 
     Qt::MouseButton button  = Qt::NoButton;
-    QPoint          pointLast;
-    QRect           r;              /*!< cursor rect                                                            */
+    QPointF          pointLast;
+    QRectF           r;              /*!< cursor rect                                                            */
     QImage          imagePen;
 
     QImage  getPenImage();
@@ -43,14 +43,14 @@ protected:
 
     void doPaint( QPainter *pPainter, bool bCommit = true );
 
-    void doDraw( QPainter *pPainter, const QRect & );
-    void doDrawPen( QPainter *pPainter, const QRect & );
-    void doDrawEllipse( QPainter *pPainter, const QRect & );
-    void doDrawRectangle( QPainter *pPainter, const QRect & );
-    void doDrawCross( QPainter *pPainter, const QRect & );
-    void doDrawImage( QPainter *pPainter, const QRect & );
+    void doDraw( QPainter *pPainter, const QRectF & );
+    void doDrawPen( QPainter *pPainter, const QRectF & );
+    void doDrawEllipse( QPainter *pPainter, const QRectF & );
+    void doDrawRectangle( QPainter *pPainter, const QRectF & );
+    void doDrawCross( QPainter *pPainter, const QRectF & );
+    void doDrawImage( QPainter *pPainter, const QRectF & );
 
-    void doDrawState( const QPoint & );
+    void doDrawState( const QPointF & );
     void doIdleState();
 
 protected slots:

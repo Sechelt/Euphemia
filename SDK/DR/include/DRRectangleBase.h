@@ -47,8 +47,14 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    DRSRectangleBase *pSettingRectangleBase;    /*!< we just use bBind here */
-    bool bBind = false;                         /*!< bind x and y (ensure we have a square)     */
+    // settings
+    // derived classes may or may not use these 
+    // here - we only save/load/manipulate for rect and bBind 
+    LSRectangle *   pSettingRectangle;
+    bool            bBind           = false;            /*!< true = make squares/circles  */
+    Qt::SizeMode    nSizeMode       = Qt::RelativeSize; /*!< for rounded rect             */
+    qreal           nXRadius        = 0;                /*!< for rounded rect             */
+    qreal           nYRadius        = 0;                /*!< for rounded rect             */
 
     QRectF r;
 
@@ -56,6 +62,9 @@ protected:
     int nIndexHandleMove        = 0;
     int nIndexHandleTopLeft     = 1;
     int nIndexHandleBottomRight = 2;
+
+    qreal   getXRadiusValidated( qreal nXRadius );
+    qreal   getYRadiusValidated( qreal nXRadius );
 
     virtual bool doDrawText( QPainter * );
 
@@ -67,70 +76,6 @@ protected:
 
 protected slots:
     virtual void slotRefreshRectangle();
-};
-
-/*!
- * \brief Extends \sa DRSObjectSettings because we want to provide different control widgets.
- * 
- * This does not contain its own settings - just brings in some useful settings from elsewhere.
- * Does not use all properties (ie Radius in \sa LSRectangle) and these are not shown in the
- * control widgets created here.
- * 
- * \author pharvey (2026-11-23)
- */
-class DRSRectangleBase : public DRSObject 
-{
-    Q_OBJECT
-public:
-    DRSRectangleBase();
-
-    LSRectangle *pRectangle;        /*!< we just use bBind here */
-
-    virtual QWidget *   getToolBar( QWidget *pParent ) override;
-    virtual QWidget *   getPanel( QWidget *pParent ) override;
-    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
-
-    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
-
-};
-
-class DRSRectangleBaseToolBar : public QWidget
-{
-    Q_OBJECT
-public:
-    DRSRectangleBaseToolBar( QWidget *p );
-
-public slots:
-    void slotRefresh();
-
-protected slots:
-    void slotBind( Qt::CheckState );
-    virtual void slotMore();
-
-protected:
-    DRSRectangleBase *    pSetting;
-
-    QCheckBox * pBind;
-    QToolButton *   pMore;
-};
-
-class DRSRectangleBasePanel : public QWidget
-{
-    Q_OBJECT
-public:
-    DRSRectangleBasePanel( QWidget *p );
-
-public slots:
-    void slotRefresh();
-
-protected slots:
-    void slotBind( Qt::CheckState );
-
-protected:
-    DRSRectangleBase *    pSetting;
-
-    QCheckBox * pBind;
 };
 
 #endif

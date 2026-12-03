@@ -43,7 +43,7 @@ QImage PAPolyline::getCopy()
     painter.setRenderHint( QPainter::LosslessImageRendering, nLosslessImageRendering );    
     doPaint( &painter );
 
-    return image.copy( polygon.boundingRect() );
+    return image.copy( polygon.boundingRect().toRect() );
 }
 
 /*!
@@ -53,7 +53,7 @@ QImage PAPolyline::getCopy()
  * 
  * \param pEvent 
  * 
- * \return QRect 
+ * \return QRectF 
  */
 void PAPolyline::doDoubleClick( PMouseEvent *pEvent )
 {
@@ -185,7 +185,7 @@ void PAPolyline::doPaint( QPainter *pPainter, bool )
     if ( nState == StateDraw ) pPainter->drawLine( polygon.last(), pointMouse );
 }
 
-void PAPolyline::doDrawState( const QPoint &point )
+void PAPolyline::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
 
@@ -269,7 +269,7 @@ void PAPolyline::doCreateHandles()
     }
 
     // add a handle for each point
-    for ( QPoint point : polygonView )
+    for ( QPointF point : polygonView )
     {
         pHandle = new LHandle( this, pLayerView, LHandle::TypeMovePoint, point );
         vectorHandles.append( pHandle );
@@ -312,7 +312,7 @@ void PAPolyline::doSyncHandles()
  * 
  * \param pointPos 
  */
-void PAPolyline::doMoveHandle( const QPoint &pointPos )
+void PAPolyline::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 
@@ -324,7 +324,7 @@ void PAPolyline::doMoveHandle( const QPoint &pointPos )
     // move handle?
     if ( pHandle->getType() == LHandle::TypeDrag )
     {
-        QPoint pointDelta = pointPos - pLayerView->mapToScene( pHandle->getCenter().toPoint() ).toPoint();
+        QPointF pointDelta = pointPos - pLayerView->mapToScene( pHandle->getCenter().toPoint() ).toPoint();
         // move points
         for ( int n = 0; n < polygon.count(); n++ )
         {
@@ -338,7 +338,7 @@ void PAPolyline::doMoveHandle( const QPoint &pointPos )
     }
     else if ( pHandle->getType() == LHandle::TypePointFactoryNew )
     {
-        QPoint point            = pLayerView->mapToScene( pHandle->getCenter().toPoint() ).toPoint();
+        QPointF point            = pLayerView->mapToScene( pHandle->getCenter().toPoint() ).toPoint();
         int nHandleNewPoint     = vectorHandles.indexOf( pHandle );
         int nPointNext          = nHandleNewPoint; // almost corresponds to polygon but less 1 to account for DragHandle
         int nHandlePointNext    = nFirstMovePointHandle + nPointNext;

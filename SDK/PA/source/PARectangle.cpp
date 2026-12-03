@@ -54,7 +54,7 @@ QImage PARectangle::getCopy()
     painter.setRenderHint( QPainter::LosslessImageRendering, nLosslessImageRendering );    
     doPaint( &painter );
 
-    return image.copy( r );
+    return image.copy( r.toRect() );
 }
 
 void PARectangle::doDoubleClick( PMouseEvent *pEvent )
@@ -102,7 +102,7 @@ void PARectangle::doMove( PMouseEvent *pEvent )
     case StateDraw:
         if ( bBind )
         {
-            QPoint pointDelta = pEvent->pos() - r.bottomRight();
+            QPointF pointDelta = pEvent->pos() - r.bottomRight();
             int nDelta = pointDelta.x() > pointDelta.y() ? pointDelta.x() : pointDelta.y();
             r.setTopLeft( r.topLeft() - QPoint( nDelta, nDelta ) );
             r.setBottomRight( r.bottomRight() + QPoint( nDelta, nDelta ) );
@@ -177,10 +177,35 @@ void PARectangle::doPaint( QPainter *pPainter, bool )
         pPainter->drawRect( r );
 }
 
-void PARectangle::doDrawState( const QPoint &point )
+bool PARectangle::doPaintText( QPainter *pPainter )
+{
+    QString stringText;
+    if ( bDisplayCode ) stringText = stringCode;
+    if ( bDisplayName ) stringText = ( stringText.isEmpty() ? stringName : "\n" + stringName );
+    if ( bDisplayComment ) stringText = ( stringText.isEmpty() ? stringComment : "\n" + stringComment );
+
+    if ( stringText.isEmpty() ) return false;
+
+    // apply context
+    pPainter->setPen( text.color );
+    pPainter->setBrush( text.brush );
+    pPainter->setFont( text.font );
+
+    // fill background
+    QRectF rectBackground = pPainter->boundingRect( r, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
+    QRectF rectIntersected = r.intersected( rectBackground );
+    pPainter->fillRect( rectIntersected, text.brush );
+
+    // draw shape
+    pPainter->drawText( rectIntersected, text.nHAlign | text.nVAlign | Qt::TextWordWrap, stringText );
+
+    return true;
+}
+
+void PARectangle::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
-    r = QRect( point, QSize( 1, 1 ) );
+    r = QRectF( point, QSize( 1, 1 ) );
     nState = StateDraw;
     update();
 //    emit signalChanged();
@@ -218,7 +243,7 @@ void PARectangle::doCreateHandles()
     r = r.normalized();
 
     // their parent will be the viewport so...
-    QRect rectView = pLayerView->mapFromScene( r ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( r ).boundingRect();
 
     // Order matters when handles share a position. Last handle will be found first.
     LHandle *pHandle;
@@ -241,14 +266,14 @@ void PARectangle::doCreateHandles()
 
 void PARectangle::doSyncHandles()
 {
-    QRect rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
 
     vectorHandles[PARectangleBegin]->setCenter( rectView.topLeft() );
     vectorHandles[PARectangleMove]->setCenter( rectView.center() );
     vectorHandles[PARectangleEnd]->setCenter( rectView.bottomRight() );
 }
 
-void PARectangle::doMoveHandle( const QPoint &pointPos )
+void PARectangle::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 
@@ -257,20 +282,20 @@ void PARectangle::doMoveHandle( const QPoint &pointPos )
     {
         if ( pHandle == vectorHandles[PARectangleBegin] )
         {
-            QPoint pointDelta = pointPos - r.topLeft();
+            QPointF pointDelta = pointPos - r.topLeft();
             int nDelta = pointDelta.x() > pointDelta.y() ? pointDelta.x() : pointDelta.y();
             r.setTopLeft( r.topLeft() + QPoint( nDelta, nDelta ) );
             r.setBottomRight( r.bottomRight() - QPoint( nDelta, nDelta ) );
         }
         else if ( pHandle == vectorHandles[PARectangleMove] )
         {
-            QPoint pointDiff = pointPos - r.center();
+            QPointF pointDiff = pointPos - r.center();
             r.setTopLeft( r.topLeft() + pointDiff );
             r.setBottomRight( r.bottomRight() + pointDiff );
         }
         else if ( pHandle == vectorHandles[PARectangleEnd] )
         {
-            QPoint pointDelta = pointPos - r.bottomRight();
+            QPointF pointDelta = pointPos - r.bottomRight();
             int nDelta = pointDelta.x() > pointDelta.y() ? pointDelta.x() : pointDelta.y();
             r.setTopLeft( r.topLeft() - QPoint( nDelta, nDelta ) );
             r.setBottomRight( r.bottomRight() + QPoint( nDelta, nDelta ) );
@@ -284,7 +309,7 @@ void PARectangle::doMoveHandle( const QPoint &pointPos )
         }
         else if ( pHandle == vectorHandles[PARectangleMove] )
         {
-            QPoint pointDiff = pointPos - r.center();
+            QPointF pointDiff = pointPos - r.center();
             r.setTopLeft( r.topLeft() + pointDiff );
             r.setBottomRight( r.bottomRight() + pointDiff );
         }
@@ -299,7 +324,7 @@ void PARectangle::doMoveHandle( const QPoint &pointPos )
     // adjust handles
 
     // their parent is the viewport so...
-    QPoint  pointView   = pLayerView->mapFromScene( pointPos );
+    QPointF  pointView   = pLayerView->mapFromScene( pointPos );
 
     if ( pHandle == vectorHandles[PARectangleBegin] )
     {
@@ -328,17 +353,17 @@ void PARectangle::doMoveHandle( const QPoint &pointPos )
  */
 void PARectangle::doSyncHandleTypes()
 {
-    QRect rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
 
-    if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.topLeft() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeTopLeft );             
-    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.topRight() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeTopRight );      
-    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.bottomLeft() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeBottomLeft );  
-    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.bottomRight() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeBottomRight );
+    if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.topLeft().toPoint() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeTopLeft );             
+    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.topRight().toPoint() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeTopRight );      
+    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.bottomLeft().toPoint() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeBottomLeft );  
+    else if ( vectorHandles[PARectangleBegin]->geometry().contains( rectView.bottomRight().toPoint() ) ) vectorHandles[PARectangleBegin]->setType( LHandle::TypeSizeBottomRight );
                                                                                                                                                                        
-    if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.topLeft() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeTopLeft );                 
-    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.topRight() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeTopRight );          
-    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.bottomLeft() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeBottomLeft );      
-    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.bottomRight() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeBottomRight );    
+    if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.topLeft().toPoint() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeTopLeft );                 
+    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.topRight().toPoint() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeTopRight );          
+    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.bottomLeft().toPoint() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeBottomLeft );      
+    else if ( vectorHandles[PARectangleEnd]->geometry().contains( rectView.bottomRight().toPoint() ) ) vectorHandles[PARectangleEnd]->setType( LHandle::TypeSizeBottomRight );    
 }
 
 void PARectangle::slotRefreshRectangle()

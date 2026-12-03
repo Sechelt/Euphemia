@@ -35,7 +35,7 @@ public:
     Qt::MouseButton button() const              { return nButton;       }
     Qt::MouseButtons buttons() const            { return nButtons;      }
     Qt::KeyboardModifiers modifiers() const     { return nModifiers;    }
-    QPoint pos() const                          { return pointPos;      }
+    QPointF pos() const                          { return pointPos;      }
 
 // not needed - just use constructor
 /*
@@ -54,7 +54,7 @@ protected:
     Qt::MouseButton         nButton;
     Qt::MouseButtons        nButtons; 
     Qt::KeyboardModifiers   nModifiers;
-    QPoint                  pointPos;
+    QPointF                  pointPos;
 };
 
 #endif

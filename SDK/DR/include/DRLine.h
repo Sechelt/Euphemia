@@ -14,8 +14,6 @@
 
 #include <LSLine.h>
 
-class DRSLine;
-
 class DRLine : public DRObject
 {
     Q_OBJECT
@@ -41,7 +39,8 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    DRSLine *               pSettingLine;
+    LSLine *                pSettingLine;
+
     QPointF                 pointBegin;
     QPointF                 pointEnd;
     qreal                   nBeginSize  = 5;
@@ -68,42 +67,6 @@ protected:
 
 protected slots:
     virtual void slotRefreshLine();
-};
-
-/*!
- * \brief Settings for DRLine.
- * 
- * This does not contain its own settings - just brings in some useful settings from elsewhere.
- * 
- * \author pharvey (2026-11-24)
- */
-class DRSLine : public DRSObject 
-{
-    Q_OBJECT
-public:
-    DRSLine();
-
-    LSLine *pLine;
-
-    virtual QWidget *   getButton( QWidget *pParent ) override;
-    virtual QWidget *   getToolBar( QWidget *pParent ) override;
-    virtual QWidget *   getPanel( QWidget *pParent ) override;
-    virtual QWidget *   getSwatch( QWidget *pParent ) override;
-    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;    // return valid QToolBox
-
-    virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // does nothing
-    virtual void doLoad( QDomElement *pdomElem ) override;                          // does nothing
-
-};
-
-class DRSLineToolBar : public LSLineToolBar
-{
-    Q_OBJECT
-public:
-    DRSLineToolBar( QWidget *pParent );
-
-protected slots:
-    virtual void slotMore() override;
 };
 
 #endif

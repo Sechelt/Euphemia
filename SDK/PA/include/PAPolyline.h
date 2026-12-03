@@ -19,7 +19,7 @@ public:
     PAPolyline( PAPaint *pLayer );
     virtual ~PAPolyline();
 
-    virtual QRect  getRect() override { return polygon.boundingRect(); }
+    virtual QRectF getRect() override { return polygon.boundingRect(); }
     virtual QImage getCopy() override;
 
     virtual void doDoubleClick( PMouseEvent * ) override;
@@ -29,16 +29,16 @@ public:
     virtual void doCommit() override;
 
 protected:
-    QPolygon    polygon;
-    QPoint      pointMouse;     /*!< when moving in draw state we have a temp line following the mouse from the last polygon point */
+    QPolygonF   polygon;
+    QPointF     pointMouse;     /*!< when moving in draw state we have a temp line following the mouse from the last polygon point */
 
     virtual void doPaint( QPainter *, bool bCommit = true );
-    virtual void doDrawState( const QPoint & ) override;
+    virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;
     virtual void doIdleState() override;
     virtual void doCreateHandles() override;
     virtual void doSyncHandles() override;
-    virtual void doMoveHandle( const QPoint &pointPos );
+    virtual void doMoveHandle( const QPointF &pointPos );
     virtual void doRemovePoint();
 
     virtual bool shouldRemovePoint();

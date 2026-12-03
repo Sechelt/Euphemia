@@ -19,9 +19,14 @@
 LObject::LObject( LLayer *pParent, const QString &stringName )
     : AWObject( pParent, stringName )
 {
-    pSettingRender = g_SSettings->getSetting( "LSRender" ); Q_ASSERT( pSettingRender );
+    // settings...
+    // We want to use the single global LSObject - not a local instantiation.
+    pSettingObject = (LSObject*)g_SSettings->getSetting( "LSObject" ); Q_ASSERT( pSettingObject );
     slotRefreshRender();
-    connect( pSettingRender, SIGNAL(signalChanged()), SLOT(slotRefreshRender()) );
+    slotRefreshPen();
+    slotRefreshBrush();
+    slotRefreshTextFormat();
+    slotRefreshTextContent();
 }
 
 LObject::~LObject()
@@ -32,6 +37,54 @@ LObject::~LObject()
 QRectF LObject::boundingRect() const
 {
     return shape().boundingRect();
+}
+
+void LObject::setPen( const QPen &t )
+{
+    if ( pen == t ) return;
+    pen = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
+}
+
+void LObject::setBrush( const QBrush &t )
+{
+    if ( brush == t ) return;
+    brush = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
+}
+
+void LObject::setTextFormat( const CBD::CBDText &t )
+{
+    if ( text == t ) return;
+    text = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
+}
+
+void LObject::setTextDisplayCode( bool t )
+{
+    if ( bDisplayCode == t ) return;
+    bDisplayCode = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
+}
+
+void LObject::setTextDisplayName( bool t )
+{
+    if ( bDisplayName == t ) return;
+    bDisplayName = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
+}
+
+void LObject::setTextDisplayComment( bool t )
+{
+    if ( bDisplayComment == t ) return;
+    bDisplayComment = t;
+    if ( g_Transaction->isLoad() ) return;
+    setModified();
 }
 
 LGraphicsObject *LObject::getGraphics() 
@@ -119,10 +172,68 @@ void LObject::doGraphicsDelete()
 
 void LObject::slotRefreshRender()
 {
-    nAntialiasing           = pSettingRender->property( "nAntialiasing" ).toBool();
-    nTextAntialiasing       = pSettingRender->property( "nTextAntialiasing" ).toBool();
-    nSmoothPixmapTransform  = pSettingRender->property( "nSmoothPixmapTransform" ).toBool();
-    nLosslessImageRendering = pSettingRender->property( "nLosslessImageRendering" ).toBool();
+    nAntialiasing           = pSettingObject->pRender->property( "nAntialiasing" ).toBool();
+    nTextAntialiasing       = pSettingObject->pRender->property( "nTextAntialiasing" ).toBool();
+    nSmoothPixmapTransform  = pSettingObject->pRender->property( "nSmoothPixmapTransform" ).toBool();
+    nLosslessImageRendering = pSettingObject->pRender->property( "nLosslessImageRendering" ).toBool();
     if ( pGraphics ) pGraphics->update();
 }
+
+void LObject::slotRefreshPen()
+{
+    pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
+    if ( pGraphics ) pGraphics->update();
+}
+
+void LObject::slotRefreshBrush()
+{
+    brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
+    if ( pGraphics ) pGraphics->update();
+}
+
+void LObject::slotRefreshTextFormat()
+{
+    text = pSettingObject->pTextFormat->getValue();
+    if ( pGraphics ) pGraphics->update();
+}
+
+void LObject::slotRefreshTextContent()
+{
+    setCode( pSettingObject->pTextContent->getCode() );
+    setName( pSettingObject->pTextContent->getName() );
+    setComment( pSettingObject->pTextContent->getComment() );
+    setTextDisplayCode( pSettingObject->pTextContent->getDisplayCode() );
+    setTextDisplayName( pSettingObject->pTextContent->getDisplayName() );
+    setTextDisplayComment( pSettingObject->pTextContent->getDisplayComment() );
+    if ( pGraphics ) pGraphics->update();
+}
+
+void LObject::doConnectSettings()
+{
+    pSettingObject->pRender->setSelected( nAntialiasing, nTextAntialiasing, nSmoothPixmapTransform, nLosslessImageRendering );
+    pSettingObject->pPen->setSelected( pen );
+    pSettingObject->pBrush->setSelected( brush );
+    pSettingObject->pTextFormat->setSelected( text );
+    pSettingObject->pTextContent->setSelectedCode( getCode() );
+    pSettingObject->pTextContent->setSelectedName( getName() );
+    pSettingObject->pTextContent->setSelectedComment( getComment() );
+    pSettingObject->pTextContent->setSelectedDisplayCode( getTextDisplayCode() );
+    pSettingObject->pTextContent->setSelectedDisplayName( getTextDisplayName() );
+    pSettingObject->pTextContent->setSelectedDisplayComment( getTextDisplayComment() );
+    connect( pSettingObject->pRender, SIGNAL(signalChanged()), this, SLOT(slotRefreshRender()) );
+    connect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
+    connect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
+    connect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
+    connect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
+}
+
+void LObject::doDisconnectSettings()
+{
+    disconnect( pSettingObject->pRender, SIGNAL(signalChanged()), this, SLOT(slotRefreshRender()) );
+    disconnect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
+    disconnect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
+    disconnect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
+    disconnect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
+}
+
 

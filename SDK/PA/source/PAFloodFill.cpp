@@ -50,7 +50,7 @@ void PAFloodFill::doPaint( QPainter *pPainter, bool )
     // \ToDo paint a cursor
 }
 
-void PAFloodFill::doFillFlood( const QPoint &pointSeed )
+void PAFloodFill::doFillFlood( const QPointF &pointSeed )
 {
     if ( brush.style() == Qt::SolidPattern ||
          !brush.textureImage().isNull() ||
@@ -92,25 +92,25 @@ void PAFloodFill::doFillFlood( const QPoint &pointSeed )
  * 
  * \param pointSeed 
  */
-void PAFloodFill::doFillFloodColor( const QPoint &pointSeed )
+void PAFloodFill::doFillFloodColor( const QPointF &pointSeed )
 {
     int nWidth          = pImage->size().width();
     int nHeight         = pImage->size().height();
     QColor colorNew     = brush.color();            // fill color
-    QColor colorSeed    = pImage->pixelColor( pointSeed );            // color at seed point - color we are replacing
-    QStack<QPoint> stackPointsToProcess;
+    QColor colorSeed    = pImage->pixelColor( pointSeed.toPoint() );            // color at seed point - color we are replacing
+    QStack<QPointF> stackPointsToProcess;
 
     // prime stack with seed point
     stackPointsToProcess.push( pointSeed );
     // process until stack is empty
     while ( !stackPointsToProcess.isEmpty() )
     {
-        QPoint point = stackPointsToProcess.pop();
+        QPointF point = stackPointsToProcess.pop();
         int nX = point.x();
         int nY = point.y();
-        if ( pImage->pixelColor( point ) == colorNew ) continue;      // we already changed this pixel or we have hit a boundary (which happens to be fill color) so do nothing
-        if ( pImage->pixelColor( point ) != colorSeed ) continue;     // not the color we want to fill over so do nothing
-        pImage->setPixelColor( point, colorNew );                     // fill
+        if ( pImage->pixelColor( point.toPoint() ) == colorNew ) continue;      // we already changed this pixel or we have hit a boundary (which happens to be fill color) so do nothing
+        if ( pImage->pixelColor( point.toPoint() ) != colorSeed ) continue;     // not the color we want to fill over so do nothing
+        pImage->setPixelColor( point.toPoint(), colorNew );                     // fill
         // check N
         if ( nY - 1 >= 0 )
         {
@@ -155,14 +155,14 @@ void PAFloodFill::doFillFloodColor( const QPoint &pointSeed )
  * 
  * \param point 
  */
-void PAFloodFill::doFillFloodTiled( const QPoint &pointSeed )
+void PAFloodFill::doFillFloodTiled( const QPointF &pointSeed )
 {
     int nWidth = pImage->size().width();
     int nHeight = pImage->size().height();
 
     QVector<QVector<bool>> tableProcessed( nWidth, QVector<bool>( nHeight, false ) );
 
-    QColor  colorSeed        = pImage->pixelColor( pointSeed );            // we will use to determine the boundary
+    QColor  colorSeed        = pImage->pixelColor( pointSeed.toPoint() );            // we will use to determine the boundary
     QImage  imageSource      = QImage( pImage->size(), pImage->format() );   // we will use to get our new pixel colors
 
     // Initialize the source image.
@@ -179,36 +179,36 @@ void PAFloodFill::doFillFloodTiled( const QPoint &pointSeed )
     }
 
     // prime stack with seed point
-    QStack<QPoint> stackPointsToProcess;
+    QStack<QPointF> stackPointsToProcess;
     stackPointsToProcess.push( pointSeed );
     // process until stack is empty
     while ( !stackPointsToProcess.isEmpty() )
     {
-        QPoint point = stackPointsToProcess.pop();
+        QPointF point = stackPointsToProcess.pop();
         int nX = point.x();
         int nY = point.y();
         tableProcessed[nX][nY] = true;                                      // first and last time we will process this point 
-        if ( pImage->pixelColor( point ) != colorSeed ) continue;             // not the color we want to fill over so do nothing
-        pImage->setPixelColor( point, imageSource.pixelColor( point ) );      // fill
+        if ( pImage->pixelColor( point.toPoint() ) != colorSeed ) continue;             // not the color we want to fill over so do nothing
+        pImage->setPixelColor( point.toPoint(), imageSource.pixelColor( point.toPoint() ) );      // fill
         // look N
         if ( nY - 1 >= 0 && tableProcessed[nX][nY-1] == false )
         {
-            stackPointsToProcess.push( QPoint( nX, nY - 1 ) );
+            stackPointsToProcess.push( QPointF( nX, nY - 1 ) );
         }
         // look S
         if ( nY + 1 < nHeight && tableProcessed[nX][nY+1] == false )
         {
-            stackPointsToProcess.push( QPoint( nX, nY + 1 ) );
+            stackPointsToProcess.push( QPointF( nX, nY + 1 ) );
         }
         // look E
         if ( nX + 1 < nWidth && tableProcessed[nX+1][nY] == false )
         {
-            stackPointsToProcess.push( QPoint( nX + 1, nY ) );
+            stackPointsToProcess.push( QPointF( nX + 1, nY ) );
         }
         // look W
         if ( nX - 1 >= 0 && tableProcessed[nX-1][nY] == false )
         {
-            stackPointsToProcess.push( QPoint( nX - 1, nY ) );
+            stackPointsToProcess.push( QPointF( nX - 1, nY ) );
         }
     }
 }
@@ -216,12 +216,12 @@ void PAFloodFill::doFillFloodTiled( const QPoint &pointSeed )
 //
 // !!! NOT USED !!!
 //
-void PAFloodFill::doFillGradient( const QPoint &pointSeed )
+void PAFloodFill::doFillGradient( const QPointF &pointSeed )
 {
     int nWidth              = pImage->size().width();
     int nHeight             = pImage->size().height();
     QVector<QVector<bool>> tableProcessed( nWidth, QVector<bool>( nHeight, false ) );
-    QColor colorSeed        = pImage->pixelColor( pointSeed );            // we will use to determine the boundary
+    QColor colorSeed        = pImage->pixelColor( pointSeed.toPoint() );            // we will use to determine the boundary
     QImage imageSource      = QImage( pImage->size(), pImage->format() );   // we will use to get our new pixel colors
 
     // Initialize the source image.
@@ -255,17 +255,17 @@ return;
     }
 
     // prime stack with seed point
-    QStack<QPoint> stackPointsToProcess;
+    QStack<QPointF> stackPointsToProcess;
     stackPointsToProcess.push( pointSeed );
     // process until stack is empty
     while ( !stackPointsToProcess.isEmpty() )
     {
-        QPoint point = stackPointsToProcess.pop();
+        QPointF point = stackPointsToProcess.pop();
         int nX = point.x();
         int nY = point.y();
         tableProcessed[nX][nY] = true;                                      // first and last time we will process this point 
-        if ( pImage->pixelColor( point ) != colorSeed ) continue;             // not the color we want to fill over so do nothing
-        pImage->setPixelColor( point, imageSource.pixelColor( point ) );      // fill
+        if ( pImage->pixelColor( point.toPoint() ) != colorSeed ) continue;             // not the color we want to fill over so do nothing
+        pImage->setPixelColor( point.toPoint(), imageSource.pixelColor( point.toPoint() ) );      // fill
         // look N
         if ( nY - 1 >= 0 && tableProcessed[nX][nY-1] == false )
         {

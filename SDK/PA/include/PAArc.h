@@ -35,16 +35,16 @@ public:
 
 protected:
     // keeping track of points here simplifies some operations
-    QPoint pointStart;      /*!< last handle pos for nStartAngle                                            */
-    QPoint pointStop;       /*!< last handle pos for nSpan                                                  */
+    QPointF pointStart;      /*!< last handle pos for nStartAngle                                            */
+    QPointF pointStop;       /*!< last handle pos for nSpan                                                  */
     int nStartAngle;        /*!< start angle in degrees. 0 = east                                           */
     int nEndAngle;          /*!< end angle in degrees. 180 = west                                           */
 
     virtual void doPaint( QPainter *, bool bCommit = true );
-    virtual void doDrawState( const QPoint & ) override;
+    virtual void doDrawState( const QPointF & ) override;
     virtual void doCreateHandles() override;
     virtual void doSyncHandles() override;
-    virtual void doMoveHandle( const QPoint &pointPos );
+    virtual void doMoveHandle( const QPointF &pointPos );
 };
 
 

@@ -201,7 +201,7 @@ void PAErase::doPaint( QPainter *pPainter, bool )
  * 
  * \param point  
  */
-void PAErase::doErase( QPainter *pPainter, const QRect &r )
+void PAErase::doErase( QPainter *pPainter, const QRectF &r )
 {
     switch ( nShape )
     {
@@ -243,13 +243,13 @@ void PAErase::doErase( QPainter *pPainter, const QRect &r )
  * 
  * \param point  
  */
-void PAErase::doErasePen( QPainter *pPainter, const QRect &r )
+void PAErase::doErasePen( QPainter *pPainter, const QRectF &r )
 {
     // draw line
     if ( pLayer->getBackground().alpha() <= 5 )
     {
         // create a mask
-        QImage imageMask( r.size(), QImage::Format_ARGB32 );
+        QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
         imageMask.fill( Qt::white );            // white will be ignored
         // paint mask
         QPainter painter( &imageMask );
@@ -278,13 +278,13 @@ void PAErase::doErasePen( QPainter *pPainter, const QRect &r )
  * 
  * \param point  
  */
-void PAErase::doEraseEllipse( QPainter *pPainter, const QRect &r )
+void PAErase::doEraseEllipse( QPainter *pPainter, const QRectF &r )
 {
     if ( pLayer->getBackground().alpha() <= 5 )
     {
         // create a mask
         QColor colorMask( Qt::black );
-        QImage imageMask( r.size(), QImage::Format_ARGB32 );
+        QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
         {
             imageMask.fill( Qt::transparent );
             QPainter painter( &imageMask );
@@ -318,7 +318,7 @@ void PAErase::doEraseEllipse( QPainter *pPainter, const QRect &r )
  * 
  * \param point  
  */
-void PAErase::doEraseRectangle( QPainter *pPainter, const QRect &r )
+void PAErase::doEraseRectangle( QPainter *pPainter, const QRectF &r )
 {
     if ( pLayer->getBackground().alpha() <= 5 )
     {
@@ -359,12 +359,12 @@ void PAErase::doEraseRectangle( QPainter *pPainter, const QRect &r )
  * 
  * \param point  
  */
-void PAErase::doEraseCross( QPainter *pPainter, const QRect &r )
+void PAErase::doEraseCross( QPainter *pPainter, const QRectF &r )
 {
     if ( pLayer->getBackground().alpha() <= 5 )
     {
         // mask image
-        QImage imageMask( r.size(), QImage::Format_ARGB32 );
+        QImage imageMask( r.toRect().size(), QImage::Format_ARGB32 );
         imageMask.fill( Qt::white );            // white will be ignored
         // paint mask
         QPainter painter( &imageMask );
@@ -404,7 +404,7 @@ void PAErase::doEraseCross( QPainter *pPainter, const QRect &r )
  * 
  * \param point  
  */
-void PAErase::doEraseImage( QPainter *pPainter, const QRect &r )
+void PAErase::doEraseImage( QPainter *pPainter, const QRectF &r )
 {
     // image should be preprocessed for us in doPress
 
@@ -418,7 +418,7 @@ void PAErase::doEraseImage( QPainter *pPainter, const QRect &r )
     doErase( r, image, pLayer->getImageRef(), QColor( Qt::black ) );
 }
 
-void PAErase::doDrawState( const QPoint &point )
+void PAErase::doDrawState( const QPointF &point )
 {
     r.setSize( getEraserSize() );
     r.moveCenter( point );
@@ -435,9 +435,9 @@ void PAErase::doIdleState()
 
 void PAErase::slotRefreshPen()
 {
-    pen = pSettingPen->property( "pen" ).value<QPen>();
+    PAToolFree::slotRefreshPen();
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setSize( getEraserSize() );
     r.moveCenter( point );
 
@@ -480,7 +480,7 @@ void PAErase::slotRefreshErase()
             break;
     }
 
-    QPoint point = r.center();
+    QPointF point = r.center();
     r.setSize( getEraserSize() );
     r.moveCenter( point );
 
@@ -537,7 +537,7 @@ QImage *PAErase::getMask( QImage *pImage )
  * \param pImageCanvas 
  * \param colorMask    
  */
-void PAErase::doErase( const QRect &rect, const QImage &imageMask, QImage *pImageCanvas, const QColor &colorMask )
+void PAErase::doErase( const QRectF &rect, const QImage &imageMask, QImage *pImageCanvas, const QColor &colorMask )
 {
     QColor colorBackground = pLayer->getBackground();
     // fill (apply mask)

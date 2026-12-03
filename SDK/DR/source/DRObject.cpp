@@ -9,7 +9,6 @@
 
 #include "LibInfo.h"
 
-#include <SSettings.h>
 #include <LGraphicsObject.h>
 #include <LGraphicsView.h>
 
@@ -25,14 +24,6 @@ DRObject::DRObject( DRDraw *pLayer, const QPointF &pointPos, const QString &stri
     Q_UNUSED( pointPos );
     // setPos( pointPos );
     this->pLayer = pLayer;
-
-    // settings...
-    // We want to use the single global DRSObject - not a local instantiation.
-    pSettingObject = (DRSObject*)g_SSettings->getSetting( "DRSObject" ); Q_ASSERT( pSettingObject );
-    slotRefreshPen();
-    slotRefreshBrush();
-    slotRefreshTextFormat();
-    slotRefreshTextContent();
 }
 
 DRObject::~DRObject()
@@ -152,48 +143,6 @@ void DRObject::setTransparentHandles( bool b, LHandle *pHandleGrabbed )
     {
         p->setTransparent( b );
     }
-}
-
-void DRObject::setPen( const QPen &t )
-{
-    pen = t; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
-}
-
-void DRObject::setBrush( const QBrush &t )
-{
-    brush = t; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
-}
-
-void DRObject::setTextFormat( const CBD::CBDText &t )
-{
-    text = t; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
-}
-
-void DRObject::setTextDisplayCode( bool b )
-{
-    bDisplayCode = b; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
-}
-
-void DRObject::setTextDisplayName( bool b )
-{
-    bDisplayName = b; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
-}
-
-void DRObject::setTextDisplayComment( bool b )
-{
-    bDisplayComment = b; 
-    if ( pGraphics ) pGraphics->update();
-    setModified();
 }
 
 // this may create a handle (temp or otherwise) in the future
@@ -515,31 +464,6 @@ printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
 */
 }
 
-void DRObject::doConnectSettings()
-{
-    pSettingObject->pPen->setSelected( pen );
-    pSettingObject->pBrush->setSelected( brush );
-    pSettingObject->pTextFormat->setSelected( text );
-    pSettingObject->pTextContent->setSelectedCode( getCode() );
-    pSettingObject->pTextContent->setSelectedName( getName() );
-    pSettingObject->pTextContent->setSelectedComment( getComment() );
-    pSettingObject->pTextContent->setSelectedDisplayCode( getTextDisplayCode() );
-    pSettingObject->pTextContent->setSelectedDisplayName( getTextDisplayName() );
-    pSettingObject->pTextContent->setSelectedDisplayComment( getTextDisplayComment() );
-    connect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
-    connect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
-    connect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
-    connect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
-}
-
-void DRObject::doDisconnectSettings()
-{
-    disconnect( pSettingObject->pPen, SIGNAL(signalChanged()), this, SLOT(slotRefreshPen()) );
-    disconnect( pSettingObject->pBrush, SIGNAL(signalChanged()), this, SLOT(slotRefreshBrush()) );
-    disconnect( pSettingObject->pTextFormat, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextFormat()) );
-    disconnect( pSettingObject->pTextContent, SIGNAL(signalChanged()), this, SLOT(slotRefreshTextContent()) );
-}
-
 /*!
  * \brief Create handles when selected for transform.
  * 
@@ -672,35 +596,6 @@ void DRObject::doSyncHandlesTransform()
     }
 }
 
-void DRObject::slotRefreshPen()
-{
-    pen = pSettingObject->pPen->property( "pen" ).value<QPen>();
-    if ( pGraphics ) pGraphics->update();
-}
-
-void DRObject::slotRefreshBrush()
-{
-    brush = pSettingObject->pBrush->property( "brush" ).value<QBrush>();
-    if ( pGraphics ) pGraphics->update();
-}
-
-void DRObject::slotRefreshTextFormat()
-{
-    text = pSettingObject->pTextFormat->getValue();
-    if ( pGraphics ) pGraphics->update();
-}
-
-void DRObject::slotRefreshTextContent()
-{
-    setCode( pSettingObject->pTextContent->getCode() );
-    setName( pSettingObject->pTextContent->getName() );
-    setComment( pSettingObject->pTextContent->getComment() );
-    setTextDisplayCode( pSettingObject->pTextContent->getDisplayCode() );
-    setTextDisplayName( pSettingObject->pTextContent->getDisplayName() );
-    setTextDisplayComment( pSettingObject->pTextContent->getDisplayComment() );
-    if ( pGraphics ) pGraphics->update();
-}
-
 /*
 void DRObject::doTransform()
 {
@@ -736,61 +631,5 @@ void DRObject::doFiniTransform()
 }
 */
 
-
-DRSObject::DRSObject()
-{
-    pPen         = (SPen*)g_SSettings->getSetting( "SPen" ); Q_ASSERT( pPen );
-    pBrush       = (SBrush*)g_SSettings->getSetting( "SBrush" ); Q_ASSERT( pBrush );
-    pTextFormat  = (SText*)g_SSettings->getSetting( "SText" ); Q_ASSERT( pTextFormat );
-    pTextContent = (STextContent*)g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pTextFormat );
-}
-
-QWidget *DRSObject::getToolBar( QWidget *pParent )
-{
-    return new DRSObjectToolBar( pParent );
-}
-
-QWidget *DRSObject::getPanel( QWidget *pParent )
-{
-    return pTextContent->getPanel( pParent );
-}
-
-QWidget *DRSObject::getAdditionalPanels( QWidget *pParent )
-{
-    QToolBox *p = new QToolBox( pParent );
-    p->addItem( pTextFormat->getPanel( p ), QIcon(), "Text Format" );
-    p->addItem( pPen->getPanel( p ), QIcon(), "Pen" );
-    p->addItem( pBrush->getPanel( p ), QIcon(), "Brush" );
-    return p;
-}
-
-void DRSObject::doDialog( QWidget *pParent )
-{
-    SDialog dialog( pParent, metaObject()->className(), tr("Object"), getPanelDialog( nullptr ) );
-    dialog.exec();
-}
-
-void DRSObject::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomDoc );
-    Q_UNUSED( pdomElem );
-}
-
-void DRSObject::doLoad( QDomElement *pdomElem )
-{
-    Q_UNUSED( pdomElem );
-}
-
-DRSObjectToolBar::DRSObjectToolBar( QWidget *pParent )
-    : STextContentToolBar( pParent )
-{
-    setObjectName( "DRSObjectToolBar" );
-}
-
-void DRSObjectToolBar::slotMore()
-{
-    DRSObject *pSetting = (DRSObject*)g_SSettings->getSetting( "DRSObject" ); Q_ASSERT( pSetting );
-    pSetting->doDialog( this );
-}
 
 

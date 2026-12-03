@@ -48,7 +48,7 @@ PAGradientFill::~PAGradientFill()
     doCancel();
 }
 
-QRect PAGradientFill::getRect() 
+QRectF PAGradientFill::getRect() 
 { 
     return polygon.boundingRect(); 
 }
@@ -76,7 +76,7 @@ QImage PAGradientFill::getCopy()
     painter.setRenderHint( QPainter::LosslessImageRendering, nLosslessImageRendering );    
     doPaint( &painter );
 
-    return image.copy( polygon.boundingRect() );
+    return image.copy( polygon.boundingRect().toRect() );
 }
 
 /*!
@@ -86,7 +86,7 @@ QImage PAGradientFill::getCopy()
  * 
  * \param pEvent 
  * 
- * \return QRect 
+ * \return QRectF 
  */
 void PAGradientFill::doDoubleClick( PMouseEvent *pEvent )
 {
@@ -420,7 +420,7 @@ void PAGradientFill::doPaint( QPainter *pPainter, bool bCommit )
  * 
  * \param point  
  */
-void PAGradientFill::doDrawState( const QPoint &point )
+void PAGradientFill::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
 
@@ -617,11 +617,11 @@ void PAGradientFill::doSyncHandles()
     }
 }
 
-void PAGradientFill::doMoveHandle( const QPoint &pointPos )
+void PAGradientFill::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 
-    QPoint pointViewPos = pLayerView->mapFromScene( pointPos );
+    QPointF pointViewPos = pLayerView->mapFromScene( pointPos );
 
     // standard handles
     if ( nType == StandardGradientLinear )
@@ -914,28 +914,28 @@ bool PAGradientFill::shouldRemoveStop()
  * 
  * \return QPolygon The inside of the polygon is the area outlined.
  */
-QPolygon PAGradientFill::getPolygon( const QPoint &pointFactory )
+QPolygonF PAGradientFill::getPolygon( const QPointF &pointFactory )
 {
     QImage *    pImage      = pLayer->getImageRef();
     int         nX          = pointFactory.x();
     int         nY          = pointFactory.y();
-    QColor      colorSeed   = pImage->pixelColor( pointFactory );
-    QPolygon    polygon;
+    QColor      colorSeed   = pImage->pixelColor( pointFactory.toPoint() );
+    QPolygonF   polygon;
 
     // go west until we hit a boundary (or go off image)
     do
     {
         nX--;
-        if ( isBoundary( pImage, colorSeed, QPoint( nX, nY ) ) ) break; 
+        if ( isBoundary( pImage, colorSeed, QPointF( nX, nY ) ) ) break; 
     } while ( 1 );
 
     // start point
-    QPoint pointStart( nX, nY );
+    QPointF pointStart( nX, nY );
     polygon.append( pointStart );
 
     //
-    QPoint pointStep = getLeft( QPoint( 0, 1 ) );               
-    QPoint point = pointStart + pointStep;
+    QPointF pointStep = getLeft( QPointF( 0, 1 ) );               
+    QPointF point = pointStart + pointStep;
     while ( point != pointStart )
     {
         if ( isBoundary( pImage, colorSeed, point ) )

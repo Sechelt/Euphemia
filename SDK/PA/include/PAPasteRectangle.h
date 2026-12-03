@@ -43,7 +43,7 @@ protected:
     QImage image;
 
     virtual void doPaint( QPainter *, bool bCommit = true ) override;
-    virtual void doDrawState( const QPoint &point ) override;
+    virtual void doDrawState( const QPointF &point ) override;
 
 protected slots:
     void slotRefreshPaste();

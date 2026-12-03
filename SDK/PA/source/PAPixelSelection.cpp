@@ -105,10 +105,10 @@ void PAPixelSelection::doPaint( QPainter *pPainter, bool )
     pPainter->drawLine( r.topLeft(), r.bottomLeft() );
 }
 
-void PAPixelSelection::doDrawState( const QPoint &point )
+void PAPixelSelection::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
-    r = QRect( point, QSize( 50, 50 ) );
+    r = QRectF( point, QSize( 50, 50 ) );
     nState = StateDraw;
     update();
     emit signalChanged();
@@ -145,7 +145,7 @@ void PAPixelSelection::doCreateHandles()
     Q_ASSERT( vectorHandles.count() == 0 );
 
     // their parent will be the viewport so...
-    QRect rectView = pLayerView->mapFromScene( r ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( r ).boundingRect();
 
     // a single handle - just for moving rect around.
     // we use topleft instead of center so the view is less obscured.
@@ -156,12 +156,12 @@ void PAPixelSelection::doCreateHandles()
 
 void PAPixelSelection::doSyncHandles()
 {
-    QRect rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( r.normalized() ).boundingRect();
 
     vectorHandles[PAPixelSelectionMove]->setCenter( rectView.topLeft() );
 }
 
-void PAPixelSelection::doMoveHandle( const QPoint &pointPos )
+void PAPixelSelection::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 

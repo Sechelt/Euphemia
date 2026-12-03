@@ -36,7 +36,7 @@ void PAArc::doMove( PMouseEvent *pEvent )
     case StateDraw:
         if ( bBind )
         {
-            QPoint pointDelta = pEvent->pos() - r.bottomRight();
+            QPointF pointDelta = pEvent->pos() - r.bottomRight();
             int nDelta = pointDelta.x() > pointDelta.y() ? pointDelta.x() : pointDelta.y();
             r.setTopLeft( r.topLeft() - QPoint( nDelta, nDelta ) );
             r.setBottomRight( r.bottomRight() + QPoint( nDelta, nDelta ) );
@@ -116,10 +116,10 @@ void PAArc::doPaint( QPainter *pPainter, bool bCommit )
     }
 }
 
-void PAArc::doDrawState( const QPoint &point )
+void PAArc::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
-    r = QRect( point, QSize( 1, 1 ) );
+    r = QRectF( point, QSize( 1, 1 ) );
     pointStart = r.center();
     pointStop = r.center();
     // angles: we use positive values only - so span is always clockwise
@@ -160,11 +160,11 @@ void PAArc::doSyncHandles()
     vectorHandles[PAArcSpanAngle]->setCenter( pLayerView->mapFromScene( pointStop ) );
 }
 
-void PAArc::doMoveHandle( const QPoint &pointPos )
+void PAArc::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 
-    QPoint  pointView   = pLayerView->mapFromScene( pointPos );
+    QPointF  pointView   = pLayerView->mapFromScene( pointPos );
 
     // adjusting angles?
     if ( pHandle == vectorHandles[PAArcStartAngle] )
@@ -207,7 +207,7 @@ void PAArc::doMoveHandle( const QPoint &pointPos )
     }
     else if ( pHandle == vectorHandles[PARectangleMove] )
     {
-        QPoint pointDiff = pointPos - r.center();
+        QPointF pointDiff = pointPos - r.center();
         r.setTopLeft( r.topLeft() + pointDiff );
         r.setBottomRight( r.bottomRight() + pointDiff );
 

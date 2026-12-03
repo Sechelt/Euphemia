@@ -35,7 +35,7 @@ void PAPolygonFilled::doPaint( QPainter *pPainter, bool )
 
     if ( nState == StateDraw )
     {
-        QPolygon poly = polygon;
+        QPolygonF poly = polygon;
         poly.append( pointMouse );
         path.addPolygon( poly );
         pPainter->drawPolygon( poly, nFillRule );

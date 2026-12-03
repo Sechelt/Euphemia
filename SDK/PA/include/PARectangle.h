@@ -21,8 +21,8 @@ public:
     PARectangle( PAPaint *pLayer );
     virtual ~PARectangle();
 
-    virtual QRect  getRect() override { return r.normalized(); }
-    virtual QImage getCopy() override;
+    virtual QRectF  getRect() override { return r.normalized(); }
+    virtual QImage  getCopy() override;
 
     virtual void doDoubleClick( PMouseEvent *pEvent ) override;
     virtual void doPress( PMouseEvent *pEvent ) override;
@@ -32,24 +32,25 @@ public:
 
 protected:
     SSetting *      pSettingRectangle;
-    bool            bBind;
-    Qt::SizeMode    nSizeMode;
-    qreal           nXRadius;
-    qreal           nYRadius;
+    bool            bBind       = false;
+    Qt::SizeMode    nSizeMode   = Qt::RelativeSize;
+    qreal           nXRadius    = 0;
+    qreal           nYRadius    = 0;
 
-    QRect r;
+    QRectF r;
 
     virtual void doPaint( QPainter *, bool bCommit = true );
-    virtual void doDrawState( const QPoint & ) override;
+    virtual bool doPaintText( QPainter * );
+    virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;
     virtual void doIdleState() override;
     virtual void doCreateHandles() override;
     virtual void doSyncHandles() override;
-    virtual void doMoveHandle( const QPoint &pointPos );
+    virtual void doMoveHandle( const QPointF &pointPos );
     virtual void doSyncHandleTypes();
 
 protected slots:
-    void slotRefreshRectangle();
+    virtual void slotRefreshRectangle();
 };
 
 #endif

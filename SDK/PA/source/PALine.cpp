@@ -43,7 +43,7 @@ PALine::~PALine()
  */
 QImage PALine::getCopy()
 {
-    QRect r;
+    QRectF r;
     r.setTopLeft( pointBegin );
     r.setBottomRight( pointEnd );
 
@@ -56,7 +56,7 @@ QImage PALine::getCopy()
     painter.setRenderHint( QPainter::LosslessImageRendering, nLosslessImageRendering );    
     doPaint( &painter );
 
-    return image.copy( r );
+    return image.copy( r.toRect() );
 }
 
 void PALine::doDoubleClick( PMouseEvent *pEvent )
@@ -146,7 +146,7 @@ void PALine::doPaint( QPainter *pPainter, bool )
     // apply context
     pPainter->setPen( pen );
     pPainter->setBrush( brush );
-    pPainter->setFont( font );
+    pPainter->setFont( text.font );
     // paint
     pPainter->drawLine( pointBegin, pointEnd );                         
 
@@ -213,7 +213,7 @@ void PALine::doDrawLineEndBall( QPainter *pPainter, const QLineF &line )
     pPainter->drawEllipse( line.p1(), nSize, nSize );
 }
 
-void PALine::doDrawState( const QPoint &point )
+void PALine::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
     pointBegin = pointEnd = point;
@@ -252,8 +252,8 @@ void PALine::doCreateHandles()
     Q_ASSERT( vectorHandles.count() == 0 );
 
     // their parent will be the viewport so...
-    QPoint pointViewBegin   = pLayerView->mapFromScene( pointBegin );
-    QPoint pointViewEnd     = pLayerView->mapFromScene( pointEnd );
+    QPointF pointViewBegin   = pLayerView->mapFromScene( pointBegin );
+    QPointF pointViewEnd     = pLayerView->mapFromScene( pointEnd );
 
     // Order matters when handles share a position. Last handle will be found first.
     LHandle *pHandle;
@@ -264,7 +264,7 @@ void PALine::doCreateHandles()
     pHandle->show();
 
     // PALineMove
-    QRect r;
+    QRectF r;
     r.setTopLeft( pointViewBegin );
     r.setBottomRight( pointViewEnd );
     r = r.normalized();
@@ -281,14 +281,14 @@ void PALine::doCreateHandles()
 
 void PALine::doSyncHandles()
 {
-    QRect rectView = pLayerView->mapFromScene( QRect( pointBegin, pointEnd ).normalized() ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( QRectF( pointBegin, pointEnd ).normalized() ).boundingRect();
 
     vectorHandles[PALineBegin]->setCenter( rectView.topLeft() );
     vectorHandles[PALineMove]->setCenter( rectView.center() );
     vectorHandles[PALineEnd]->setCenter( rectView.bottomRight() );
 }
 
-void PALine::doMoveHandle( const QPoint &pointPos )
+void PALine::doMoveHandle( const QPointF &pointPos )
 {
     Q_ASSERT( pHandle );
 
@@ -301,9 +301,9 @@ void PALine::doMoveHandle( const QPoint &pointPos )
     else if ( pHandle == vectorHandles[PALineMove] )
     {
         // get diff
-        QRect r( pointBegin, pointEnd );
+        QRectF r( pointBegin, pointEnd );
         r = r.normalized();
-        QPoint pointDiff = pointPos - r.center();
+        QPointF pointDiff = pointPos - r.center();
         // update points
         pointBegin += pointDiff;
         pointEnd += pointDiff;
@@ -315,15 +315,15 @@ void PALine::doMoveHandle( const QPoint &pointPos )
     }
 
     // adjust handles
-    QPoint  pointViewBegin  = pLayerView->mapFromScene( pointBegin );
-    QPoint  pointViewPos    = pLayerView->mapFromScene( pointPos );
-    QPoint  pointViewEnd    = pLayerView->mapFromScene( pointEnd );
+    QPointF  pointViewBegin  = pLayerView->mapFromScene( pointBegin );
+    QPointF  pointViewPos    = pLayerView->mapFromScene( pointPos );
+    QPointF  pointViewEnd    = pLayerView->mapFromScene( pointEnd );
 
     if ( pHandle == vectorHandles[PALineBegin] )
     {
         pHandle->setCenter( pointViewBegin );
         // get center
-        QRect r;
+        QRectF r;
         r.setTopLeft( pointViewBegin );
         r.setBottomRight( pointViewEnd );
         // adjust move handle
@@ -339,7 +339,7 @@ void PALine::doMoveHandle( const QPoint &pointPos )
     {
         pHandle->setCenter( pointViewEnd );
         // get center
-        QRect r;
+        QRectF r;
         r.setTopLeft( pointViewBegin );
         r.setBottomRight( pointViewEnd );
         // adjust move handle

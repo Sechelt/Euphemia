@@ -647,15 +647,8 @@ void DRDraw::doMousePressEventIdle( QGraphicsSceneMouseEvent *pEvent )
         case ToolDrawEllipse:
         case ToolDrawText:
             {
-                // we could defer create until move but for now keep it simple and create here
                 pSelectionManager->doSelectNone();
-                pObjectDrawing = getObject( nTool, pointPress );
-                Q_ASSERT( pObjectDrawing );
-                pSelectionManager->setSelected( pObjectDrawing );
-                pHandleMoving = pObjectDrawing->getGrab( pointPress, true ); // get the sizing handle
-                Q_ASSERT( pHandleMoving );
-                pObjectDrawing->setTransparentHandles();
-                setToolState( ToolStateDraw );
+                // create object if move before release
             }
             return;
     }
@@ -665,8 +658,35 @@ void DRDraw::doMouseMoveEventIdle( QGraphicsSceneMouseEvent *pEvent )
 {
     if ( pEvent->buttons() != Qt::LeftButton ) return;
 
-    // nothing to do
-    // could use to confirm draw for non-polygon objects
+    switch ( nTool )
+    {
+        case ToolManipulate:
+        case ToolSelectRectangle:
+        case ToolSelectPolygon:
+        case ToolDrawPolygon:
+        case ToolDrawPolyline:
+            break;
+        case ToolDrawArc:
+        case ToolDrawChord:
+        case ToolDrawImage:
+        case ToolDrawPie:
+        case ToolDrawLine:
+        case ToolDrawRectangle:
+        case ToolDrawEllipse:
+        case ToolDrawText:
+            {
+                pObjectDrawing = getObject( nTool, pointPress );
+                Q_ASSERT( pObjectDrawing );
+                pSelectionManager->setSelected( pObjectDrawing );
+                pHandleMoving = pObjectDrawing->getGrab( pointPress, true ); // get the sizing handle
+                Q_ASSERT( pHandleMoving );
+                pObjectDrawing->setTransparentHandles();
+                pObjectDrawing->doMove( pHandleMoving, pointCurrent );
+                setToolState( ToolStateDraw );
+            }
+            return;
+    }
+    printf( "[PAH][%s][%s][%d] Should not get here!?\n", __FILE__, __FUNCTION__, __LINE__ );
 }
 
 void DRDraw::doMouseReleaseEventIdle( QGraphicsSceneMouseEvent *pEvent )

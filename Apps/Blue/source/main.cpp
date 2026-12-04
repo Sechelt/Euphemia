@@ -31,7 +31,7 @@
 #include <LSGrid.h>      
 #include <LSPointer.h>      
 #include <LSLine.h>     
-// #include <LSEllipse.h>     
+#include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
 #include <LSImageConversionLayer.h>     
@@ -176,7 +176,7 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "LSRender", new LSRender() );     
     g_SSettings->doInsert( "LSObject", new LSObject() );     
     g_SSettings->doInsert( "LSLine", new LSLine() );     
-//    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
+    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
     g_SSettings->doInsert( "LSText", new LSText() );      
     g_SSettings->doInsert( "LSImage", new LSImage() );     
     g_SSettings->doInsert( "LSImageConversionLayer", new LSImageConversionLayer() );     
@@ -188,7 +188,6 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "PASErase", new PASErase() );     
     g_SSettings->doInsert( "PASFreeHand", new PASFreeHand() );  
     g_SSettings->doInsert( "PASGradient", new PASGradient() );  
-//    g_SSettings->doInsert( "PASText", new PASText() );  
 
     g_SSettings->doLoad();
 

@@ -1965,7 +1965,7 @@ QString DRDraw::getToolSettingKey( Tools nTool )
         case ToolDrawRectangle:
             return "LSRectangle";
         case ToolDrawEllipse:
-            return "LSObject";
+            return "LSEllipse";
         case ToolDrawText:
             return "LSText";
     }

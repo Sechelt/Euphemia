@@ -39,9 +39,9 @@ public:
     STextContent *  pTextContent;
     LSRender *      pRender;
 
-    virtual QWidget *   getToolBar( QWidget *pParent ) override;
-    virtual QWidget *   getPanel( QWidget *pParent ) override;
-    virtual QWidget *   getAdditionalPanels( QWidget *pParent ) override;
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getPanel( QWidget *pParent ) override;
+    virtual QWidget *getAdditionalPanels( QWidget *pParent ) override;
 
     virtual void doDialog( QWidget *pParent ) override;
     virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;   // noop

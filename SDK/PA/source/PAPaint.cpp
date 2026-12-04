@@ -683,12 +683,13 @@ QString PAPaint::getToolSettingKey( Tools nTool )
         case ToolDrawChord:      
         case ToolDrawPie:      
         case ToolDrawPolygon:
-        case ToolDrawEllipse:        
-        case ToolDrawEllipseFilled:  
             return "LSObject";
         case ToolDrawRectangle:      
         case ToolDrawRectangleFilled:
             return "LSRectangle";
+        case ToolDrawEllipse:        
+        case ToolDrawEllipseFilled:  
+            return "LSEllipse";
         case ToolDrawArc:      
         case ToolDrawPolyline:        
         case ToolDrawLine:

@@ -14,8 +14,8 @@
 #include <SPen.h>       
 #include <SRuler.h>       
 #include <SBrush.h>     
-#include <SFont.h>      
 #include <SRuler.h>      
+#include <SText.h>      
 
 #include <LSObject.h>     
 #include <LSGeneral.h>     
@@ -24,11 +24,11 @@
 #include <LSGrid.h>      
 #include <LSPointer.h>      
 #include <LSLine.h>     
-// #include <LSEllipse.h>     
+#include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
 #include <LSImageConversionLayer.h>     
-#include <LSText.h>      
+// #include <LSText.h>      
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
@@ -85,17 +85,16 @@ EPreferencesDialog::EPreferencesDialog( QWidget *pParent, SSettings::Mode nMode 
     pItem01 = doAddPanel( tr("Tools"), new QWidget( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Pen"), g_SSettings->getSetting( "SPen" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Brush"), g_SSettings->getSetting( "SBrush" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Font"), g_SSettings->getSetting( "SFont" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Erase"), g_SSettings->getSetting( "PASErase" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Free Hand"), g_SSettings->getSetting( "PASFreeHand" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Text Format"), g_SSettings->getSetting( "SText" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Line"), g_SSettings->getSetting( "LSLine" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Rectangle"), g_SSettings->getSetting( "LSRectangle" )->getPanel( pPanels ) );
-//    pItem02 = doAddPanel( pItem01, tr("Ellipse"), g_SSettings->getSetting( "LSEllipse" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Ellipse"), g_SSettings->getSetting( "LSEllipse" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Image"), g_SSettings->getSetting( "LSImage" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Erase"), g_SSettings->getSetting( "PASErase" )->getPanel( pPanels ) );
+    pItem02 = doAddPanel( pItem01, tr("Free Hand"), g_SSettings->getSetting( "PASFreeHand" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Spray"), g_SSettings->getSetting( "PASSpray" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Text"), g_SSettings->getSetting( "LSText" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Paste"), g_SSettings->getSetting( "PASPaste" )->getPanel( pPanels ) );
     pItem02 = doAddPanel( pItem01, tr("Gradient"), g_SSettings->getSetting( "PASGradient" )->getPanel( pPanels ) );
-    pItem02 = doAddPanel( pItem01, tr("Image"), g_SSettings->getSetting( "LSImage" )->getPanel( pPanels ) );
 
     pSplitter->addWidget( pTree );
     pSplitter->addWidget( pPanels );
@@ -118,27 +117,26 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
     {
         // load settings (current defaults)
         SSettings settings( SSettings::ModePreference );
+        settings.doInsert( "SRuler", new SRuler() );     
         settings.doInsert( "SPen", new SPen() );       
         settings.doInsert( "SBrush", new SBrush() );     
-        settings.doInsert( "SFont", new SFont() );      
+        settings.doInsert( "SText", new SText() );      
         settings.doInsert( "LSRender", new LSRender() );      
         settings.doInsert( "LSImage", new LSImage() );      
         settings.doInsert( "LSPage", new LSPage() );      
         settings.doInsert( "LSGrid", new LSGrid() );      
         settings.doInsert( "LSPointer", new LSPointer() );      
-//        settings.doInsert( "LSEllipse", new LSEllipse() );     
+        settings.doInsert( "LSEllipse", new LSEllipse() );     
+        settings.doInsert( "LSLine", new LSLine() ); 
+        settings.doInsert( "LSRectangle", new LSRectangle() ); 
+        settings.doInsert( "LSBackground", new LSBackground() );     
+        settings.doInsert( "LSGeneral", new LSGeneral() );     
+        settings.doInsert( "PASSpray", new PASSpray() );     
         settings.doInsert( "PASErase", new PASErase() );     
         settings.doInsert( "PASFreeHand", new PASFreeHand() );  
         settings.doInsert( "PASGradient", new PASGradient() );  
         settings.doInsert( "PASPaste", new PASPaste() );     
         settings.doInsert( "PASPolygonFilled", new PASPolygonFilled() );
-        settings.doInsert( "LSLine", new LSLine() ); 
-        settings.doInsert( "LSRectangle", new LSRectangle() ); 
-        settings.doInsert( "PASSpray", new PASSpray() );     
-        settings.doInsert( "LSText", new LSText() );      
-        settings.doInsert( "LSBackground", new LSBackground() );     
-        settings.doInsert( "LSGeneral", new LSGeneral() );     
-        settings.doInsert( "SRuler", new SRuler() );     
         settings.doLoad();
         // temp make ourself the global settings as that is what the various widgets will work with
         SSettings *pSettings = g_SSettings;
@@ -231,36 +229,20 @@ EPreferencesStartUpPanel::EPreferencesStartUpPanel( QWidget *pParent )
     pRestoreState = new QCheckBox( this );
     pRestoreState->setChecked( QSettings().value( "RestoreState", false ).toInt() );
     pLayout->addRow( tr("Restore Window State"), pRestoreState );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pRestoreState, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotRestoreState(Qt::CheckState)) );
-#else
-    connect( pRestoreState, SIGNAL(stateChanged(int)), SLOT(slotRestoreState(int)) );
-#endif
 
     pSplash = new QCheckBox( this );
     pSplash->setChecked( QSettings().value( "Splash", false ).toInt() );
     pLayout->addRow( tr("Show Splash"), pSplash );
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pSplash, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotSplash(Qt::CheckState)) );
-#else
-    connect( pSplash, SIGNAL(stateChanged(int)), SLOT(slotSplash(int)) );
-#endif
 }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
 void EPreferencesStartUpPanel::slotRestoreState( Qt::CheckState n )
-#else
-void EPreferencesStartUpPanel::slotRestoreState( int n )
-#endif
 {
     QSettings().setValue( "RestoreState", (int)n );
 }
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
 void EPreferencesStartUpPanel::slotSplash( Qt::CheckState n )
-#else
-void EPreferencesStartUpPanel::slotSplash( int n )
-#endif
 {
     QSettings().setValue( "Splash", (int)n );
 }

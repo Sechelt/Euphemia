@@ -26,17 +26,17 @@ public:
     void setBind( bool );
     void setSelected( bool );
 
-    bool            getBind()       { return bBind;     }
-
+    bool             getBind()       { return bBind;     }
     virtual QWidget *getToolBar( QWidget *pParent ) override;
     virtual QWidget *getPanel( QWidget *pParent ) override;
+    virtual QWidget *getAdditionalPanels( QWidget *pParent ) override;
 
     virtual void doDialog( QWidget *pParent ) override;
     virtual void doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     virtual void doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    bool            bBind           = false;            /*!< true = make squares/circles                                */
+    bool bBind = false;            /*!< true = make squares/circles                                */
 };
 
 /*!
@@ -58,11 +58,12 @@ public slots:
 
 protected slots:
     void slotBind( Qt::CheckState );
+    virtual void slotMore();
 
 protected:
-    LSEllipse *    pSetting;
-
-    QCheckBox * pBind;
+    LSEllipse *     pSetting;
+    QCheckBox *     pBind;
+    QToolButton *   pMore;
 };
 
 /*!
@@ -86,9 +87,9 @@ protected slots:
     void slotBind( Qt::CheckState );
 
 protected:
-    LSEllipse *    pSetting;
+    LSEllipse *pSetting;
 
-    QCheckBox * pBind;
+    QCheckBox *pBind;
 };
 
 #endif

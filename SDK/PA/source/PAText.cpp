@@ -85,5 +85,6 @@ void PAText::doPaint( QPainter *pPainter, bool )
 void PAText::slotRefreshRectangle()
 {
     // noop as we do not care about changing LSRectangle stuff
+
 }
 

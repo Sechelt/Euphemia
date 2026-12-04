@@ -235,6 +235,31 @@ LSImageToolBar::LSImageToolBar( QWidget *pParent )
     WSetComboBox( pPlacement, pSetting->getPlacement() );
     pLayout->addWidget( pPlacement );
 
+    {
+        // button to invoke dialog + panelmax
+        pMore = new QToolButton( this );
+        pMore->setText( ":" );
+        pMore->setToolTip( tr("more") );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
+        // add popup arrow to invoke panel as a popup window
+/*
+        QMenu *pMenu = new QMenu( pMore );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pParent );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
+*/
+        pLayout->addWidget( pMore );
+    }
+
     pLayout->addStretch( 10 );
 
     connect( pPlacement, SIGNAL(currentIndexChanged(int)), SLOT(slotChangedPlacement(int)) );
@@ -253,6 +278,11 @@ void LSImageToolBar::slotChangedPlacement( int nIndex )
     pSetting->setPlacement( W::WImagePlacements(pPlacement->itemData( nIndex ).toInt()) );
 }
 
+void LSImageToolBar::slotMore()
+{
+    pSetting->doDialog( this );
+}
+
 /****************************************************************
  * LSImagePanel
  ****************************************************************/
@@ -268,10 +298,21 @@ LSImagePanel::LSImagePanel( QWidget *p )
 
     // image
     {
-        QVBoxLayout *pLayout = new QVBoxLayout();
-        pLayout->addWidget( new LSImageToolBar( this ) );
-        pLayout->addWidget( new LSImageSwatch( this ), 10 );
+        QHBoxLayout *pLayout = new QHBoxLayout();
+        pImageButton = new LSImageButton( this ); // will catch its own click event
+        pLayout->addWidget( pImageButton );
+
+        pPlacement = new QComboBox( this );
+        pPlacement->addItem( "Normal", (int)W::WImagePlacementNormal );
+        pPlacement->addItem( "Tiled", (int)W::WImagePlacementTiled );
+        pPlacement->addItem( "Scaled", (int)W::WImagePlacementScaled );
+        WSetComboBox( pPlacement, pSetting->getPlacement() );
+        connect( pPlacement, SIGNAL(currentIndexChanged(int)), SLOT(slotChangedPlacement(int)) );
+        pLayout->addWidget( pPlacement );
+
         pLayoutTop->addLayout( pLayout );
+
+        pLayoutTop->addWidget( new LSImageSwatch( this ), 20 );
     }
 
     // nImageConversion
@@ -327,10 +368,16 @@ LSImagePanel::LSImagePanel( QWidget *p )
 
 void LSImagePanel::slotRefresh()
 {
+    WSetComboBox( pPlacement, pSetting->getPlacement() );
     pColorMode->setCurrentIndex( pColorMode->findData( pSetting->getImageColorMode() ) );
     pDither->setCurrentIndex( pDither->findData( pSetting->getImageDither() ) );
     pAlphaDither->setCurrentIndex( pAlphaDither->findData( pSetting->getImageAlphaDither() ) );
     pDitherMode->setCurrentIndex( pDitherMode->findData( pSetting->getImageDitherMode() ) );
+}
+
+void LSImagePanel::slotChangedPlacement( int nIndex )
+{
+    pSetting->setPlacement( W::WImagePlacements(pPlacement->itemData( nIndex ).toInt()) );
 }
 
 void LSImagePanel::slotImageColorMode( int )
@@ -377,7 +424,7 @@ void LSImageSwatch::paintEvent( QPaintEvent *pEvent )
     Q_UNUSED(pEvent);
 
     QPainter painter(this);
-    painter.drawPixmap( 0, 0, pixmap.scaled( size() ) );
+    painter.drawPixmap( 0, 0, pixmap.scaled( size(), Qt::KeepAspectRatio ) );
 }
 
 QSize LSImageSwatch::sizeHint() const

@@ -43,6 +43,24 @@ QWidget *LSEllipse::getPanel( QWidget *pParent )
     return new LSEllipsePanel( pParent );
 }
 
+QWidget *LSEllipse::getAdditionalPanels( QWidget *pParent )
+{
+    SSetting *pSettingPen         = g_SSettings->getSetting( "SPen" );            Q_ASSERT( pSettingPen );
+    SSetting *pSettingBrush       = g_SSettings->getSetting( "SBrush" );          Q_ASSERT( pSettingBrush );
+    SSetting *pSettingTextFormat  = g_SSettings->getSetting( "SText" );           Q_ASSERT( pSettingTextFormat );
+    SSetting *pSettingTextContent = g_SSettings->getSetting( "STextContent" );    Q_ASSERT( pSettingTextFormat );
+    SSetting *pSettingRender      = g_SSettings->getSetting( "LSRender" );        Q_ASSERT( pSettingRender );
+
+    QToolBox *p = new QToolBox( pParent );
+    p->addItem( pSettingTextFormat->getPanel( p ), QIcon(), "Text Format" );
+    p->addItem( pSettingTextContent->getPanel( p ), QIcon(), "Text Content" );
+    p->addItem( pSettingPen->getPanel( p ), QIcon(), "Pen" );
+    p->addItem( pSettingBrush->getPanel( p ), QIcon(), "Brush" );
+    p->addItem( pSettingRender->getPanel( p ), QIcon(), "Render" );
+
+    return p;
+}
+
 void LSEllipse::doDialog( QWidget *pParent )
 {
     SDialog dialog( pParent, metaObject()->className(), tr("Ellipse"), getPanelDialog( nullptr ) );
@@ -66,15 +84,10 @@ void LSEllipse::doLoad( QDomElement *pdomElem )
 /****************************************************************
  * LSEllipseToolBar
  ****************************************************************/
-LSEllipseToolBar::LSEllipseToolBar( QWidget *p )
-    : QWidget( p )
+LSEllipseToolBar::LSEllipseToolBar( QWidget *pParent )
+    : QWidget( pParent )
 {
-    pSetting = (LSEllipse*)g_SSettings->getSetting( "LSEllipse" );
-    if ( !pSetting )
-    {
-        qInfo() << "[" << __FILE__ << "][" << __FUNCTION__ << "][" << __LINE__ << "] Could not load [LSEllipse].";
-        return;
-    }
+    pSetting = (LSEllipse*)g_SSettings->getSetting( "LSEllipse" ); Q_ASSERT( pSetting );
 
     QHBoxLayout *pLayout = new QHBoxLayout( this );
 
@@ -84,6 +97,29 @@ LSEllipseToolBar::LSEllipseToolBar( QWidget *p )
     pBind->setCheckState( pSetting->getBind() ? Qt::Checked : Qt::Unchecked );
     pLayout->addWidget( pBind );
     connect( pBind, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotBind(Qt::CheckState)) );
+
+    {
+        // button to invoke dialog + panelmax
+        pMore = new QToolButton( this );
+        pMore->setText( ":" );
+        pMore->setToolTip( tr("more") );
+        connect( pMore, SIGNAL(clicked()), SLOT(slotMore()) );
+
+        // add popup arrow to invoke panel as a popup window
+        QMenu *pMenu = new QMenu( pMore );
+        QWidget *pPopUp = pSetting->getPanelPopUp( pParent );
+        if ( pPopUp )
+        {
+            QWidgetAction *pWidgetAction = new QWidgetAction( pMenu );
+            pWidgetAction->setDefaultWidget( pPopUp );
+            pMenu->addAction( pWidgetAction );
+            pMore->setMenu( pMenu );
+            pMore->setPopupMode( QToolButton::MenuButtonPopup );
+        }
+        else
+            delete pMenu;
+        pLayout->addWidget( pMore );
+    }
 
     pLayout->addStretch( 10 );
 
@@ -99,6 +135,11 @@ void LSEllipseToolBar::slotRefresh()
 void LSEllipseToolBar::slotBind( Qt::CheckState n )
 {
     pSetting->setBind( n );
+}
+
+void LSEllipseToolBar::slotMore()
+{
+    pSetting->doDialog( this );
 }
 
 /****************************************************************

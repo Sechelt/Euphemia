@@ -115,9 +115,11 @@ protected:
     LSImage *          pSetting;
     LSImageButton *    pImageButton;
     QComboBox *        pPlacement;
+    QToolButton *      pMore;
 
 protected slots:
     void slotChangedPlacement( int nIndex );
+    virtual void slotMore();
 };
 
 /*!
@@ -140,6 +142,8 @@ public slots:
 protected:
     LSImage *pSetting;
 
+    LSImageButton * pImageButton;
+    QComboBox *     pPlacement;
     // nImageConversion
     QComboBox *     pColorMode;
     QComboBox *     pDither;
@@ -147,6 +151,7 @@ protected:
     QComboBox *     pDitherMode;
 
 protected slots:
+    void slotChangedPlacement( int nIndex );
     void slotImageColorMode( int );
     void slotImageAlphaDither( int );
     void slotImageDither( int );

@@ -23,7 +23,7 @@ public:
     PALine( PAPaint *pLayer );
     virtual ~PALine();
 
-    virtual QRectF getRect() override { return QRectF( pointBegin, pointEnd ).normalized(); }
+    virtual QRectF getRect() override { return QRectF( lineEnds.pointBegin, lineEnds.pointEnd ).normalized(); }
     virtual QImage getCopy() override;
 
     virtual void doDoubleClick( PMouseEvent *pEvent ) override;
@@ -33,20 +33,12 @@ public:
     virtual void doCommit() override;
 
 protected:
-    SSetting *              pSettingLine;
-    QPointF                  pointBegin;
-    QPointF                  pointEnd;
-    qreal                   nBeginSize  = 5;
-    qreal                   nEndSize    = 5;
-    LSLine::LineEndStyles   nStyleBegin = LSLine::LineEndNone;
-    LSLine::LineEndStyles   nStyleEnd   = LSLine::LineEndNone;
+    SSetting *  pSettingLine;
+    LLineEnds  lineEnds;
 
     virtual void doPaint( QPainter *, bool bCommit = true );
 
     virtual void doDrawLineEnds( QPainter *pPainter );
-    virtual void doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line );
-    virtual void doDrawLineEndArrow( QPainter *pPainter, const QLineF &line );
-    virtual void doDrawLineEndBall( QPainter *pPainter, const QLineF &line );
 
     virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;

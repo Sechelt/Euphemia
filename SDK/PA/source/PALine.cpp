@@ -44,8 +44,8 @@ PALine::~PALine()
 QImage PALine::getCopy()
 {
     QRectF r;
-    r.setTopLeft( pointBegin );
-    r.setBottomRight( pointEnd );
+    r.setTopLeft( lineEnds.pointBegin );
+    r.setBottomRight( lineEnds.pointEnd );
 
     QImage image( pLayer->getImageRef()->size(), QImage::Format_ARGB32 );
     image.fill( Qt::transparent );
@@ -91,7 +91,7 @@ void PALine::doMove( PMouseEvent *pEvent )
         break;
     case StateDraw:
         {
-            pointEnd = pEvent->pos();
+            lineEnds.pointEnd = pEvent->pos();
             update();
         }
         break;
@@ -148,7 +148,7 @@ void PALine::doPaint( QPainter *pPainter, bool )
     pPainter->setBrush( brush );
     pPainter->setFont( text.font );
     // paint
-    pPainter->drawLine( pointBegin, pointEnd );                         
+    pPainter->drawLine( lineEnds.pointBegin, lineEnds.pointEnd );                         
 
     // draw line ends (if any)
     doDrawLineEnds( pPainter );
@@ -156,67 +156,15 @@ void PALine::doPaint( QPainter *pPainter, bool )
 
 void PALine::doDrawLineEnds( QPainter *pPainter )
 {
-    doDrawLineEnd( pPainter, nStyleBegin, QLineF( pointBegin, pointEnd ) );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( lineEnds.pointBegin, lineEnds.pointEnd ) );
     // provide reversed line because doDrawLineEnd always draws at p1
-    doDrawLineEnd( pPainter, nStyleEnd, QLineF( pointEnd, pointBegin ) );
-}
-
-void PALine::doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line )
-{
-    switch ( nStyle )
-    {
-        case LSLine::LineEndArrow:
-            doDrawLineEndArrow( pPainter, line );
-            break;
-        case LSLine::LineEndBall:
-            doDrawLineEndBall( pPainter, line );
-            break;
-        case LSLine::LineEndNone:
-            break;
-    };
-}
-
-void PALine::doDrawLineEndArrow( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    const qreal Pi = 3.14;
-    double angle = ::acos( line.dx() / line.length() );
-
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = nBeginSize;
-    else
-        nSize = nEndSize;
-
-    if ( line.dy() >= 0 )
-        angle = (Pi * 2) - angle;
-
-    QPointF arrowP1 = line.p1() + QPointF( sin( angle + Pi / 3 ) * nSize,
-                                           cos( angle + Pi / 3 ) * nSize );
-    QPointF arrowP2 = line.p1() + QPointF( sin( angle + Pi - Pi / 3 ) * nSize,
-                                           cos( angle + Pi - Pi / 3 ) * nSize );
-
-    QPolygonF polygonArrow;
-    polygonArrow << line.p1() << arrowP1 << arrowP2;
-    pPainter->drawPolygon( polygonArrow );
-}
-
-void PALine::doDrawLineEndBall( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = nBeginSize;
-    else
-        nSize = nEndSize;
-
-    pPainter->drawEllipse( line.p1(), nSize, nSize );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( lineEnds.pointEnd, lineEnds.pointBegin ) );
 }
 
 void PALine::doDrawState( const QPointF &point )
 {
     Q_ASSERT( nState == StateIdle );
-    pointBegin = pointEnd = point;
+    lineEnds.pointBegin = lineEnds.pointEnd = point;
     nState = StateDraw;
     update();
     emit signalChanged();
@@ -252,8 +200,8 @@ void PALine::doCreateHandles()
     Q_ASSERT( vectorHandles.count() == 0 );
 
     // their parent will be the viewport so...
-    QPointF pointViewBegin   = pLayerView->mapFromScene( pointBegin );
-    QPointF pointViewEnd     = pLayerView->mapFromScene( pointEnd );
+    QPointF pointViewBegin   = pLayerView->mapFromScene( lineEnds.pointBegin );
+    QPointF pointViewEnd     = pLayerView->mapFromScene( lineEnds.pointEnd );
 
     // Order matters when handles share a position. Last handle will be found first.
     LHandle *pHandle;
@@ -281,7 +229,7 @@ void PALine::doCreateHandles()
 
 void PALine::doSyncHandles()
 {
-    QRectF rectView = pLayerView->mapFromScene( QRectF( pointBegin, pointEnd ).normalized() ).boundingRect();
+    QRectF rectView = pLayerView->mapFromScene( QRectF( lineEnds.pointBegin, lineEnds.pointEnd ).normalized() ).boundingRect();
 
     vectorHandles[PALineBegin]->setCenter( rectView.topLeft() );
     vectorHandles[PALineMove]->setCenter( rectView.center() );
@@ -296,28 +244,28 @@ void PALine::doMoveHandle( const QPointF &pointPos )
     if ( pHandle == vectorHandles[PALineBegin] )
     {
         // move the begin 
-        pointBegin = pointPos;
+        lineEnds.pointBegin = pointPos;
     }
     else if ( pHandle == vectorHandles[PALineMove] )
     {
         // get diff
-        QRectF r( pointBegin, pointEnd );
+        QRectF r( lineEnds.pointBegin, lineEnds.pointEnd );
         r = r.normalized();
         QPointF pointDiff = pointPos - r.center();
         // update points
-        pointBegin += pointDiff;
-        pointEnd += pointDiff;
+        lineEnds.pointBegin += pointDiff;
+        lineEnds.pointEnd += pointDiff;
     }
     else if ( pHandle == vectorHandles[PALineEnd] )
     {
         // move the end 
-        pointEnd = pointPos;
+        lineEnds.pointEnd = pointPos;
     }
 
     // adjust handles
-    QPointF  pointViewBegin  = pLayerView->mapFromScene( pointBegin );
+    QPointF  pointViewBegin  = pLayerView->mapFromScene( lineEnds.pointBegin );
     QPointF  pointViewPos    = pLayerView->mapFromScene( pointPos );
-    QPointF  pointViewEnd    = pLayerView->mapFromScene( pointEnd );
+    QPointF  pointViewEnd    = pLayerView->mapFromScene( lineEnds.pointEnd );
 
     if ( pHandle == vectorHandles[PALineBegin] )
     {
@@ -350,11 +298,11 @@ void PALine::doMoveHandle( const QPointF &pointPos )
 
 void PALine::slotRefreshLine()
 {
-    nStyleBegin = LSLine::LineEndStyles(pSettingLine->property( "nBegin" ).toInt());
-    nBeginSize  = pSettingLine->property( "nBeginSize" ).toReal();
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pSettingLine->property( "BeginStyle" ).toInt());
+    lineEnds.nBeginSize  = pSettingLine->property( "BeginSize" ).toReal();
 
-    nStyleEnd = LSLine::LineEndStyles(pSettingLine->property( "nEnd" ).toInt());
-    nEndSize  = pSettingLine->property( "nEndSize" ).toReal();
+    lineEnds.nEndStyle = LLineEnds::LineEndStyles(pSettingLine->property( "EndStyle" ).toInt());
+    lineEnds.nEndSize  = pSettingLine->property( "EndSize" ).toReal();
 
     update();
 }

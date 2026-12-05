@@ -9,6 +9,8 @@
 #ifndef H_LSLine
 #define H_LSLine
 
+#include <LLineEnds.h>
+
 #include <SPen.h>
 #include <SBrush.h>
 
@@ -22,31 +24,24 @@
 class LSLine : public SSetting 
 {
     Q_OBJECT
-    Q_PROPERTY(LSLine::LineEndStyles nBegin READ getBegin WRITE setBegin NOTIFY signalChanged)
-    Q_PROPERTY(LSLine::LineEndStyles nEnd READ getEnd WRITE setEnd NOTIFY signalChanged)
-    Q_PROPERTY(qreal nBeginSize READ getBeginSize WRITE setBeginSize NOTIFY signalChanged)
-    Q_PROPERTY(qreal nEndSize READ getEndSize WRITE setEndSize NOTIFY signalChanged)
+    Q_PROPERTY(LLineEnds::LineEndStyles BeginStyle READ getBeginStyle WRITE setBeginStyle NOTIFY signalChanged)
+    Q_PROPERTY(LLineEnds::LineEndStyles EndStyle READ getEndStyle WRITE setEndStyle NOTIFY signalChanged)
+    Q_PROPERTY(qreal BeginSize READ getBeginSize WRITE setBeginSize NOTIFY signalChanged)
+    Q_PROPERTY(qreal EndSize READ getEndSize WRITE setEndSize NOTIFY signalChanged)
 public:
-    enum LineEndStyles
-    {
-        LineEndNone,
-        LineEndArrow,
-        LineEndBall
-    };
-    Q_ENUM(LineEndStyles)
-
     LSLine();
 
-    void setBegin( LineEndStyles );
-    void setEnd( LineEndStyles );
+    void setBeginStyle( LLineEnds::LineEndStyles );
+    void setEndStyle( LLineEnds::LineEndStyles );
     void setBeginSize( qreal );
     void setEndSize( qreal );
-    void setSelected( LineEndStyles, LineEndStyles, qreal, qreal );
+    void setSelected( LLineEnds::LineEndStyles, LLineEnds::LineEndStyles, qreal, qreal );
 
-    LineEndStyles   getBegin()      { return nBegin;        }
-    LineEndStyles   getEnd()        { return nEnd;          }
-    qreal           getBeginSize()  { return nBeginSize;    }
-    qreal           getEndSize()    { return nEndSize;      }
+    LLineEnds::LineEndStyles   getBeginStyle()     { return lineEnds.nBeginStyle;  }
+    LLineEnds::LineEndStyles   getEndStyle()       { return lineEnds.nEndStyle;    }
+    qreal                      getBeginSize()      { return lineEnds.nBeginSize;   }
+    qreal                      getEndSize()        { return lineEnds.nEndSize;     }
+    LLineEnds                  getValue()          { return lineEnds;              }
 
     virtual QWidget *   getButton( QWidget *pParent ) override;
     virtual QWidget *   getToolBar( QWidget *pParent ) override;
@@ -61,15 +56,9 @@ public:
 
 protected:
     // values last set by a object
-    LineEndStyles   nBegin      = LineEndNone;
-    LineEndStyles   nEnd        = LineEndNone;
-    qreal           nBeginSize  = 5;
-    qreal           nEndSize    = 5;
+    LLineEnds      lineEnds;
     // values last set by a control
-    LineEndStyles   nBegin2     = LineEndNone;
-    LineEndStyles   nEnd2       = LineEndNone;
-    qreal           nBeginSize2 = 5;
-    qreal           nEndSize2   = 5;
+    LLineEnds      lineEnds2;
 };
 
 /*!
@@ -178,15 +167,8 @@ protected:
     SPen *  pPen;
     SBrush *pBrush;
 
-    QPointF pointBegin;
-    QPointF pointEnd;
-
     void paintEvent( QPaintEvent *pEvent );
     QSize sizeHint() const;
-
-    virtual void doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line );
-    virtual void doDrawLineEndArrow( QPainter *pPainter, const QLineF &line );
-    virtual void doDrawLineEndBall( QPainter *pPainter, const QLineF &line );
 };
 
 #endif

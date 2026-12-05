@@ -67,6 +67,7 @@
             <F N="source/LibInfo.h"/>
             <F N="source/LLayer.cpp"/>
             <F N="source/LLayersWidget.cpp"/>
+            <F N="source/LLineEnds.cpp"/>
             <F N="source/LObject.cpp"/>
             <F N="source/LPanner.cpp"/>
             <F N="source/LPixelsWidget.cpp"/>
@@ -103,6 +104,7 @@
             <F N="include/LHandle.h"/>
             <F N="include/LLayer.h"/>
             <F N="include/LLayersWidget.h"/>
+            <F N="include/LLineEnds.h"/>
             <F N="include/LObject.h"/>
             <F N="include/LPanner.h"/>
             <F N="include/LPixelsWidget.h"/>

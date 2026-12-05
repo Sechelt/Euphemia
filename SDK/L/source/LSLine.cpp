@@ -18,44 +18,44 @@ LSLine::LSLine()
 {
 }
 
-void LSLine::setBegin( LineEndStyles n )
+void LSLine::setBeginStyle( LLineEnds::LineEndStyles n )
 {
-    if ( n == nBegin ) return;
-    nBegin = n;
-    nBegin2 = n;
+    if ( n == lineEnds.nBeginStyle ) return;
+    lineEnds.nBeginStyle     = n;
+    lineEnds2.nBeginStyle    = n;
     emit signalChanged();
 }
 
-void LSLine::setEnd( LineEndStyles n )
+void LSLine::setEndStyle( LLineEnds::LineEndStyles n )
 {
-    if ( n == nEnd ) return;
-    nEnd = n;
-    nEnd2 = n;
+    if ( n == lineEnds.nEndStyle ) return;
+    lineEnds.nEndStyle = n;
+    lineEnds2.nEndStyle = n;
     emit signalChanged();
 }
 
 void LSLine::setBeginSize( qreal n )
 {
-    if ( n == nBeginSize ) return;
-    nBeginSize = n;
-    nBeginSize2 = n;
+    if ( n == lineEnds.nBeginSize ) return;
+    lineEnds.nBeginSize = n;
+    lineEnds2.nBeginSize = n;
     emit signalChanged();
 }
 
 void LSLine::setEndSize( qreal n )
 {
-    if ( n == nEndSize ) return;
-    nEndSize = n;
-    nEndSize2 = n;
+    if ( n == lineEnds.nEndSize ) return;
+    lineEnds.nEndSize = n;
+    lineEnds2.nEndSize = n;
     emit signalChanged();
 }
 
-void LSLine::setSelected( LineEndStyles nBegin, LineEndStyles nEnd, qreal nBeginSize, qreal nEndSize )
+void LSLine::setSelected( LLineEnds::LineEndStyles nBeginStyle, LLineEnds::LineEndStyles nEndStyle, qreal nBeginSize, qreal nEndSize )
 {
-    this->nBegin    = nBegin;
-    this->nEnd      = nEnd;
-    this->nBeginSize= nBeginSize;
-    this->nEndSize  = nEndSize;
+    lineEnds.nBeginStyle    = nBeginStyle;
+    lineEnds.nEndStyle      = nEndStyle;
+    lineEnds.nBeginSize     = nBeginSize;
+    lineEnds.nEndSize       = nEndSize;
     emit signalSync();
 }
 
@@ -112,10 +112,10 @@ void LSLine::doDialog( QWidget *pParent )
 
 void LSLine::doReset()
 {
-    nBegin      = nBegin2;    
-    nEnd        = nEnd2;      
-    nBeginSize  = nBeginSize2;
-    nEndSize    = nEndSize2;  
+    lineEnds.nBeginStyle    = lineEnds2.nBeginStyle;    
+    lineEnds.nEndStyle      = lineEnds2.nEndStyle;      
+    lineEnds.nBeginSize     = lineEnds2.nBeginSize;
+    lineEnds.nEndSize       = lineEnds2.nEndSize;  
 
     emit signalSync();
 }
@@ -126,18 +126,18 @@ void LSLine::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem )
 
     QDomElement domElem = pdomDoc->createElement( "LSLine" );
 
-    domElem.setAttribute( "Begin", nBegin );
-    domElem.setAttribute( "End", nEnd );
-    domElem.setAttribute( "BeginSize", nBeginSize );
-    domElem.setAttribute( "EndSize", nEndSize );
+    domElem.setAttribute( "BeginStyle", lineEnds.nBeginStyle );
+    domElem.setAttribute( "EndStyle", lineEnds.nEndStyle );
+    domElem.setAttribute( "BeginSize", lineEnds.nBeginSize );
+    domElem.setAttribute( "EndSize", lineEnds.nEndSize );
 }
 
 void LSLine::doLoad( QDomElement *pdomElem )
 {
-    nBegin = LineEndStyles(pdomElem->attribute( "Begin", QString::number( int(nBegin) ) ).toInt());
-    nEnd = LineEndStyles(pdomElem->attribute( "End", QString::number( int(nEnd) ) ).toInt());
-    nBeginSize = pdomElem->attribute( "BeginSize", "5" ).toDouble(); 
-    nEndSize = pdomElem->attribute( "EndSize", "5" ).toDouble(); 
+    lineEnds.nBeginStyle    = LLineEnds::LineEndStyles(pdomElem->attribute( "BeginStyle", QString::number( int(lineEnds.nBeginStyle) ) ).toInt());
+    lineEnds.nEndStyle      = LLineEnds::LineEndStyles(pdomElem->attribute( "EndStyle", QString::number( int(lineEnds.nEndStyle) ) ).toInt());
+    lineEnds.nBeginSize     = pdomElem->attribute( "BeginSize", "5" ).toDouble(); 
+    lineEnds.nEndSize       = pdomElem->attribute( "EndSize", "5" ).toDouble(); 
 }
 
 /****************************************************************
@@ -196,10 +196,10 @@ LSLineToolBar::LSLineToolBar( QWidget *pParent )
     QHBoxLayout *pLayout = new QHBoxLayout( this );
 
     pBegin = new QComboBox( this );
-    pBegin->addItem( "None", LSLine::LineEndNone );
-    pBegin->addItem( "Arrow", LSLine::LineEndArrow );
-    pBegin->addItem( "Ball", LSLine::LineEndBall );
-    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBegin() ) );
+    pBegin->addItem( "None", LLineEnds::LineEndNone );
+    pBegin->addItem( "Arrow", LLineEnds::LineEndArrow );
+    pBegin->addItem( "Ball", LLineEnds::LineEndBall );
+    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBeginStyle() ) );
     pBegin->setToolTip( tr("beginning of line") );
     pLayout->addWidget( pBegin );
     connect( pBegin, SIGNAL(currentIndexChanged(int)), SLOT(slotBegin(int)) );
@@ -213,10 +213,10 @@ LSLineToolBar::LSLineToolBar( QWidget *pParent )
     connect( pBeginSize, SIGNAL(valueChanged(qreal)), SLOT(slotBeginSize(qreal)) );
 
     pEnd = new QComboBox( this );
-    pEnd->addItem( "None", LSLine::LineEndNone );
-    pEnd->addItem( "Arrow", LSLine::LineEndArrow );
-    pEnd->addItem( "Ball", LSLine::LineEndBall );
-    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEnd() ) );
+    pEnd->addItem( "None", LLineEnds::LineEndNone );
+    pEnd->addItem( "Arrow", LLineEnds::LineEndArrow );
+    pEnd->addItem( "Ball", LLineEnds::LineEndBall );
+    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEndStyle() ) );
     pEnd->setToolTip( tr("end of line") );
     pLayout->addWidget( pEnd );
     connect( pEnd, SIGNAL(currentIndexChanged(int)), SLOT(slotEnd(int)) );
@@ -260,16 +260,16 @@ LSLineToolBar::LSLineToolBar( QWidget *pParent )
 
 void LSLineToolBar::slotRefresh()
 {
-    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBegin() ) );
+    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBeginStyle() ) );
     pBeginSize->setValue( pSetting->getBeginSize() );
 
-    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEnd() ) );
+    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEndStyle() ) );
     pEndSize->setValue( pSetting->getEndSize() );
 }
 
 void LSLineToolBar::slotBegin( int n )
 {
-    pSetting->setBegin( (LSLine::LineEndStyles)pBegin->itemData( n ).toInt() );
+    pSetting->setBeginStyle( (LLineEnds::LineEndStyles)pBegin->itemData( n ).toInt() );
 }
 
 void LSLineToolBar::slotBeginSize( qreal n )
@@ -279,7 +279,7 @@ void LSLineToolBar::slotBeginSize( qreal n )
 
 void LSLineToolBar::slotEnd( int n )
 {
-    pSetting->setEnd( (LSLine::LineEndStyles)pEnd->itemData( n ).toInt() );
+    pSetting->setEndStyle( (LLineEnds::LineEndStyles)pEnd->itemData( n ).toInt() );
 }
 
 void LSLineToolBar::slotEndSize( qreal n )
@@ -304,10 +304,10 @@ LSLinePanel::LSLinePanel( QWidget *pParent )
     pSetting = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSetting );
 
     pBegin = new QComboBox( this );
-    pBegin->addItem( "None", LSLine::LineEndNone );
-    pBegin->addItem( "Arrow", LSLine::LineEndArrow );
-    pBegin->addItem( "Ball", LSLine::LineEndBall );
-    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBegin() ) );
+    pBegin->addItem( "None", LLineEnds::LineEndNone );
+    pBegin->addItem( "Arrow", LLineEnds::LineEndArrow );
+    pBegin->addItem( "Ball", LLineEnds::LineEndBall );
+    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBeginStyle() ) );
     pBegin->setToolTip( tr("beginning of line") );
     connect( pBegin, SIGNAL(currentIndexChanged(int)), SLOT(slotBegin(int)) );
 
@@ -319,10 +319,10 @@ LSLinePanel::LSLinePanel( QWidget *pParent )
     connect( pBeginSize, SIGNAL(valueChanged(qreal)), SLOT(slotBeginSize(qreal)) );
 
     pEnd = new QComboBox( this );
-    pEnd->addItem( "None", LSLine::LineEndNone );
-    pEnd->addItem( "Arrow", LSLine::LineEndArrow );
-    pEnd->addItem( "Ball", LSLine::LineEndBall );
-    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEnd() ) );
+    pEnd->addItem( "None", LLineEnds::LineEndNone );
+    pEnd->addItem( "Arrow", LLineEnds::LineEndArrow );
+    pEnd->addItem( "Ball", LLineEnds::LineEndBall );
+    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEndStyle() ) );
     pEnd->setToolTip( tr("end of line") );
     connect( pEnd, SIGNAL(currentIndexChanged(int)), SLOT(slotEnd(int)) );
 
@@ -349,16 +349,16 @@ LSLinePanel::LSLinePanel( QWidget *pParent )
 
 void LSLinePanel::slotRefresh()
 {
-    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBegin() ) );
+    pBegin->setCurrentIndex( pBegin->findData( (int)pSetting->getBeginStyle() ) );
     pBeginSize->setValue( pSetting->getBeginSize() );
 
-    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEnd() ) );
+    pEnd->setCurrentIndex( pEnd->findData( (int)pSetting->getEndStyle() ) );
     pEndSize->setValue( pSetting->getEndSize() );
 }
 
 void LSLinePanel::slotBegin( int n )
 {
-    pSetting->setBegin( (LSLine::LineEndStyles)pBegin->itemData( n ).toInt() );
+    pSetting->setBeginStyle( (LLineEnds::LineEndStyles)pBegin->itemData( n ).toInt() );
 }
 
 void LSLinePanel::slotBeginSize( qreal n )
@@ -368,7 +368,7 @@ void LSLinePanel::slotBeginSize( qreal n )
 
 void LSLinePanel::slotEnd( int n )
 {
-    pSetting->setEnd( (LSLine::LineEndStyles)pEnd->itemData( n ).toInt() );
+    pSetting->setEndStyle( (LLineEnds::LineEndStyles)pEnd->itemData( n ).toInt() );
 }
 
 void LSLinePanel::slotEndSize( qreal n )
@@ -409,71 +409,20 @@ void LSLineSwatch::paintEvent( QPaintEvent *pEvent )
     painter.fillRect( rect(), QBrush( CBD::getContrastingColor( painter.pen().color() ) ) );
 
     // draw shape (could be fat line)
-    pointBegin = QPointF( 0, height() / 2 );
-    pointEnd = QPointF( width(), height() / 2 );
+    LLineEnds lineEnds = pSetting->getValue();
 
-    painter.drawLine( pointBegin, pointEnd );                         
+    lineEnds.pointBegin = QPointF( 0, height() / 2 );
+    lineEnds.pointEnd   = QPointF( width(), height() / 2 );
 
-    doDrawLineEnd( &painter, pSetting->getBegin(), QLineF( pointBegin, pointEnd ) );
-    doDrawLineEnd( &painter, pSetting->getEnd(), QLineF( pointEnd, pointBegin ) );
+    painter.drawLine( lineEnds.pointBegin, lineEnds.pointEnd );                         
+
+    lineEnds.doDrawLineEnd( &painter, pSetting->getBeginStyle(), QLineF( lineEnds.pointBegin, lineEnds.pointEnd ) );
+    lineEnds.doDrawLineEnd( &painter, pSetting->getEndStyle(), QLineF( lineEnds.pointEnd, lineEnds.pointBegin ) );
 }
 
 QSize LSLineSwatch::sizeHint() const
 {
     return QSize( 48, 48 );
 }
-
-void LSLineSwatch::doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line )
-{
-    switch ( nStyle )
-    {
-        case LSLine::LineEndArrow:
-            doDrawLineEndArrow( pPainter, line );
-            break;
-        case LSLine::LineEndBall:
-            doDrawLineEndBall( pPainter, line );
-            break;
-        case LSLine::LineEndNone:
-            break;
-    };
-}
-
-void LSLineSwatch::doDrawLineEndArrow( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    const qreal Pi = 3.14;
-    double angle = ::acos( line.dx() / line.length() );
-
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = pSetting->getBeginSize();
-    else
-        nSize = pSetting->getEndSize();
-
-    if ( line.dy() >= 0 )
-        angle = (Pi * 2) - angle;
-
-    QPointF arrowP1 = line.p1() + QPointF( sin( angle + Pi / 3 ) * nSize,
-                                           cos( angle + Pi / 3 ) * nSize );
-    QPointF arrowP2 = line.p1() + QPointF( sin( angle + Pi - Pi / 3 ) * nSize,
-                                           cos( angle + Pi - Pi / 3 ) * nSize );
-
-    QPolygonF polygonArrow;
-    polygonArrow << line.p1() << arrowP1 << arrowP2;
-    pPainter->drawPolygon( polygonArrow );
-}
-
-void LSLineSwatch::doDrawLineEndBall( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = pSetting->getBeginSize();
-    else
-        nSize = pSetting->getEndSize();
-
-    pPainter->drawEllipse( line.p1(), nSize, nSize );
-}
-
 
 

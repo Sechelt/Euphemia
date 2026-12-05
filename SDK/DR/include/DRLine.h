@@ -24,11 +24,11 @@ public:
     virtual QPainterPath shape() const;
 
     virtual QPixmap     getIcon() override;
-    virtual QRectF      getRect() const override { return QRectF( pointBegin, pointEnd ).normalized(); }
+    virtual QRectF      getRect() const override { return QRectF( lineEnds.pointBegin, lineEnds.pointEnd ).normalized(); }
     virtual QImage      getImage() override;
     virtual LHandle *   getGrab( const QPointF &pointPos, bool bSizing = false ) override;
-    QPointF             getBegin()  { return pointBegin;    }
-    QPointF             getEnd()    { return pointEnd;      }
+    QPointF             getBegin()  { return lineEnds.pointBegin;    }
+    QPointF             getEnd()    { return lineEnds.pointEnd;      }
 
     virtual void doMoveBy( const QPointF &point ) override;
     virtual void doMove( LHandle *, const QPointF & ) override;
@@ -39,14 +39,8 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
-    LSLine *                pSettingLine;
-
-    QPointF                 pointBegin;
-    QPointF                 pointEnd;
-    qreal                   nBeginSize  = 5;
-    qreal                   nEndSize    = 5;
-    LSLine::LineEndStyles   nBeginStyle = LSLine::LineEndNone;
-    LSLine::LineEndStyles   nEndStyle   = LSLine::LineEndNone;
+    LSLine *    pSettingLine;
+    LLineEnds  lineEnds;
 
     // index of handles
     int nIndexHandleMove    = 0;
@@ -55,9 +49,6 @@ protected:
 
     virtual void doDraw( QPainter * ) override;
     virtual void doDrawLineEnds( QPainter *pPainter );
-    virtual void doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line );
-    virtual void doDrawLineEndArrow( QPainter *pPainter, const QLineF &line );
-    virtual void doDrawLineEndBall( QPainter *pPainter, const QLineF &line );
 
     virtual void doConnectSettings() override;
     virtual void doDisconnectSettings() override;

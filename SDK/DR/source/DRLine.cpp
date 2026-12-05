@@ -21,9 +21,9 @@ DRLine::DRLine( DRDraw *pCanvas, const QPointF &pointPos )
     nHandlesAlloc = 3;
 
     if ( pointPos.isNull() )
-        pointBegin = pointEnd = QPointF( 0, 0 );
+        lineEnds.pointBegin = lineEnds.pointEnd = QPointF( 0, 0 );
     else
-        pointBegin = pointEnd = pointPos;
+        lineEnds.pointBegin = lineEnds.pointEnd = pointPos;
 
     pSettingLine = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSettingLine );
     slotRefreshLine();
@@ -36,7 +36,7 @@ DRLine::~DRLine()
 QPainterPath DRLine::shape() const
 {
     QPolygonF polygon;
-    polygon << pointBegin << pointEnd;
+    polygon << lineEnds.pointBegin << lineEnds.pointEnd;
     // draw our line into a path (perhaps make the path reusable to speed up code in the future)
     QPainterPath path;
     path.addPolygon( polygon );
@@ -98,8 +98,8 @@ LHandle *DRLine::getGrab( const QPointF &pointPos, bool bSizing )
 void DRLine::doMoveBy( const QPointF &pointOffset )
 {
     getGraphics()->doPrepareGeometryChange();
-    pointBegin += pointOffset;
-    pointEnd += pointOffset;
+    lineEnds.pointBegin += pointOffset;
+    lineEnds.pointEnd += pointOffset;
     if ( vectorHandles.count() ) doSyncHandles();
 }
 
@@ -113,28 +113,28 @@ void DRLine::doMove( LHandle *pHandle, const QPointF &pointPos )
     if ( pHandle == vectorHandles[nIndexHandleBegin] )
     {
         // move the begin 
-        pointBegin = pointPos;
+        lineEnds.pointBegin = pointPos;
     }
     else if ( pHandle == vectorHandles[nIndexHandleMove] )
     {
         // get diff
-        QRectF r( pointBegin, pointEnd );
+        QRectF r( lineEnds.pointBegin, lineEnds.pointEnd );
         r = r.normalized();
         QPointF pointDiff = pointPos - r.center();
         // update points
-        pointBegin += pointDiff;
-        pointEnd += pointDiff;
+        lineEnds.pointBegin += pointDiff;
+        lineEnds.pointEnd += pointDiff;
     }
     else if ( pHandle == vectorHandles[nIndexHandleEnd] )
     {
         // move the end 
-        pointEnd = pointPos;
+        lineEnds.pointEnd = pointPos;
     }
 
     // adjust handles
-    QPointF  pointViewBegin  = getView()->mapFromScene( pointBegin );
+    QPointF  pointViewBegin  = getView()->mapFromScene( lineEnds.pointBegin );
     QPointF  pointViewPos    = getView()->mapFromScene( pointPos );
-    QPointF  pointViewEnd    = getView()->mapFromScene( pointEnd );
+    QPointF  pointViewEnd    = getView()->mapFromScene( lineEnds.pointEnd );
 
     if ( pHandle == vectorHandles[nIndexHandleBegin] )
     {
@@ -176,16 +176,16 @@ QDomElement DRLine::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
     QDomElement domElemThis = DRObject::doSave( pdomDoc, pdomElemParent );
 
     // begin
-    domElemThis.setAttribute( "x1", pointBegin.x() );
-    domElemThis.setAttribute( "y1", pointBegin.y() );
+    domElemThis.setAttribute( "x1", lineEnds.pointBegin.x() );
+    domElemThis.setAttribute( "y1", lineEnds.pointBegin.y() );
     // end
-    domElemThis.setAttribute( "x2", pointEnd.x() );
-    domElemThis.setAttribute( "y2", pointEnd.y() );
+    domElemThis.setAttribute( "x2", lineEnds.pointEnd.x() );
+    domElemThis.setAttribute( "y2", lineEnds.pointEnd.y() );
     // line ends
-    domElemThis.setAttribute( "BeginStyle", nBeginStyle );
-    domElemThis.setAttribute( "EndStyle", nEndStyle );
-    domElemThis.setAttribute( "BeginSize", nBeginSize );
-    domElemThis.setAttribute( "EndSize", nEndSize );
+    domElemThis.setAttribute( "BeginStyle", lineEnds.nBeginStyle );
+    domElemThis.setAttribute( "EndStyle", lineEnds.nEndStyle );
+    domElemThis.setAttribute( "BeginSize", lineEnds.nBeginSize );
+    domElemThis.setAttribute( "EndSize", lineEnds.nEndSize );
 
     return domElemThis;
 }
@@ -195,16 +195,16 @@ bool DRLine::doLoad( QDomElement *pdomElemThis )
     DRObject::doLoad( pdomElemThis );
 
     // begin
-    pointBegin.setX( pdomElemThis->attribute( "x1", "0" ).toDouble() ); 
-    pointBegin.setY( pdomElemThis->attribute( "y1", "0" ).toDouble() ); 
+    lineEnds.pointBegin.setX( pdomElemThis->attribute( "x1", "0" ).toDouble() ); 
+    lineEnds.pointBegin.setY( pdomElemThis->attribute( "y1", "0" ).toDouble() ); 
     // end
-    pointEnd.setX( pdomElemThis->attribute( "x2", "0" ).toDouble() ); 
-    pointEnd.setY( pdomElemThis->attribute( "y2", "0" ).toDouble() ); 
+    lineEnds.pointEnd.setX( pdomElemThis->attribute( "x2", "0" ).toDouble() ); 
+    lineEnds.pointEnd.setY( pdomElemThis->attribute( "y2", "0" ).toDouble() ); 
     // line-ends
-    nBeginStyle = LSLine::LineEndStyles(pdomElemThis->attribute( "BeginStyle", QString::number( int(nBeginStyle) ) ).toInt());
-    nEndStyle   = LSLine::LineEndStyles(pdomElemThis->attribute( "EndStyle", QString::number( int(nEndStyle) ) ).toInt());
-    nBeginSize  = pdomElemThis->attribute( "BeginSize", "5" ).toDouble(); 
-    nEndSize    = pdomElemThis->attribute( "EndSize", "5" ).toDouble(); 
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pdomElemThis->attribute( "BeginStyle", QString::number( int(lineEnds.nBeginStyle) ) ).toInt());
+    lineEnds.nEndStyle   = LLineEnds::LineEndStyles(pdomElemThis->attribute( "EndStyle", QString::number( int(lineEnds.nEndStyle) ) ).toInt());
+    lineEnds.nBeginSize  = pdomElemThis->attribute( "BeginSize", "5" ).toDouble(); 
+    lineEnds.nEndSize    = pdomElemThis->attribute( "EndSize", "5" ).toDouble(); 
 
     return true;
 }
@@ -216,17 +216,17 @@ void DRLine::doDraw( QPainter *pPainter )
     pPainter->setBrush( brush );
 
     // draw shape (could be fat line)
-    pPainter->drawLine( pointBegin, pointEnd );                         
+    pPainter->drawLine( lineEnds.pointBegin, lineEnds.pointEnd );                         
 
     // draw as selected (thin line)
     if ( nSelectionState == SelectionStateMinimal )
     {
         pPainter->setBrush( Qt::NoBrush );
         pPainter->setPen( QPen( Qt::white ) );
-        pPainter->drawLine( pointBegin, pointEnd );                         
+        pPainter->drawLine( lineEnds.pointBegin, lineEnds.pointEnd );                         
 
         pPainter->setPen( QPen( Qt::DashLine ) );
-        pPainter->drawLine( pointBegin, pointEnd );                         
+        pPainter->drawLine( lineEnds.pointBegin, lineEnds.pointEnd );                         
     }
 
     // draw line ends (if any)
@@ -235,67 +235,15 @@ void DRLine::doDraw( QPainter *pPainter )
 
 void DRLine::doDrawLineEnds( QPainter *pPainter )
 {
-    doDrawLineEnd( pPainter, nBeginStyle, QLineF( pointBegin, pointEnd ) );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( lineEnds.pointBegin, lineEnds.pointEnd ) );
     // provide reversed line because doDrawLineEnd always draws at p1
-    doDrawLineEnd( pPainter, nEndStyle, QLineF( pointEnd, pointBegin ) );
-}
-
-void DRLine::doDrawLineEnd( QPainter *pPainter, LSLine::LineEndStyles nStyle, const QLineF &line )
-{
-    switch ( nStyle )
-    {
-        case LSLine::LineEndArrow:
-            doDrawLineEndArrow( pPainter, line );
-            break;
-        case LSLine::LineEndBall:
-            doDrawLineEndBall( pPainter, line );
-            break;
-        case LSLine::LineEndNone:
-            break;
-    };
-}
-
-void DRLine::doDrawLineEndArrow( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    const qreal Pi = 3.14;
-    double angle = ::acos( line.dx() / line.length() );
-
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = nBeginSize;
-    else
-        nSize = nEndSize;
-
-    if ( line.dy() >= 0 )
-        angle = (Pi * 2) - angle;
-
-    QPointF arrowP1 = line.p1() + QPointF( sin( angle + Pi / 3 ) * nSize,
-                                           cos( angle + Pi / 3 ) * nSize );
-    QPointF arrowP2 = line.p1() + QPointF( sin( angle + Pi - Pi / 3 ) * nSize,
-                                           cos( angle + Pi - Pi / 3 ) * nSize );
-
-    QPolygonF polygonArrow;
-    polygonArrow << line.p1() << arrowP1 << arrowP2;
-    pPainter->drawPolygon( polygonArrow );
-}
-
-void DRLine::doDrawLineEndBall( QPainter *pPainter, const QLineF &line )
-{
-    // draw at p1
-    qreal nSize = 6;
-    if ( line.p1() == pointBegin )
-        nSize = nBeginSize;
-    else
-        nSize = nEndSize;
-
-    pPainter->drawEllipse( line.p1(), nSize, nSize );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( lineEnds.pointEnd, lineEnds.pointBegin ) );
 }
 
 void DRLine::doConnectSettings()
 {
     DRObject::doConnectSettings();
-    pSettingLine->setSelected( nBeginStyle, nEndStyle, nBeginSize, nEndSize );
+    pSettingLine->setSelected( lineEnds.nBeginStyle, lineEnds.nEndStyle, lineEnds.nBeginSize, lineEnds.nEndSize );
     connect( pSettingLine, SIGNAL(signalChanged()), this, SLOT(slotRefreshLine()) );
 }
 
@@ -314,8 +262,8 @@ void DRLine::doCreateHandlesStandard()
     Q_ASSERT( pView );
 
     QPointF pointViewMove   = pView->mapFromScene( boundingRect().center() );
-    QPointF pointViewBegin  = pView->mapFromScene( pointBegin );
-    QPointF pointViewEnd    = pView->mapFromScene( pointEnd );
+    QPointF pointViewBegin  = pView->mapFromScene( lineEnds.pointBegin );
+    QPointF pointViewEnd    = pView->mapFromScene( lineEnds.pointEnd );
 
     // Order matters when handles share a position. Last handle will be found first.
     vectorHandles.resize( nHandlesAlloc );
@@ -339,8 +287,8 @@ void DRLine::doSyncHandlesStandard()
 
     LGraphicsView *pView = getView();
     QPointF pointViewMove   = pView->mapFromScene( boundingRect().center() );
-    QPointF pointViewBegin  = pView->mapFromScene( pointBegin );
-    QPointF pointViewEnd    = pView->mapFromScene( pointEnd );
+    QPointF pointViewBegin  = pView->mapFromScene( lineEnds.pointBegin );
+    QPointF pointViewEnd    = pView->mapFromScene( lineEnds.pointEnd );
 
     vectorHandles[nIndexHandleMove]->setCenter( pointViewMove );
     vectorHandles[nIndexHandleBegin]->setCenter( pointViewBegin );
@@ -349,11 +297,11 @@ void DRLine::doSyncHandlesStandard()
 
 void DRLine::slotRefreshLine()
 {
-    nBeginStyle = LSLine::LineEndStyles(pSettingLine->property( "nBegin" ).toInt());
-    nBeginSize  = pSettingLine->property( "nBeginSize" ).toReal();
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pSettingLine->property( "BeginStyle" ).toInt());
+    lineEnds.nBeginSize  = pSettingLine->property( "BeginSize" ).toReal();
 
-    nEndStyle = LSLine::LineEndStyles(pSettingLine->property( "nEnd" ).toInt());
-    nEndSize  = pSettingLine->property( "nEndSize" ).toReal();
+    lineEnds.nEndStyle = LLineEnds::LineEndStyles(pSettingLine->property( "EndStyle" ).toInt());
+    lineEnds.nEndSize  = pSettingLine->property( "EndSize" ).toReal();
 
     if ( pGraphics ) pGraphics->update();
 }

@@ -386,6 +386,7 @@ void DRPolyline::doDraw( QPainter *pPainter )
     
     // draw proposed line segment    
     if ( bInit ) pPainter->drawLine( polygon.last(), pointMouse );
+    else doDrawLineEnds( pPainter );
 
     // draw 'outline' as selected
     if ( nSelectionState == SelectionStateMinimal )
@@ -397,6 +398,16 @@ void DRPolyline::doDraw( QPainter *pPainter )
         pPainter->setPen( QPen( Qt::DashLine ) );
         pPainter->drawPolyline( polygon );      
     }
+}
+
+void DRPolyline::doDrawLineEnds( QPainter *pPainter )
+{
+    lineEnds.pointBegin = polygon.first();
+    lineEnds.pointEnd   = polygon.last();
+
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( polygon.first(), polygon.last() ) );
+    // provide reversed line because doDrawLineEnd always draws at p1
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( polygon.last(), polygon.first() ) );
 }
 
 /*!

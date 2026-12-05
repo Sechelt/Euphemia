@@ -42,6 +42,7 @@ HEADERS += \
         include/LHandle.h \
         include/LLayer.h \
         include/LLayersWidget.h \
+        include/LLineEnds.h \
         include/LObject.h \
         include/LPanner.h \
         include/LPixelsWidget.h \
@@ -74,6 +75,7 @@ SOURCES += \
         source/LHandle.cpp \
         source/LLayer.cpp \
         source/LLayersWidget.cpp \
+        source/LLineEnds.cpp \
         source/LObject.cpp \
         source/LPanner.cpp \
         source/LPixelsWidget.cpp \

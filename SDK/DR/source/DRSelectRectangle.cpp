@@ -56,15 +56,15 @@ QDomElement DRSelectRectangle::getXML( QDomDocument *pdomDoc, QDomElement *pdomE
 void DRSelectRectangle::doMove( LHandle *pHandle, const QPointF &point )
 {
     QPointF pointDiff = point - r.center();
+
     // move self
     DRRectangleBase::doMove( pHandle, point );
     if ( bDrawing ) return;
 
     QVector<DRObject *> vectorSelected = pLayer->getSelected();
-// printf( "[PAH][%s][%s][%d] Selected: %lld\n", __FILE__, __FUNCTION__, __LINE__, vectorSelected.count() );
 
     // move selected objects
-    if ( pHandle->getType() == LHandle::TypeDrag ) 
+    if ( pHandle->getType() == LHandle::FunctionMove ) 
     {
         foreach( DRObject *pObject, vectorSelected )
         {
@@ -77,13 +77,7 @@ void DRSelectRectangle::doMove( LHandle *pHandle, const QPointF &point )
 void DRSelectRectangle::doDrop( LHandle *pHandle, const QPointF &point )
 {
     DRRectangleBase::doDrop( pHandle, point );
-    // the main purpose for this method is to do this...
-    if ( bDrawing ) 
-    {
-        bDrawing = false;
-        return;
-    }
-    // doMove will get called by DRRectangleBase::doDrop so no need to transform here
+    bDrawing = false;
 }
 
 void DRSelectRectangle::doDraw( QPainter *pPainter )
@@ -101,12 +95,12 @@ void DRSelectRectangle::doDraw( QPainter *pPainter )
 void DRSelectRectangle::doConnectSettings()
 {
     // bypass DRRectangleBase to avoid changing bBind
-    DRObject::doConnectSettings();
+    // DRObject::doConnectSettings();
 }
 
 void DRSelectRectangle::doDisconnectSettings()
 {
     // bypass DRRectangleBase to avoid changing bBind
-    DRObject::doDisconnectSettings();
+    // DRObject::doDisconnectSettings();
 }
 

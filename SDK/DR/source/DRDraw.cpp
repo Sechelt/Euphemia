@@ -65,20 +65,21 @@ void DRDraw::setImage( const QImage &i )
 void DRDraw::setTool( int n, bool bCancelDrawing )
 {
     if ( n == nTool ) return;
+
+    if ( hasSelector() )
+    {
+        doSelectNone();
+        nTool = (Tools)n;
+        emit signalChangedTool();
+        return;
+    }
+
     if ( bCancelDrawing )
     {
-        if ( canCancel() )
-        {
-            doCancel();
-        }
-        else if ( canCommit() ) 
-        {
-            doCommit();
-        }
-        if ( hasSelection() )
-        {
-            pSelectionManager->doSelectNone();
-        }
+        // keep tool state
+        if ( canCancel() ) doCancel();
+        else if ( canCommit() ) doCommit();
+        if ( hasSelection() ) pSelectionManager->doSelectNone();
     }
     else
         setToolState( ToolStateIdle );
@@ -389,6 +390,8 @@ QString DRDraw::getToolStateString( ToolStates n )
             return "ToolStateIdle";
         case ToolStateDraw: 
             return "ToolStateDraw";
+        case ToolStateMove: 
+            return "ToolStateMove";
         case ToolStateDrawManipulate:
             return "ToolStateDrawManipulate";
         case ToolStateManipulate:
@@ -461,6 +464,9 @@ void DRDraw::doMousePressEvent( QGraphicsSceneMouseEvent *pEvent )
         case ToolStateDraw:
             doMousePressEventDraw( pEvent );
             break;
+        case ToolStateMove:
+            doMousePressEventMove( pEvent );
+            break;
         case ToolStateDrawManipulate:
             doMousePressEventDrawManipulate( pEvent );
             break;
@@ -503,6 +509,9 @@ void DRDraw::doMouseMoveEvent( QGraphicsSceneMouseEvent *pEvent )
         case ToolStateDraw:
             doMouseMoveEventDraw( pEvent );
             break;
+        case ToolStateMove:
+            doMouseMoveEventMove( pEvent );
+            break;
         case ToolStateDrawManipulate:
             doMouseMoveEventDrawManipulate( pEvent );
             break;
@@ -544,6 +553,9 @@ void DRDraw::doMouseReleaseEvent( QGraphicsSceneMouseEvent *pEvent )
             break;
         case ToolStateDraw:
             doMouseReleaseEventDraw( pEvent );
+            break;
+        case ToolStateMove:
+            doMouseReleaseEventMove( pEvent );
             break;
         case ToolStateDrawManipulate:
             doMouseReleaseEventDrawManipulate( pEvent );
@@ -614,7 +626,6 @@ void DRDraw::doMousePressEventIdle( QGraphicsSceneMouseEvent *pEvent )
             {
                 pSelectionManager->doSelectNone();
                 pObjectDrawing = getObject( ToolSelectRectangle, pointPress );
-                pSelectionManager->setSelected( pObjectDrawing );
                 pObjectDrawing->setSelected( DRObject::SelectionStateStandard ); // needed as selectors are !isSelectable()
                 pHandleMoving = pObjectDrawing->getGrab( pointPress, true ); // get the sizing handle
                 Q_ASSERT( pHandleMoving );
@@ -663,6 +674,7 @@ void DRDraw::doMouseMoveEventIdle( QGraphicsSceneMouseEvent *pEvent )
         case ToolManipulate:
         case ToolSelectRectangle:
         case ToolSelectPolygon:
+            return;
         case ToolDrawPolygon:
         case ToolDrawPolyline:
             break;
@@ -759,14 +771,23 @@ void DRDraw::doMouseReleaseEventDraw( QGraphicsSceneMouseEvent *pEvent )
         case ToolManipulate:
         case ToolSelectRectangle:
             {
+                // sanity checks
                 Q_ASSERT( pObjectDrawing );
                 Q_ASSERT( pHandleMoving );
+                Q_ASSERT( pObjectDrawing->inherits( "DRSelectRectangle" ) );
+
                 DRSelectRectangle *p = (DRSelectRectangle*)pObjectDrawing;
-                p->doDrop( pHandleMoving, pointCurrent );
                 doSelectAll( p->getRect() );    
-                slotDelete( pObjectDrawing );
-                setToolState( ToolStateIdle ); // same tool but back to idle
-                emit signalChanged();
+                p->doDrop( pHandleMoving, pointCurrent );
+                if ( pSelectionManager->getSelected().count() < 1 )
+                {
+                    slotDelete( pObjectDrawing );
+                    setToolState( ToolStateIdle ); // same tool but back to idle
+                    emit signalChanged();
+                   break;
+                }
+                pObjectDrawing->setSelected( DRObject::SelectionStateMove );
+                setToolState( ToolStateMove );
             }
             break;
         case ToolSelectPolygon:
@@ -791,6 +812,56 @@ void DRDraw::doMouseReleaseEventDraw( QGraphicsSceneMouseEvent *pEvent )
                 setToolState( ToolStateDrawManipulate ); // manipulate without commit 
             break;
     }
+}
+
+void DRDraw::doMousePressEventMove( QGraphicsSceneMouseEvent *pEvent )
+{
+    // sanity checks
+    Q_ASSERT( pObjectDrawing );
+
+    if ( pEvent->buttons() != Qt::LeftButton ) return;
+
+    // what did we press on (if anything)?
+    pointPress      = pEvent->scenePos();
+    pointCurrent    = pointPress;
+
+    // standard global search for handle at point (not object at point)
+    pHandlePress = getHandle( pointPress );
+    if ( !pHandlePress )
+    {
+        // this will select none, delete pObjectDrawing and set state to idle 
+        doSelectNone();
+        return;
+    }
+
+    // now get the object and sanity check 
+    pObjectPress = (DRObject*)(pHandlePress->getLayerObject());
+    Q_ASSERT( pObjectPress == pObjectDrawing );
+
+    // grab the handle - handle should be same as from getHandle 
+    pHandlePress = pObjectPress->getGrab( pointPress ); 
+    Q_ASSERT( pHandlePress );
+    pHandleMoving = pHandlePress;
+}
+
+void DRDraw::doMouseMoveEventMove( QGraphicsSceneMouseEvent *pEvent )
+{
+    // sanity checks
+    Q_ASSERT( pObjectDrawing );
+    Q_ASSERT( pHandleMoving );
+
+    if ( pEvent->buttons() != Qt::LeftButton ) return;
+
+    pObjectDrawing->doMove( pHandleMoving, pointCurrent );
+}
+
+void DRDraw::doMouseReleaseEventMove( QGraphicsSceneMouseEvent *pEvent )
+{
+    // sanity checks
+    Q_ASSERT( pObjectDrawing );
+    Q_ASSERT( pHandleMoving );
+
+    pObjectDrawing->doDrop( pHandleMoving, pointCurrent );
 }
 
 void DRDraw::doMousePressEventDrawManipulate( QGraphicsSceneMouseEvent *pEvent )
@@ -985,15 +1056,23 @@ void DRDraw::doMouseDoubleClickEvent( QGraphicsSceneMouseEvent *pEvent )
     {
         case ToolSelectPolygon:
             {
+                // sanity checks
                 Q_ASSERT( pObjectDrawing );
-                DRPolygon *p = (DRPolygon*)pObjectDrawing;
+                Q_ASSERT( pObjectDrawing->inherits( "DRSelectPolygon" ) );
+
+                DRSelectPolygon *p = (DRSelectPolygon*)pObjectDrawing;
                 p->doDoubleClick( pEvent->scenePos() );
                 pHandleMoving = nullptr;
-                doSelectAll( p->getPolygon() );    
-                slotDelete( pObjectDrawing );
-                pObjectDrawing = nullptr;
-                setTool( ToolManipulate, false );
-                emit signalChanged();
+                doSelectAll( p->getPolygon() );
+                if ( pSelectionManager->getSelected().count() < 1 )
+                {
+                    slotDelete( pObjectDrawing );
+                    setToolState( ToolStateIdle ); // same tool but back to idle
+                    emit signalChanged();
+                   break;
+                }
+                pObjectDrawing->setSelected( DRObject::SelectionStateMove );
+                setToolState( ToolStateMove );
             }
             break;
         case ToolDrawPolygon:
@@ -1239,15 +1318,8 @@ void DRDraw::doRedo()
  */
 void DRDraw::doSelectAll()
 {
-    if ( nTool == ToolManipulate ) 
-    {
-        if ( canCancel() ) doCancel();
-        else if ( canCommit() ) doCommit();
-        if ( hasSelection() ) pSelectionManager->doSelectNone();
-    }
-    else 
-        setTool( ToolManipulate );
-
+    if ( hasSelection() ) doSelectNone();
+    setTool( ToolManipulate );
     setToolState( ToolStateIdle );
     pSelectionManager->doSelectAll( false );
 }
@@ -1265,6 +1337,13 @@ void DRDraw::doSelectNone()
     if ( canCancel() ) doCancel();
     else if ( canCommit() ) doCommit();
     if ( hasSelection() ) pSelectionManager->doSelectNone();
+    if ( hasSelector() )
+    {
+        Q_ASSERT( nToolState == ToolStateMove );
+        Q_ASSERT( pObjectDrawing );
+        slotDelete( pObjectDrawing );
+        setToolState( ToolStateIdle );
+    }
 }
 
 void DRDraw::doCrop()
@@ -1512,6 +1591,7 @@ bool DRDraw::hasSelection()
 bool DRDraw::hasSelector()
 {
     if ( !pObjectDrawing ) return false;
+    pObjectDrawing->isSelector();
     return pObjectDrawing->isSelector();
 }
 
@@ -1644,6 +1724,13 @@ void DRDraw::setToolState( ToolStates n )
         case ToolStateDraw:
             Q_ASSERT( nToolState == ToolStateIdle );
             nToolState = n;
+            break;
+        case ToolStateMove:
+            Q_ASSERT( nToolState == ToolStateDraw );
+            nToolState = n;
+            pointPress = pointCurrent = QPointF();   
+            pHandlePress = pHandleMoving = nullptr;
+            pObjectPress = nullptr;
             break;
         case ToolStateDrawManipulate:
             Q_ASSERT( nToolState == ToolStateDraw );
@@ -2003,9 +2090,10 @@ void DRDraw::doSelectAll( const QRectF &rect )
         if ( !pGraphicsObject ) continue;
         DRObject *pObject = dynamic_cast<DRObject *>( pGraphicsObject->getObject() );
         if ( !pObject ) continue;
+        if ( pObject->isSelector() ) continue;
         if ( !rect.contains( pObject->boundingRect() ) ) continue;
         pSelectionManager->setSelected( pObject );
-        // if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
+        if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
     }
 }
 
@@ -2032,7 +2120,7 @@ void DRDraw::doSelectAll( const QPolygonF &polygon )
                  polygon.containsPoint( pLine->getEnd(), Qt::OddEvenFill ) )
             {
                 pSelectionManager->setSelected( pObject );
-                // if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
+                if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
             }
         }
         else if ( pObject->inherits( "DRPolyline" ) )
@@ -2044,7 +2132,7 @@ void DRDraw::doSelectAll( const QPolygonF &polygon )
                 if ( !polygon.containsPoint( point, Qt::OddEvenFill ) ) break;
             }
             pSelectionManager->setSelected( pObject );
-            // if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
+            if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
         }
         else
         {
@@ -2056,7 +2144,7 @@ void DRDraw::doSelectAll( const QPolygonF &polygon )
                  polygon.containsPoint( rectObject.bottomRight(), Qt::OddEvenFill ) )
             {
                 pSelectionManager->setSelected( pObject );
-                // if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
+                if ( pObject->isSelected() ) setSelected( pObject, DRObject::SelectionStateMinimal );
             }
         }
     }

@@ -27,6 +27,28 @@ QPixmap DRSelectPolygon::getIcon()
     return QPixmap( ":DR/SelectPolygon" );
 }
 
+void DRSelectPolygon::doMove( LHandle *pHandle, const QPointF &point )
+{
+    // QPointF pointDiff = point - boundingRect().center();
+    QPointF pointDiff = point - getView()->mapToScene( pHandle->getCenter().toPoint() );
+
+    // move self
+    DRPolygon::doMove( pHandle, point );
+    if ( bInit ) return;
+
+    QVector<DRObject *> vectorSelected = pLayer->getSelected();
+
+    // move selected objects
+    if ( pHandle->getType() == LHandle::FunctionMove ) 
+    {
+        foreach( DRObject *pObject, vectorSelected )
+        {
+            if ( pObject != this ) pObject->doMoveBy( pointDiff );
+        }
+        return;
+    }
+}
+
 void DRSelectPolygon::doDraw( QPainter *pPainter )
 {
     if ( bInit )
@@ -51,6 +73,14 @@ void DRSelectPolygon::doDraw( QPainter *pPainter )
         pPainter->setPen( QPen( Qt::DashLine ) );
         pPainter->drawPolygon( polygon );                         
     }
+}
+
+void DRSelectPolygon::doConnectSettings()
+{
+}
+
+void DRSelectPolygon::doDisconnectSettings()
+{
 }
 
 

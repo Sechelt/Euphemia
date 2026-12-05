@@ -20,11 +20,14 @@ public:
 
     virtual QPixmap getIcon() override;
 
+    virtual void doMove( LHandle *, const QPointF & ) override;
+
     virtual bool isSelector() override { return true; }
 
 protected:
     virtual void doDraw( QPainter * ) override;
-
+    virtual void doConnectSettings() override;
+    virtual void doDisconnectSettings() override;
 };
 
 #endif

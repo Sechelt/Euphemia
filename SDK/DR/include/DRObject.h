@@ -34,13 +34,14 @@ public:
     // dictates what, if any, handles are available
     enum SelectionStates
     {
-        SelectionStateNone,         /*!< not selected                                               */
-        SelectionStateMinimal,      /*!< multi-object selection: - no DRObject handles              */
-        SelectionStateStandard,     /*!< manipulation: size, move, plus class dependent             */
-        SelectionStateScale,        /*!< transform: scale                                           */
-        SelectionStateShear,        /*!< transform: shear                                           */
-        SelectionStateRotate,       /*!< transform: rotate                                          */
-        SelectionStateGradient      /*!< gradient fill: on/off/adjust                               */
+        SelectionStateNone,         /*!< not selected                                                   */
+        SelectionStateMinimal,      /*!< multi-object selection: - no DRObject handles                  */
+        SelectionStateMove,         /*!< multi-object selection: - selector reduced to only move handle */
+        SelectionStateStandard,     /*!< manipulation: size, move, plus class dependent                 */
+        SelectionStateScale,        /*!< transform: scale                                               */
+        SelectionStateShear,        /*!< transform: shear                                               */
+        SelectionStateRotate,       /*!< transform: rotate                                              */
+        SelectionStateGradient      /*!< gradient fill: on/off/adjust                                   */
     };
 
     DRObject( DRDraw *pLayer, const QPointF &pointPos = QPointF(), const QString &stringName = QString() ); /*!< IF pointPos.isNull() THEN assume we are going to be calling doLoad ELSE being setup for initial sizing */
@@ -115,8 +116,10 @@ protected:
     virtual void doSyncHandleTypes();
 
     virtual void doCreateHandlesStandard() = 0;
+    virtual void doCreateHandlesMove();
     virtual void doCreateHandlesTransform();
     virtual void doSyncHandlesStandard() = 0;
+    virtual void doSyncHandlesMove();
     virtual void doSyncHandlesTransform();
 };
 

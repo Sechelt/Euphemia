@@ -93,7 +93,7 @@ void DRRectangleBase::doMove( LHandle *pHandle, const QPointF &pointPos )
     getGraphics()->doPrepareGeometryChange();
 
     // adjust our geometry
-    if ( nSelectionState == SelectionStateStandard )
+    if ( nSelectionState == SelectionStateStandard || nSelectionState == SelectionStateMove )
     {
         if ( bBind )
         {

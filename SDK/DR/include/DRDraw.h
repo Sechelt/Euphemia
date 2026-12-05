@@ -80,6 +80,7 @@ public:
     {
         ToolStateIdle,                  /*!< tool selected but not drawing (!pObjectDrawing)                   */
         ToolStateDraw,                  /*!< we are drawing a new pObjectDrawing                               */
+        ToolStateMove,                  /*!< pObjectDrawing isSelector in SelectionStateMove                   */
         ToolStateDrawManipulate,        /*!< we are manipulating a new pObjectDrawing                          */
         ToolStateManipulate             /*!< manipulating a selected object(s) (!pObjectDrawing)               */
     };
@@ -121,6 +122,10 @@ public:
     void doMousePressEventDraw( QGraphicsSceneMouseEvent *pEvent );
     void doMouseMoveEventDraw( QGraphicsSceneMouseEvent *pEvent );
     void doMouseReleaseEventDraw( QGraphicsSceneMouseEvent *pEvent );
+
+    void doMousePressEventMove( QGraphicsSceneMouseEvent *pEvent );
+    void doMouseMoveEventMove( QGraphicsSceneMouseEvent *pEvent );
+    void doMouseReleaseEventMove( QGraphicsSceneMouseEvent *pEvent );
 
     void doMousePressEventDrawManipulate( QGraphicsSceneMouseEvent *pEvent );
     void doMouseMoveEventDrawManipulate( QGraphicsSceneMouseEvent *pEvent );

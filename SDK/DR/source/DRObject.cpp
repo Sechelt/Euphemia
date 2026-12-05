@@ -181,6 +181,8 @@ QString DRObject::getSelectionStateString( SelectionStates n )
             return "SelectionStateNone";
         case SelectionStateMinimal:
             return "SelectionStateMinimal";
+        case SelectionStateMove:
+            return "SelectionStateMove";
         case SelectionStateStandard:
             return "SelectionStateStandard";
         case SelectionStateScale:
@@ -225,6 +227,7 @@ void DRObject::doSelectionStateCycle()
             setSelected( SelectionStateStandard );
             break;
         case SelectionStateMinimal:
+        case SelectionStateMove:
         case SelectionStateGradient:
             break;
     }
@@ -393,6 +396,9 @@ void DRObject::doCreateHandles()
             if ( nHandlesAlloc > 0 ) vectorHandles.resize( nHandlesAlloc );
             doCreateHandlesStandard();
             break;
+        case SelectionStateMove:
+            doCreateHandlesMove();
+            break;
         case SelectionStateScale:
         case SelectionStateShear:
         case SelectionStateRotate:
@@ -425,6 +431,9 @@ void DRObject::doSyncHandles()
     {
         case SelectionStateStandard:
             doSyncHandlesStandard();
+            break;
+        case SelectionStateMove:
+            doSyncHandlesMove();
             break;
         case SelectionStateScale:
         case SelectionStateShear:
@@ -462,6 +471,19 @@ printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
     else if ( vectorHandles[DRRectangleBaseEnd]->geometry().contains( rectView.bottomLeft() ) ) vectorHandles[DRRectangleBaseEnd]->setType( LHandle::TypeSizeBottomLeft );      
     else if ( vectorHandles[DRRectangleBaseEnd]->geometry().contains( rectView.bottomRight() ) ) vectorHandles[DRRectangleBaseEnd]->setType( LHandle::TypeSizeBottomRight );    
 */
+}
+
+void DRObject::doCreateHandlesMove()
+{
+    Q_ASSERT( nSelectionState == SelectionStateMove );
+    Q_ASSERT( vectorHandles.count() < 1 );
+    LGraphicsView *pView = getView();
+    Q_ASSERT( pView );
+
+    QRect rectView = getView()->mapFromScene( boundingRect() ).boundingRect();
+    vectorHandles.append( new LHandle( this, pView, LHandle::FunctionMove, rectView.center() ) );
+    vectorHandles[0]->setToolTip( tr("move") );
+    vectorHandles[0]->show();
 }
 
 /*!
@@ -554,11 +576,21 @@ void DRObject::doCreateHandlesTransform()
             break;
         case SelectionStateNone:
         case SelectionStateMinimal:
+        case SelectionStateMove:
         case SelectionStateStandard:
         case SelectionStateGradient:
             qFatal( "[PAH][%s][%s][%d] Invalid call.\n", __FILE__, __FUNCTION__, __LINE__ );
             break;
     }
+}
+
+void DRObject::doSyncHandlesMove()
+{
+    Q_ASSERT( nSelectionState == SelectionStateMove );
+    Q_ASSERT( vectorHandles.count() == 1 );
+
+    QRect rectView = getView()->mapFromScene( boundingRect() ).boundingRect();
+    vectorHandles[0]->setCenter( rectView.center() );
 }
 
 void DRObject::doSyncHandlesTransform()
@@ -589,6 +621,7 @@ void DRObject::doSyncHandlesTransform()
             break;
         case SelectionStateNone:
         case SelectionStateMinimal:
+        case SelectionStateMove:
         case SelectionStateStandard:
         case SelectionStateGradient:
             qFatal( "[PAH][%s][%s][%d] Invalid call.\n", __FILE__, __FUNCTION__, __LINE__ );

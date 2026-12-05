@@ -1455,7 +1455,6 @@ void DRDraw::doDelete()
         slotDelete( p );
     }
 
-    // cancel selector (if any)
     if ( canCancel() )
     {
         doCancel();
@@ -1531,20 +1530,24 @@ void DRDraw::doPushUndo()
 void DRDraw::doZoomChanged( int nZoom )
 {
     Q_UNUSED( nZoom );
-    // if ( pObjectDrawing ) pObjectDrawing->doZoomChanged( nZoom );
-#ifdef CBD_TODO
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-#endif
+
+    QList<DRObject*> l = findChildren<DRObject*>( QString(), Qt::FindDirectChildrenOnly );                                                   
+    foreach( DRObject *p, l )
+    {
+        p->doZoom();
+    }
 }
 
 void DRDraw::doScrollChanged( int nX, int nY )
 {
     Q_UNUSED( nX );
     Q_UNUSED( nY );
-    // if ( pObjectDrawing ) pObjectDrawing->doScrollChanged( nX, nY );
-#ifdef CBD_TODO
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-#endif
+
+    QList<DRObject*> l = findChildren<DRObject*>( QString(), Qt::FindDirectChildrenOnly );                                                   
+    foreach( DRObject *p, l )
+    {
+        p->doScrolled();
+    }
 }
 
 bool DRDraw::isDrawing()

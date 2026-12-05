@@ -1,6 +1,7 @@
 #ifndef H_EWorkspace
 #define H_EWorkspace
 
+#include <WZoomWidget.h>
 #include <AWObject.h>
 
 /*!
@@ -29,6 +30,7 @@ public:
 
 public slots:
     virtual void slotNewFile();
+
 };
 
 #endif

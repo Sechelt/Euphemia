@@ -160,8 +160,6 @@ void LGraphicsView::slotZoomChanged( WZoomWidget::FitTypes nFit, int n )
 
     // get scale
     qreal nScale = 1.0;
-// qInfo() << scene()->sceneRect();
-// qInfo() << viewport()->width() << viewport()->height();
     switch ( nFit )
     {
     case WZoomWidget::FitWidth:
@@ -176,8 +174,6 @@ void LGraphicsView::slotZoomChanged( WZoomWidget::FitTypes nFit, int n )
         {
             qreal nScaleWidth   = 0;
             qreal nScaleHeight  = 0;
-            // if ( scene()->sceneRect().width() > viewport()->width() ) nScaleWidth = viewport()->width() / scene()->sceneRect().width();
-            // if ( scene()->sceneRect().height() > viewport()->height() ) nScaleHeight = viewport()->height() / scene()->sceneRect().height();
             nScaleWidth = viewport()->width() / scene()->sceneRect().width();
             nScaleHeight = viewport()->height() / scene()->sceneRect().height();
             nScale = nScaleWidth > nScaleHeight ? nScaleHeight : nScaleWidth;

@@ -269,7 +269,7 @@ void PALine::doCreateHandles()
     r.setBottomRight( pointViewEnd );
     r = r.normalized();
 
-    pHandle = new LHandle( this, pLayerView, LHandle::TypeDrag, r.center() );
+    pHandle = new LHandle( this, pLayerView, LHandle::FunctionMove, r.center() );
     vectorHandles.append( pHandle );
     pHandle->show();
 

@@ -44,6 +44,7 @@ HEADERS = \
         include/PAFloodFill.h \
         include/PAFreeHand.h \
         include/PAGradientFill.h \
+        include/PAImage.h \
         include/PALine.h \
         include/PAPaint.h \
         include/PAPasteRectangle.h \
@@ -78,6 +79,7 @@ SOURCES = \
         source/PAFloodFill.cpp \
         source/PAFreeHand.cpp \
         source/PAGradientFill.cpp \
+        source/PAImage.cpp \
         source/PALine.cpp \
         source/PAPaint.cpp \
         source/PAPasteRectangle.cpp \

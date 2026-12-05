@@ -140,6 +140,7 @@
             <F N="source/PAFloodFill.cpp"/>
             <F N="source/PAFreeHand.cpp"/>
             <F N="source/PAGradientFill.cpp"/>
+            <F N="source/PAImage.cpp"/>
             <F N="source/PALine.cpp"/>
             <F N="source/PAPaint.cpp"/>
             <F N="source/PAPasteRectangle.cpp"/>
@@ -177,6 +178,7 @@
             <F N="include/PAFloodFill.h"/>
             <F N="include/PAFreeHand.h"/>
             <F N="include/PAGradientFill.h"/>
+            <F N="include/PAImage.h"/>
             <F N="include/PALine.h"/>
             <F N="include/PAPaint.h"/>
             <F N="include/PAPasteRectangle.h"/>

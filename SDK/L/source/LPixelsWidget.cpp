@@ -219,7 +219,7 @@ void LPixelsWidget::doConnectLayer( LLayer *p )
     pLayer = p;
     pImage = pLayer->getImageRef();
     connect( pLayer, SIGNAL(signalPixelRefreshImage()), this, SLOT(slotRefreshImage()) );
-    connect( pLayer, SIGNAL(signalPixelSelectionMoved(const QPoint &)), this, SLOT(slotSelectionMoved(const QPoint &)) );
+    connect( pLayer, SIGNAL(signalPixelSelectionMoved(const QPointF &)), this, SLOT(slotSelectionMoved(const QPointF &)) );
 
     update();
 }
@@ -231,8 +231,8 @@ void LPixelsWidget::doDisconnectLayer()
     // catch case where pLayer was deleted
     if ( pLayers->hasLayer( pLayer ) )
     {
-        disconnect( pLayer, SIGNAL( signalPixelRefreshImage() ), this, SLOT( slotRefreshImage() ) );
-        disconnect( pLayer, SIGNAL(signalPixelSelectionMoved(const QPoint &)), this, SLOT(slotSelectionMoved(const QPoint &)) );
+        disconnect( pLayer, SIGNAL(signalPixelRefreshImage()), this, SLOT(slotRefreshImage()) );
+        disconnect( pLayer, SIGNAL(signalPixelSelectionMoved(const QPointF &)), this, SLOT(slotSelectionMoved(const QPointF &)) );
     }
 
     pLayer          = nullptr;
@@ -253,7 +253,7 @@ void LPixelsWidget::slotRefreshBackground()
     brushTransparency = pSettingBackground->property( "brushTransparency" ).value<QBrush>();
 }
 
-void LPixelsWidget::slotSelectionMoved( const QPoint &pointTopLeft )
+void LPixelsWidget::slotSelectionMoved( const QPointF &pointTopLeft )
 {
     if ( !bPushUndo )
     {
@@ -263,7 +263,7 @@ void LPixelsWidget::slotSelectionMoved( const QPoint &pointTopLeft )
         // by doing things this way we also avoid dealing with a dangling precommit when file or layer changed.
         bPushUndo = true;
     }
-    this->pointTopLeft = pointTopLeft;
+    this->pointTopLeft = pointTopLeft.toPoint();
     update();
 }
 

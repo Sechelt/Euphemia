@@ -256,7 +256,7 @@ void PAPolyline::doCreateHandles()
     LHandle *pHandle;
 
     // move handle is always vectorHandles[0]
-    pHandle = new LHandle( this, pLayerView, LHandle::TypeDrag, polygonView.boundingRect().center() );
+    pHandle = new LHandle( this, pLayerView, LHandle::FunctionMove, polygonView.boundingRect().center() );
     vectorHandles.append( pHandle );
     pHandle->show();
 
@@ -322,7 +322,7 @@ void PAPolyline::doMoveHandle( const QPointF &pointPos )
     int nFirstMovePointHandle = polygon.count(); // would be count() - 1 except we also have the DragHandle at index 0
 
     // move handle?
-    if ( pHandle->getType() == LHandle::TypeDrag )
+    if ( pHandle->getType() == LHandle::FunctionMove )
     {
         QPointF pointDelta = pointPos - pLayerView->mapToScene( pHandle->getCenter().toPoint() ).toPoint();
         // move points

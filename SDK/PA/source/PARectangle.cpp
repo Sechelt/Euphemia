@@ -256,7 +256,7 @@ void PARectangle::doCreateHandles()
     pHandle->show();
 
     // PARectangleMove
-    pHandle = new LHandle( this, pLayerView, LHandle::TypeDrag, rectView.center() );
+    pHandle = new LHandle( this, pLayerView, LHandle::FunctionMove, rectView.center() );
     vectorHandles.append( pHandle );
     pHandle->show();
 

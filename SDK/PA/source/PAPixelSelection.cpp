@@ -149,7 +149,7 @@ void PAPixelSelection::doCreateHandles()
 
     // a single handle - just for moving rect around.
     // we use topleft instead of center so the view is less obscured.
-    LHandle *pHandle = new LHandle( this, pLayerView, LHandle::TypeDrag, rectView.topLeft() );
+    LHandle *pHandle = new LHandle( this, pLayerView, LHandle::FunctionMove, rectView.topLeft() );
     vectorHandles.append( pHandle );
     pHandle->show();
 }

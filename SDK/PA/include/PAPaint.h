@@ -24,6 +24,7 @@
 #include "PAFreeHand.h"
 #include "PAErase.h"
 #include "PASpray.h"
+#include "PAImage.h"
 #include "PALine.h"
 #include "PAPolygon.h"
 #include "PAPolygonFilled.h"
@@ -80,6 +81,7 @@ public:
         ToolDrawFreeHand,               /*!< free: scribble                                          */ 
         ToolDrawSpray,                  /*!< free: emulate a spray can                               */ 
         ToolDrawErase,                  /*!< free: erase to expose background                        */ 
+        ToolDrawImage,                  /*!< shape: draw an image                                    */ 
         ToolDrawLine,                   /*!< shape: draw a straight line                             */ 
         ToolDrawRectangle,              /*!< shape: draw an empty rectangle                          */ 
         ToolDrawEllipse,                /*!< shape: draw an empty ellipse                            */ 

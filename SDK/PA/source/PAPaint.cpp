@@ -64,6 +64,8 @@ QVector<LTool> PAPaint::getTools()
     vectorReturn.append( LTool( ToolDrawFreeHand, tr("free hand"), QPixmap( ":PA/FreeHand" ), tr("free hand") ) );
     vectorReturn.append( LTool( ToolDrawSpray, tr("spray"), QPixmap( ":PA/Spray" ), tr("spray") ) );
     vectorReturn.append( LTool( ToolDrawErase, tr("erase"), QPixmap( ":PA/Erase" ), tr("erase") ) );
+printf( "[PAH][%s][%s][%d] TODO: use an L icon not a DR icon\n", __FILE__, __FUNCTION__, __LINE__ );
+    vectorReturn.append( LTool( ToolDrawImage, tr("image"), QPixmap( ":DR/Image" ), tr("image") ) );
     vectorReturn.append( LTool( ToolDrawLine, tr("line"), QPixmap( ":PA/Line" ), tr("line") ) );
     vectorReturn.append( LTool( ToolDrawRectangle, tr("rectangle"), QPixmap( ":PA/Rectangle" ), tr("rectangle") ) );
     vectorReturn.append( LTool( ToolDrawEllipse, tr("ellipse"), QPixmap( ":PA/Ellipse" ), tr("ellipse") ) );
@@ -690,6 +692,8 @@ QString PAPaint::getToolSettingKey( Tools nTool )
         case ToolDrawEllipse:        
         case ToolDrawEllipseFilled:  
             return "LSEllipse";
+        case ToolDrawImage:
+            return "LSImage";
         case ToolDrawArc:      
         case ToolDrawPolyline:        
         case ToolDrawLine:
@@ -758,6 +762,9 @@ void PAPaint::doToolNew()
             break;
         case ToolDrawErase:               
             pTool = new PAErase( this );           
+            break;
+        case ToolDrawImage:
+            pTool = new PAImage( this );
             break;
         case ToolDrawLine:
             pTool = new PALine( this );

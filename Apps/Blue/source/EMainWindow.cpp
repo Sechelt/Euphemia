@@ -613,8 +613,6 @@ void EMainWindow::doInitStatusBar()
 
     statusBar()->addPermanentWidget( pZoom, 10 );
     pZoom->setEnabled( false );
-
-    connect( pZoom, SIGNAL(signalZoom(WZoomWidget::FitTypes,int)), SLOT(slotZoomChanged(WZoomWidget::FitTypes,int)) );
 }
 
 void EMainWindow::doInitDockWindows()

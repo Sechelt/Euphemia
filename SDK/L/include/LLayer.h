@@ -188,7 +188,7 @@ signals:
     void signalChanged();                                           /*!< compliments signalModified for cases such as selection changed */
     void signalChangedTool();
     void signalChangedToolState();
-    void signalPixelSelectionMoved( const QPoint &pointTopLeft );
+    void signalPixelSelectionMoved( const QPointF &pointTopLeft );
     void signalPixelRefreshImage();
     void signalToolConfig( int nTool );                             /*!< layer emits this to let the main window create/delete a tool config (ie in tool bar). Logic for this varies depending upon the layer class.    */
     void signalSelectionChanged();                                  /*!< used to support isSelectionToolConfig as ADObject::signalSelected(ADObject*,bool) will not be in sync with selection manager with signals      */

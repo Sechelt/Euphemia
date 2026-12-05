@@ -64,7 +64,7 @@ protected slots:
     void slotRefreshPen();
     void slotRefreshBackground();
     //
-    void slotSelectionMoved( const QPoint &pointTopLeft );
+    void slotSelectionMoved( const QPointF &pointTopLeft );
     void slotRefreshImage();
     void slotChangedCurrent();
 };

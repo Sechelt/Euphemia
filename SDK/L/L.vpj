@@ -82,6 +82,7 @@
             <F N="source/LSObject.cpp"/>
             <F N="source/LSPage.cpp"/>
             <F N="source/LSPointer.cpp"/>
+            <F N="source/LSPolygon.cpp"/>
             <F N="source/LSRectangle.cpp"/>
             <F N="source/LSRender.cpp"/>
             <F N="source/LSText.cpp"/>
@@ -119,6 +120,7 @@
             <F N="include/LSObject.h"/>
             <F N="include/LSPage.h"/>
             <F N="include/LSPointer.h"/>
+            <F N="include/LSPolygon.h"/>
             <F N="include/LSRectangle.h"/>
             <F N="include/LSRender.h"/>
             <F N="include/LSText.h"/>

@@ -57,6 +57,7 @@ HEADERS += \
         include/LSObject.h \
         include/LSPage.h \
         include/LSPointer.h \
+        include/LSPolygon.h \
         include/LSRectangle.h \
         include/LSRender.h \
         include/LSText.h \
@@ -90,6 +91,7 @@ SOURCES += \
         source/LSObject.cpp \
         source/LSPage.cpp \
         source/LSPointer.cpp \
+        source/LSPolygon.cpp \
         source/LSRectangle.cpp \
         source/LSRender.cpp \
         source/LSText.cpp \

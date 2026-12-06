@@ -30,4 +30,23 @@ void PAEllipse::doPaint( QPainter *pPainter, bool )
     pPainter->drawEllipse( r.normalized() );                         
 }
 
+PAEllipseFilled::PAEllipseFilled( PAPaint *pLayer )
+    : PAEllipse( pLayer )
+{
+}
+
+void PAEllipseFilled::doPaint( QPainter *pPainter, bool )
+{
+    if ( nState == StateIdle ) return;
+
+    // apply context
+    // render has already been set in pGraphics
+    pPainter->setPen( pen );
+    if ( brush.style() == Qt::NoBrush ) brush.setStyle( Qt::SolidPattern );
+    pPainter->setBrush( brush );
+
+    // paint
+    pPainter->drawEllipse( r.normalized() );                         
+}
+
 

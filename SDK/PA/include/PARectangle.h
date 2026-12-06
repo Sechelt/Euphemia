@@ -14,6 +14,14 @@
 
 #include "PATool.h"
 
+/*!
+ * \brief A rectangle with no fill.
+ * 
+ * This will never fill.
+ * It ignores the brush.
+ * 
+ * \author pharvey (2026-12-05)
+ */
 class PARectangle : public PATool
 {
     Q_OBJECT
@@ -51,6 +59,24 @@ protected:
 
 protected slots:
     virtual void slotRefreshRectangle();
+};
+
+/*!
+ * \brief A rectangle with fill.
+ * 
+ * This will always fill.
+ * It will force solid brush style if brush style is none.
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class PARectangleFilled : public PARectangle
+{
+    Q_OBJECT
+public:
+    PARectangleFilled( PAPaint *pLayer );
+
+protected:
+    virtual void doPaint( QPainter *, bool bCommit = true ) override;
 };
 
 #endif

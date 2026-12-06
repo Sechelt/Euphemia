@@ -15,6 +15,9 @@
 PAPolyline::PAPolyline( PAPaint *pLayer )
     : PATool( pLayer )
 {
+    pSettingLine = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSettingLine );
+    slotRefreshLine();
+    connect( pSettingLine, SIGNAL(signalChanged()), SLOT(slotRefreshLine()) );
 }
 
 PAPolyline::~PAPolyline()
@@ -183,6 +186,20 @@ void PAPolyline::doPaint( QPainter *pPainter, bool )
     pPainter->drawPolyline( polygon );      
     
     if ( nState == StateDraw ) pPainter->drawLine( polygon.last(), pointMouse );
+    else doPaintLineEnds( pPainter );
+}
+
+void PAPolyline::doPaintLineEnds( QPainter *pPainter )
+{
+    // sanity check
+    Q_ASSERT( polygon.count() > 1 );
+
+    lineEnds.pointBegin = polygon.first();
+    lineEnds.pointEnd   = polygon.last();
+
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( polygon.at( 0 ), polygon.at( 1 ) ) );
+    // provide reversed line because doDrawLineEnd always draws at p1
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( polygon.at( polygon.count() - 1 ), polygon.at( polygon.count() - 2 ) ) );
 }
 
 void PAPolyline::doDrawState( const QPointF &point )
@@ -399,6 +416,17 @@ bool PAPolyline::shouldRemovePoint()
     if ( p != getHandlePrev( pHandle, LHandle::TypeMovePoint ) && p != getHandleNext( pHandle, LHandle::TypeMovePoint ) ) return false;
 
     return true;
+}
+
+void PAPolyline::slotRefreshLine()
+{
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pSettingLine->property( "BeginStyle" ).toInt());
+    lineEnds.nBeginSize  = pSettingLine->property( "BeginSize" ).toReal();
+
+    lineEnds.nEndStyle = LLineEnds::LineEndStyles(pSettingLine->property( "EndStyle" ).toInt());
+    lineEnds.nEndSize  = pSettingLine->property( "EndSize" ).toReal();
+
+    update();
 }
 
 void PAPolyline::doDump()

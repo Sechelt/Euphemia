@@ -851,13 +851,13 @@ void SAMainWindow::slotAboutCBD()
 /*!
  * \brief Provide feedback. 
  *  
- * Feedback is done via page on www.codebydesign.com web site. 
+ * Feedback is done via github.
  * 
  * \author pharvey (7/16/20)
  */
 void SAMainWindow::slotFeedback()
 {
-    QDesktopServices::openUrl( QUrl( "https://www.codebydesign.com/mantisbt" ) );
+    QDesktopServices::openUrl( QUrl( "https://github.com/Sechelt/Euphemia" ) );
 }
 
 void SAMainWindow::slotCloseEditor()

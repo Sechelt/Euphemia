@@ -10,6 +10,8 @@
 #ifndef H_PAPolyline
 #define H_PAPolyline
 
+#include <LSLine.h>
+
 #include "PATool.h"
 
 class PAPolyline : public PATool
@@ -29,10 +31,15 @@ public:
     virtual void doCommit() override;
 
 protected:
+    // settings
+    LSLine *    pSettingLine;
+    LLineEnds   lineEnds;
+
     QPolygonF   polygon;
     QPointF     pointMouse;     /*!< when moving in draw state we have a temp line following the mouse from the last polygon point */
 
     virtual void doPaint( QPainter *, bool bCommit = true );
+    virtual void doPaintLineEnds( QPainter *pPainter );
     virtual void doDrawState( const QPointF & ) override;
     virtual void doManipulateState() override;
     virtual void doIdleState() override;
@@ -42,6 +49,9 @@ protected:
     virtual void doRemovePoint();
 
     virtual bool shouldRemovePoint();
+
+protected slots:
+    virtual void slotRefreshLine();
 
 private:
     void doDump();

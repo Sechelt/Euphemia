@@ -135,7 +135,6 @@
             <F N="source/PAArc.cpp"/>
             <F N="source/PAChord.cpp"/>
             <F N="source/PAEllipse.cpp"/>
-            <F N="source/PAEllipseFilled.cpp"/>
             <F N="source/PAErase.cpp"/>
             <F N="source/PAFloodFill.cpp"/>
             <F N="source/PAFreeHand.cpp"/>
@@ -147,10 +146,8 @@
             <F N="source/PAPie.cpp"/>
             <F N="source/PAPixelSelection.cpp"/>
             <F N="source/PAPolygon.cpp"/>
-            <F N="source/PAPolygonFilled.cpp"/>
             <F N="source/PAPolyline.cpp"/>
             <F N="source/PARectangle.cpp"/>
-            <F N="source/PARectangleFilled.cpp"/>
             <F N="source/PASelectEllipse.cpp"/>
             <F N="source/PASelectPolygon.cpp"/>
             <F N="source/PASelectRectangle.cpp"/>
@@ -158,7 +155,6 @@
             <F N="source/PASFreeHand.cpp"/>
             <F N="source/PASGradient.cpp"/>
             <F N="source/PASPaste.cpp"/>
-            <F N="source/PASPolygonFilled.cpp"/>
             <F N="source/PASpray.cpp"/>
             <F N="source/PASSpray.cpp"/>
             <F N="source/PAText.cpp"/>
@@ -173,7 +169,6 @@
             <F N="include/PAArc.h"/>
             <F N="include/PAChord.h"/>
             <F N="include/PAEllipse.h"/>
-            <F N="include/PAEllipseFilled.h"/>
             <F N="include/PAErase.h"/>
             <F N="include/PAFloodFill.h"/>
             <F N="include/PAFreeHand.h"/>
@@ -185,10 +180,8 @@
             <F N="include/PAPie.h"/>
             <F N="include/PAPixelSelection.h"/>
             <F N="include/PAPolygon.h"/>
-            <F N="include/PAPolygonFilled.h"/>
             <F N="include/PAPolyline.h"/>
             <F N="include/PARectangle.h"/>
-            <F N="include/PARectangleFilled.h"/>
             <F N="include/PASelectEllipse.h"/>
             <F N="include/PASelectPolygon.h"/>
             <F N="include/PASelectRectangle.h"/>
@@ -196,7 +189,6 @@
             <F N="include/PASFreeHand.h"/>
             <F N="include/PASGradient.h"/>
             <F N="include/PASPaste.h"/>
-            <F N="include/PASPolygonFilled.h"/>
             <F N="include/PASpray.h"/>
             <F N="include/PASSpray.h"/>
             <F N="include/PAText.h"/>

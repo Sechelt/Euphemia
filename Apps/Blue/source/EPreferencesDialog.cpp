@@ -24,6 +24,7 @@
 #include <LSGrid.h>      
 #include <LSPointer.h>      
 #include <LSLine.h>     
+#include <LSPolygon.h>
 #include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
@@ -35,7 +36,6 @@
 #include <PASFreeHand.h>  
 #include <PASGradient.h>  
 #include <PASPaste.h>     
-#include <PASPolygonFilled.h>
 #include <PASSpray.h>     
 
 EPreferencesDialog::EPreferencesDialog( QWidget *pParent, SSettings::Mode nMode )
@@ -116,6 +116,7 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
     if ( nMode == SSettings::ModePreference )
     {
         // load settings (current defaults)
+        // all of these have their own panels and this is what we want to work with
         SSettings settings( SSettings::ModePreference );
         settings.doInsert( "SRuler", new SRuler() );     
         settings.doInsert( "SPen", new SPen() );       
@@ -136,7 +137,7 @@ void EPreferencesDialog::doPreferences( QWidget *pParent, SSettings::Mode nMode 
         settings.doInsert( "PASFreeHand", new PASFreeHand() );  
         settings.doInsert( "PASGradient", new PASGradient() );  
         settings.doInsert( "PASPaste", new PASPaste() );     
-        settings.doInsert( "PASPolygonFilled", new PASPolygonFilled() );
+        settings.doInsert( "LSPolygon", new LSPolygon() );
         settings.doLoad();
         // temp make ourself the global settings as that is what the various widgets will work with
         SSettings *pSettings = g_SSettings;

@@ -684,12 +684,13 @@ QString PAPaint::getToolSettingKey( Tools nTool )
     {
         case ToolDrawChord:      
         case ToolDrawPie:      
-        case ToolDrawPolygon:
             return "LSObject";
         case ToolDrawRectangle:      
+            return "LSRectangleNoFill";
         case ToolDrawRectangleFilled:
             return "LSRectangle";
         case ToolDrawEllipse:        
+            return "LSEllipseNoFill";
         case ToolDrawEllipseFilled:  
             return "LSEllipse";
         case ToolDrawImage:
@@ -706,8 +707,10 @@ QString PAPaint::getToolSettingKey( Tools nTool )
             return "PASSpray";
         case ToolDrawErase:               
             return "PASErase";
+        case ToolDrawPolygon:
+            return "LSPolygonNoFill";
         case ToolDrawPolygonFilled:  
-            return "PASPolygonFilled";
+            return "LSPolygon";
         case ToolFillGradient:       
             return "PASGradient";
         case ToolFillFlood:
@@ -769,23 +772,23 @@ void PAPaint::doToolNew()
         case ToolDrawLine:
             pTool = new PALine( this );
             break;
-        case ToolDrawRectangle:      
-            pTool = new PARectangle( this );           
-            break;
-        case ToolDrawEllipse:        
-            pTool = new PAEllipse( this );           
-            break;
-        case ToolDrawPolygon:        
-            pTool = new PAPolygon( this );           
-            break;
         case ToolDrawPolyline:        
             pTool = new PAPolyline( this );           
+            break;
+        case ToolDrawRectangle:      
+            pTool = new PARectangle( this );           
             break;
         case ToolDrawRectangleFilled:
             pTool = new PARectangleFilled( this );           
             break;
+        case ToolDrawEllipse:        
+            pTool = new PAEllipse( this );           
+            break;
         case ToolDrawEllipseFilled:  
             pTool = new PAEllipseFilled( this );           
+            break;
+        case ToolDrawPolygon:        
+            pTool = new PAPolygon( this );           
             break;
         case ToolDrawPolygonFilled:  
             pTool = new PAPolygonFilled( this );           

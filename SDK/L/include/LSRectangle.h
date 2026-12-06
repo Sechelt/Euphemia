@@ -82,7 +82,7 @@ protected slots:
     void slotMode( int );
     void slotXRadius( qreal );
     void slotYRadius( qreal );
-    void slotMore();
+    virtual void slotMore();
 
 protected:
     LSRectangle *    pSetting;
@@ -125,6 +125,40 @@ protected:
     QDoubleSpinBox *pXRadius    = nullptr;
     QDoubleSpinBox *pYRadius    = nullptr;
 };
+
+/*!
+ * \brief Preferences/Context settings for LSRectangle which does not allow fill. 
+ * 
+ * This used to support \sa PARectangle (which has no fill).
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSRectangleNoFill : public LSRectangle 
+{
+    Q_OBJECT
+public:
+    LSRectangleNoFill();
+
+    virtual QWidget *getToolBar( QWidget *pParent ) override;           // to get LSRectangleNoFillToolBar
+    virtual QWidget *getAdditionalPanels( QWidget *pParent ) override;  // to exclude brush
+
+    virtual void doDialog( QWidget *pParent ) override;                 // to change title
+};
+
+/*!
+ * \brief Tool bar widget.
+ * 
+ * We need to use LSRectangleNoFill not LSRectangle.
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSRectangleNoFillToolBar : public LSRectangleToolBar
+{
+    Q_OBJECT
+public:
+    LSRectangleNoFillToolBar( QWidget *p ); // to switch to our setting LSRectangleNoFill so we get LSRectangleNoFill::getAdditionalPanels from slotMore 
+};
+
 
 #endif
 

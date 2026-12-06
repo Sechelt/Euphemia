@@ -92,6 +92,37 @@ protected:
     QCheckBox *pBind;
 };
 
+/*!
+ * \brief Preferences/Context settings for LSEllipse which does not allow fill. 
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSEllipseNoFill : public LSEllipse 
+{
+    Q_OBJECT
+public:
+    LSEllipseNoFill();
+
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getAdditionalPanels( QWidget *pParent ) override;
+
+    virtual void doDialog( QWidget *pParent ) override;
+};
+
+/*!
+ * \brief Tool bar widget.
+ * 
+ * We need to use LSEllipseNoFill not LSEllipse.
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSEllipseNoFillToolBar : public LSEllipseToolBar
+{
+    Q_OBJECT
+public:
+    LSEllipseNoFillToolBar( QWidget *p );
+};
+
 #endif
 
 

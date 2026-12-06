@@ -34,6 +34,9 @@ DRPolyline::DRPolyline( DRDraw *pCanvas, const QPointF &pointPos )
         pointMouse = pointPos;         // proposed next point
         bInit = true;
     }
+
+    pSettingLine = (LSLine*)g_SSettings->getSetting( "LSLine" ); Q_ASSERT( pSettingLine );
+    slotRefreshLine();
 }
 
 DRPolyline::~DRPolyline()
@@ -345,6 +348,7 @@ QDomElement DRPolyline::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemPare
 {
     QDomElement domElemThis = DRObject::doSave( pdomDoc, pdomElemParent );
 
+    // points
     int n = 1;
     foreach( QPointF point, polygon )
     {
@@ -353,6 +357,12 @@ QDomElement DRPolyline::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemPare
         n++;
     }
 
+    // line ends
+    domElemThis.setAttribute( "BeginStyle", lineEnds.nBeginStyle );
+    domElemThis.setAttribute( "EndStyle", lineEnds.nEndStyle );
+    domElemThis.setAttribute( "BeginSize", lineEnds.nBeginSize );
+    domElemThis.setAttribute( "EndSize", lineEnds.nEndSize );
+
     return domElemThis;
 }
 
@@ -360,6 +370,7 @@ bool DRPolyline::doLoad( QDomElement *pdomElemThis )
 {
     DRObject::doLoad( pdomElemThis );
 
+    // points
     for ( int n = 1; ; n++ )
     {
         QVariant vX = pdomElemThis->attribute( QString( "x%1" ).arg( n ) );
@@ -371,6 +382,12 @@ bool DRPolyline::doLoad( QDomElement *pdomElemThis )
 
         polygon.append( QPointF( vX.toDouble(), vY.toDouble() ) );
     }
+
+    // line-ends
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pdomElemThis->attribute( "BeginStyle", QString::number( int(lineEnds.nBeginStyle) ) ).toInt());
+    lineEnds.nEndStyle   = LLineEnds::LineEndStyles(pdomElemThis->attribute( "EndStyle", QString::number( int(lineEnds.nEndStyle) ) ).toInt());
+    lineEnds.nBeginSize  = pdomElemThis->attribute( "BeginSize", "5" ).toDouble(); 
+    lineEnds.nEndSize    = pdomElemThis->attribute( "EndSize", "5" ).toDouble(); 
 
     return true;
 }
@@ -402,12 +419,15 @@ void DRPolyline::doDraw( QPainter *pPainter )
 
 void DRPolyline::doDrawLineEnds( QPainter *pPainter )
 {
+    // sanity check
+    Q_ASSERT( polygon.count() > 1 );
+
     lineEnds.pointBegin = polygon.first();
     lineEnds.pointEnd   = polygon.last();
 
-    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( polygon.first(), polygon.last() ) );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nBeginStyle, QLineF( polygon.at( 0 ), polygon.at( 1 ) ) );
     // provide reversed line because doDrawLineEnd always draws at p1
-    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( polygon.last(), polygon.first() ) );
+    lineEnds.doDrawLineEnd( pPainter, lineEnds.nEndStyle, QLineF( polygon.at( polygon.count() - 1 ), polygon.at( polygon.count() - 2 ) ) );
 }
 
 /*!
@@ -512,6 +532,17 @@ bool DRPolyline::shouldRemovePoint( LHandle *pHandle )
     // no sanity checks here
     if ( pHandle->getType() == LHandle::TypeMovePoint && getHandleUnder( pHandle, LHandle::TypePointFactoryDelete ) ) return true;
     return false;
+}
+
+void DRPolyline::slotRefreshLine()
+{
+    lineEnds.nBeginStyle = LLineEnds::LineEndStyles(pSettingLine->property( "BeginStyle" ).toInt());
+    lineEnds.nBeginSize  = pSettingLine->property( "BeginSize" ).toReal();
+
+    lineEnds.nEndStyle = LLineEnds::LineEndStyles(pSettingLine->property( "EndStyle" ).toInt());
+    lineEnds.nEndSize  = pSettingLine->property( "EndSize" ).toReal();
+
+    if ( pGraphics ) pGraphics->update();
 }
 
 void DRPolyline::doDump()

@@ -10,7 +10,7 @@
 #ifndef H_DRPolyline
 #define H_DRPolyline
 
-#include <LLineEnds.h>
+#include <LSLine.h>
 
 #include "DRObject.h"
 
@@ -45,8 +45,11 @@ public:
     virtual bool        doLoad( QDomElement *pdomElem ) override;
 
 protected:
+    // settings
+    LSLine *    pSettingLine;
+    LLineEnds   lineEnds;
+
     QPolygonF   polygon;
-    LLineEnds  lineEnds;
     bool        bInit = false;  /*!< indicates that we are using doPress for appending points       */
     QPointF     pointMouse;     /*!< used when bInit to allow doDraw to draw proposed line segment  */
 
@@ -59,6 +62,9 @@ protected:
     virtual void doRemovePoint( LHandle *pHandle );
 
     virtual bool shouldRemovePoint( LHandle *pHandle );
+
+protected slots:
+    virtual void slotRefreshLine();
 
 private:
     void doDump();

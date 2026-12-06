@@ -55,7 +55,6 @@
             Filters="*.h;*.H;*.hh;*.hpp;*.hxx;*.h++;*.inc;*.sh;*.cpy;*.if"
             GUID="{745CA81C-C3BC-4B2D-89A2-D2AA57F254CC}">
             <F N="include/CBD.h"/>
-            <F N="include/CBDLineEnd.h"/>
             <F N="include/CBDMath.h"/>
             <F N="include/CBDPersist.h"/>
         </Folder>
@@ -64,7 +63,6 @@
             Filters="*.c;*.C;*.cc;*.cpp;*.cp;*.cxx;*.c++;*.prg;*.pas;*.dpr;*.asm;*.s;*.bas;*.java;*.cs;*.sc;*.scala;*.e;*.cob;*.html;*.rc;*.tcl;*.py;*.pl;*.d;*.m;*.mm;*.go;*.groovy;*.gsh"
             GUID="{6E28EC83-A959-4017-B335-656A50B19803}">
             <F N="source/CBD.cpp"/>
-            <F N="source/CBDLineEnd.cpp"/>
             <F N="source/CBDMath.cpp"/>
             <F N="source/CBDPersist.cpp"/>
             <F N="source/LibInfo.h"/>

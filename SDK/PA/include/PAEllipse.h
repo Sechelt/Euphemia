@@ -22,5 +22,15 @@ protected:
     virtual void doPaint( QPainter *, bool bCommit = true );
 };
 
+class PAEllipseFilled : public PAEllipse
+{
+    Q_OBJECT
+public:
+    PAEllipseFilled( PAPaint *pLayer );
+
+protected:
+    void doPaint( QPainter *, bool bCommit = true ) override;
+};
+
 
 #endif

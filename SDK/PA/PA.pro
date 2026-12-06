@@ -39,7 +39,6 @@ HEADERS = \
         include/PAArc.h \
         include/PAChord.h \
         include/PAEllipse.h \
-        include/PAEllipseFilled.h \
         include/PAErase.h \
         include/PAFloodFill.h \
         include/PAFreeHand.h \
@@ -51,10 +50,8 @@ HEADERS = \
         include/PAPie.h \
         include/PAPixelSelection.h \
         include/PAPolygon.h \
-        include/PAPolygonFilled.h \
         include/PAPolyline.h \
         include/PARectangle.h \
-        include/PARectangleFilled.h \
         include/PASelectEllipse.h \
         include/PASelectPolygon.h \
         include/PASelectRectangle.h \
@@ -62,7 +59,6 @@ HEADERS = \
         include/PASFreeHand.h \
         include/PASGradient.h \
         include/PASPaste.h \
-        include/PASPolygonFilled.h \
         include/PASpray.h \
         include/PASSpray.h \
         include/PAText.h \
@@ -74,7 +70,6 @@ SOURCES = \
         source/PAArc.cpp \
         source/PAChord.cpp \
         source/PAEllipse.cpp \
-        source/PAEllipseFilled.cpp \
         source/PAErase.cpp \
         source/PAFloodFill.cpp \
         source/PAFreeHand.cpp \
@@ -86,10 +81,8 @@ SOURCES = \
         source/PAPie.cpp \
         source/PAPixelSelection.cpp \
         source/PAPolygon.cpp \
-        source/PAPolygonFilled.cpp \
         source/PAPolyline.cpp \
         source/PARectangle.cpp \
-        source/PARectangleFilled.cpp \
         source/PASelectEllipse.cpp \
         source/PASelectPolygon.cpp \
         source/PASelectRectangle.cpp \
@@ -97,7 +90,6 @@ SOURCES = \
         source/PASFreeHand.cpp \
         source/PASGradient.cpp \
         source/PASPaste.cpp \
-        source/PASPolygonFilled.cpp \
         source/PASpray.cpp \
         source/PASSpray.cpp \
         source/PAText.cpp \

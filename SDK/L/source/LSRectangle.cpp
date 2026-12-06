@@ -356,4 +356,62 @@ void LSRectanglePanel::slotYRadius( qreal n )
     pSetting->setYRadius( n );
 }
 
+/****************************************************************
+ * LSRectangleNoFill
+ ****************************************************************/
+LSRectangleNoFill::LSRectangleNoFill()
+{
+}
 
+QWidget *LSRectangleNoFill::getToolBar( QWidget *pParent )
+{
+    return new LSRectangleNoFillToolBar( pParent );
+}
+
+QWidget *LSRectangleNoFill::getAdditionalPanels( QWidget *pParent )
+{
+    // do NOT include our own panel
+    QToolBox *p = new QToolBox( pParent );
+
+    // could just instantiate the setting editor classes but 
+    // lets get them from the global setting instance for better code resiliency
+    SSetting *  pSettingPen        = g_SSettings->getSetting( "SPen" );         Q_ASSERT( pSettingPen );
+    SSetting *  pSettingTextFormat = g_SSettings->getSetting( "SText" );        Q_ASSERT( pSettingTextFormat );
+    SSetting *  pSettingTextContent= g_SSettings->getSetting( "STextContent" ); Q_ASSERT( pSettingTextContent );
+    SSetting *  pSettingRender     = g_SSettings->getSetting( "LSRender" );     Q_ASSERT( pSettingRender );
+
+    QWidget *pPanelPen        = pSettingPen->getPanel( p ); 
+    QWidget *pPanelTextFormat = pSettingTextFormat->getPanel( p ); 
+    QWidget *pPanelTextContent= pSettingTextContent->getPanel( p ); 
+    QWidget *pPanelRender     = pSettingRender->getPanel( p );
+
+    if ( pPanelPen )            p->addItem( pPanelPen, QIcon(), "Pen" );                    else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextFormat )     p->addItem( pPanelTextFormat, QIcon(), "Text Format" );     else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelTextContent )    p->addItem( pPanelTextContent, QIcon(), "Text Content" );   else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pPanelRender )         p->addItem( pPanelRender, QIcon(), "Render" );              else qWarning( "[%s][%s][%d] WARNING: expected a panel but got a nullptr.\n", __FILE__, __FUNCTION__, __LINE__ );
+
+    return p;
+}
+
+void LSRectangleNoFill::doDialog( QWidget *pParent )
+{
+    SDialog dialog( pParent, metaObject()->className(), tr("Rectangle No Fill"), getPanelDialog( nullptr ) );
+    dialog.exec();
+}
+
+/****************************************************************
+ * LSRectangleNoFillToolBar
+ ****************************************************************/
+LSRectangleNoFillToolBar::LSRectangleNoFillToolBar( QWidget *p )
+    : LSRectangleToolBar( p )
+{
+    // replace setting with ours
+    pSetting = (LSRectangleNoFill*)g_SSettings->getSetting( "LSRectangleNoFill" ); Q_ASSERT( pSetting );
+}
+
+/*
+void LSRectangleNoFillToolBar::slotMore()
+{
+    pSetting->doDialog( this );
+}
+*/

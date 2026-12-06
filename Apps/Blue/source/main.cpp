@@ -30,19 +30,19 @@
 #include <LSPage.h>     
 #include <LSGrid.h>      
 #include <LSPointer.h>      
-#include <LSLine.h>     
-#include <LSEllipse.h>     
 #include <LSRender.h>     
 #include <LSImage.h>     
 #include <LSImageConversionLayer.h>     
 #include <LSText.h>      
+#include <LSLine.h>     
+#include <LSPolygon.h>     
+#include <LSEllipse.h>     
 #include <LSRectangle.h> 
 
 #include <PASErase.h>     
 #include <PASFreeHand.h>  
 #include <PASGradient.h>  
 #include <PASPaste.h>     
-#include <PASPolygonFilled.h>
 #include <PASSpray.h>     
 #include <PAText.h>
 
@@ -176,14 +176,16 @@ int main( int argc, char *argv[] )
     g_SSettings->doInsert( "LSRender", new LSRender() );     
     g_SSettings->doInsert( "LSObject", new LSObject() );     
     g_SSettings->doInsert( "LSLine", new LSLine() );     
-    g_SSettings->doInsert( "LSEllipse", new LSEllipse() );     
     g_SSettings->doInsert( "LSText", new LSText() );      
     g_SSettings->doInsert( "LSImage", new LSImage() );     
     g_SSettings->doInsert( "LSImageConversionLayer", new LSImageConversionLayer() );     
     g_SSettings->doInsert( "LSRectangle", new LSRectangle() ); 
-
+    g_SSettings->doInsert( "LSRectangleNoFill", new LSRectangleNoFill() ); 
+    g_SSettings->doInsert( "LSEllipse", new LSEllipse() ); 
+    g_SSettings->doInsert( "LSEllipseNoFill", new LSEllipseNoFill() ); 
+    g_SSettings->doInsert( "LSPolygon", new LSPolygon() ); 
+    g_SSettings->doInsert( "LSPolygonNoFill", new LSPolygonNoFill() ); 
     g_SSettings->doInsert( "PASPaste", new PASPaste() );     
-    g_SSettings->doInsert( "PASPolygonFilled", new PASPolygonFilled() );
     g_SSettings->doInsert( "PASSpray", new PASSpray() );     
     g_SSettings->doInsert( "PASErase", new PASErase() );     
     g_SSettings->doInsert( "PASFreeHand", new PASFreeHand() );  

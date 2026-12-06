@@ -6,8 +6,8 @@
  * [placeholder]
  *
  */
-#ifndef H_PASPolygonFilled
-#define H_PASPolygonFilled
+#ifndef H_LSPolygon
+#define H_LSPolygon
 
 #include "SSetting.h"
 
@@ -16,12 +16,12 @@
  * 
  * \author pharvey (3/15/23)
  */
-class PASPolygonFilled : public SSetting 
+class LSPolygon : public SSetting 
 {
     Q_OBJECT
     Q_PROPERTY(Qt::FillRule nFillRule READ getFillRule WRITE setFillRule NOTIFY signalChanged)
 public:
-    PASPolygonFilled();
+    LSPolygon();
 
     void setFillRule( Qt::FillRule );
     void setSelected( Qt::FillRule );
@@ -49,21 +49,23 @@ protected:
  * 
  * \author pharvey (3/14/23)
  */
-class PASPolygonFilledToolBar : public QWidget
+class LSPolygonToolBar : public QWidget
 {
     Q_OBJECT
 public:
-    PASPolygonFilledToolBar( QWidget *p );
+    LSPolygonToolBar( QWidget *p );
 
 public slots:
     void slotRefresh();
 
 protected slots:
     void slotFillRule( int );
+    virtual void slotMore();
 
 protected:
-    PASPolygonFilled *    pSetting;
-    QComboBox *         pFillRule;
+    LSPolygon *    pSetting;
+    QComboBox *     pFillRule;
+    QToolButton *   pMore;
 };
 
 /*!
@@ -74,11 +76,11 @@ protected:
  *  
  * \author pharvey (3/14/23)
  */
-class PASPolygonFilledPanel : public QWidget
+class LSPolygonPanel : public QWidget
 {
     Q_OBJECT
 public:
-    PASPolygonFilledPanel( QWidget *p );
+    LSPolygonPanel( QWidget *p );
 
 public slots:
     void slotRefresh();
@@ -87,9 +89,41 @@ protected slots:
     void slotFillRule( int );
 
 protected:
-    PASPolygonFilled *    pSetting;
-    QComboBox *         pFillRule;
+    LSPolygon *pSetting;
+    QComboBox * pFillRule;
 };
+
+/*!
+ * \brief Preferences/Context settings for LSRectangle which does not allow fill. 
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSPolygonNoFill : public LSPolygon 
+{
+    Q_OBJECT
+public:
+    LSPolygonNoFill();
+
+    virtual QWidget *getToolBar( QWidget *pParent ) override;
+    virtual QWidget *getAdditionalPanels( QWidget *pParent ) override;
+
+    virtual void doDialog( QWidget *pParent ) override;
+};
+
+/*!
+ * \brief Tool bar widget.
+ * 
+ * We need to use LSPolygonNoFill not LSPolygon.
+ * 
+ * \author pharvey (2026-12-05)
+ */
+class LSPolygonNoFillToolBar : public LSPolygonToolBar
+{
+    Q_OBJECT
+public:
+    LSPolygonNoFillToolBar( QWidget *p );
+};
+
 #endif
 
 

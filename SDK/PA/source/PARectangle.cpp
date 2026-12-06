@@ -167,7 +167,7 @@ void PARectangle::doPaint( QPainter *pPainter, bool )
 {
     if ( nState == StateIdle ) return;
 
-    // apply context
+    // apply context - ignoring brush
     pPainter->setPen( pen );
 
     // paint
@@ -375,5 +375,29 @@ void PARectangle::slotRefreshRectangle()
     nXRadius    = pSettingRectangle->property( "nXRadius" ).toReal();
     nYRadius    = pSettingRectangle->property( "nYRadius" ).toReal();
     update();
+}
+
+/***************************************************************************************************
+ *
+ ***************************************************************************************************/
+PARectangleFilled::PARectangleFilled( PAPaint *pLayer )
+    : PARectangle( pLayer )
+{
+}
+
+void PARectangleFilled::doPaint( QPainter *pPainter, bool )
+{
+    if ( nState == StateIdle ) return;
+
+    // apply context
+    pPainter->setPen( pen );
+    if ( brush.style() == Qt::NoBrush ) brush.setStyle( Qt::SolidPattern );
+    pPainter->setBrush( brush );
+
+    // paint
+    if ( nXRadius || nYRadius )
+        pPainter->drawRoundedRect( r, nXRadius, nYRadius, nSizeMode );
+    else
+        pPainter->drawRect( r );
 }
 

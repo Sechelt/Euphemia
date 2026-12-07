@@ -92,13 +92,13 @@ public:
     void setTool( int n, bool bCancelDrawing = true );
 
     QPixmap             getIcon() override;
-    LayerTypes          getLayerType() override     { return LLayer::LayerTypeRaster;    }
-    TransportTypes      getTransportType() override { return LLayer::TransportTypeImage; }
+    LayerTypes          getLayerType() override     { return LLayer::LayerTypeVector;    }
+    TransportTypes      getTransportType() override { return LLayer::TransportTypeXML; }
     QVector<LTool>      getTools() override;
     QImage              getImage() override;
     QImage *            getImageRef() override      { return &image;                }
     QImage              getCopyImage() override;
-    QDomDocument        getCopyXML() override;
+    QString             getCopyXML() override;
     int                 getTool( bool ) override;
     QWidget *           getLayerPanel( QWidget * ) override     { return nullptr; }
     QWidget *           getToolBar( QWidget * ) override;

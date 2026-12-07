@@ -32,6 +32,7 @@ public:
     virtual QPixmap     getIcon() override;
     virtual QImage      getImage() override;
 
+    virtual void setImage( const QImage & );
     virtual void setPixmap( const QPixmap & );
 
     // save/load

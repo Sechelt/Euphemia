@@ -122,7 +122,7 @@ public:
     virtual QImage              getImage() = 0;
     virtual QImage *            getImageRef() { return nullptr; }
     virtual QImage              getCopyImage() = 0; // for scratch
-    virtual QDomDocument        getCopyXML() = 0;   // for scratch
+    virtual QString             getCopyXML() = 0;   // for scratch
     virtual int                 getTool( bool b = false ) = 0;                      /*!< returns current tool IF b THEN first looks for tool associated with any selected object    */
     virtual QColor              getBackground() { return colorBackground; }
     virtual QWidget *           getLayerPanel( QWidget *pParent ) = 0;              /*!< return layers panel widget (could be nullptr)              */

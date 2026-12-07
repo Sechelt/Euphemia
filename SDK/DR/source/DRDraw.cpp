@@ -136,18 +136,52 @@ QImage DRDraw::getImage()
     return image;                 
 }
 
-QDomDocument DRDraw::getCopyXML()
+QString DRDraw::getCopyXML()
 {
-#ifdef CBD_TODO
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-#endif
-    return QDomDocument();
+    Q_ASSERT( !isDrawing() );
+    Q_ASSERT( hasSelection() );
+
+    // ini transaction
+    g_Transaction->initSave( this );
+
+    // create an XML document with class name and document version...
+    QDomDocument domDoc( metaObject()->className() );
+    QDomElement domElementRoot = domDoc.createElement( metaObject()->className() );
+    domElementRoot.setAttribute( "DocVer", CBD_DOC_VER );
+
+    domDoc.appendChild( domElementRoot );
+
+    // save selected
+    {
+        QList<ADObject*> l = pSelectionManager->getSelected();
+        foreach( ADObject *pObject, l )
+        {
+            pObject->doSave( &domDoc, &domElementRoot );
+        }
+    }
+
+    // write
+    QString stringXML = domDoc.toString();
+
+    // fini transaction
+    g_Transaction->fini();
+
+    return stringXML;
 }
 
 QImage DRDraw::getCopyImage()
 {
-    if ( !pObjectDrawing ) return QImage();
-    return pObjectDrawing->getImage();
+    QImage image( pGraphics->boundingRect().size().toSize(), QImage::Format_ARGB32 );
+    QPainter painter( &image );
+    QVector<DRObject*> l = getSelected() ;
+    QStyleOptionGraphicsItem options;
+    QRectF r;
+    for ( DRObject *p : l )
+    {
+        r |= p->boundingRect(); 
+        p->paint( &painter, &options );
+    }
+    return image.copy( r.toRect() );
 }
 
 int DRDraw::getTool( bool b )
@@ -406,6 +440,7 @@ QVector<DRObject*> DRDraw::getSelected()
     QList<ADObject *> l = pSelectionManager->getSelected();
     for ( ADObject *p : l )
     {
+        Q_ASSERT( p->inherits( "DRObject" ) );
         vectorResult << (DRObject*)p;
     }
 
@@ -1245,6 +1280,8 @@ void DRDraw::doPaste()
     }
     else if ( pMimeData->hasImage() )
     {
+        // what type of image?
+        doMessageBox( "INFO", tr("Paste"), tr("TODO: Paste of image into DRDraw.") );
         return;
     }
     doMessageBox( "INFO", tr("Paste"), tr("Draw layer only supports; image or text.") );
@@ -1253,27 +1290,80 @@ void DRDraw::doPaste()
 void DRDraw::doPaste( const QImage &i )
 {
     if ( canCancel() ) 
-    {
         doCancel();
-    }
     else if ( canCommit() ) 
-    {
         doCommit();
-    }
 
     if ( hasSelection() ) 
-    {
         pSelectionManager->doSelectNone();
-    }
 
-    pObjectDrawing = getObject( i );
+    getObject( i );
 }
 
-void DRDraw::doPaste( QDomElement * )
+void DRDraw::doPaste( QDomElement *pdomElemRoot )
 {
-#ifdef CBD_TODO
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-#endif
+    // validate XML...
+    // Root element is only used to check that class in XML matches this class.
+    if ( pdomElemRoot->isNull() )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nCould not find a document element.\n\n") );
+        return;
+    }
+    if ( pdomElemRoot->tagName() != metaObject()->className() )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nDoes not appear to be a ") + QString( metaObject()->className() ) + "." );
+        return;
+    }
+    if ( pdomElemRoot->attribute( "DocVer" ) != CBD_DOC_VER ) 
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nXML is not Version ") + CBD_DOC_VER );
+        return;
+    }
+
+    // Its our data so lets start processing using first child (only child)...
+    QDomNode domNode = pdomElemRoot->firstChild();
+    if ( domNode.isNull() )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Failed to get first child node in xml.") );
+        return;
+    }
+
+    // ini transaction
+    g_Transaction->initPaste( this );
+    // process all nodes
+    while ( !domNode.isNull() )
+    {
+        if ( domNode.nodeType() != QDomNode::ElementNode )
+        {
+            domNode = domNode.nextSibling();
+            continue;
+        }
+
+        QDomElement domElem = domNode.toElement();
+        if ( domElem.isNull() )
+        {
+            domNode = domNode.nextSibling();
+            continue;
+        }
+
+        if ( domElem.tagName() == "Class" )
+        { 
+            doLoadClass( &domElem );
+        }
+
+        domNode = domNode.nextSibling();
+    }
+    // fini transaction
+    g_Transaction->fini();
+
+    // we may now have selected objects with no handles (as selection was done in a base class)
+    // this feels like a hack
+    QVector<DRObject*> l = getSelected() ;
+    for ( DRObject *p : l )
+    {
+        p->setSelected( DRObject::SelectionStateMinimal );  // standard but no handles to go minimal
+        p->setSelected( DRObject::SelectionStateStandard ); // and back to standard
+    }
 }
 
 void DRDraw::doUndo()
@@ -1895,22 +1985,18 @@ DRObject* DRDraw::getObject( Tools nTool, const QPointF &point )
     return pObject;
 }
 
-DRObject* DRDraw::getObject( const QImage & )
+DRObject* DRDraw::getObject( const QImage &i )
 {
-    DRObject *pObject = nullptr;
-#ifdef CBD_TODO
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-#endif
-    // paste image: create DImage and apply i
-/*
-    Q_ASSERT( !pObject );                                                
-                                                                         
-    pObject = new PPasteRectangle( this, i );                            
-                                                                         
-    connect( pObject, SIGNAL(signalChanged()), SIGNAL(signalChanged()) );
-    connect( pObject, SIGNAL(signalCommitted()), SLOT(slotCommitted()) );
-    emit signalChanged();                                                
-*/
+    QGraphicsView *pView = pGraphics->scene()->views().first();
+    Q_ASSERT( pView );
+    QRectF r = pView->sceneRect();
+
+    // center view and scene
+    DRImage *pObject = (DRImage*)getObject( ToolDrawImage, r.center() );
+    pObject->setImage( i );
+    pObject->setRect( QRectF( r.center().x() - 20, r.center().y() - 20, 20, 20 ) ); // keep small to increase chances of handles being on scene - resolve later
+    pSelectionManager->setSelected( pObject );
+
     return pObject;
 }
 

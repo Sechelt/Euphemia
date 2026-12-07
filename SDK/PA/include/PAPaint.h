@@ -104,7 +104,7 @@ public:
     QImage              getImage() override         { return image;                 }
     QImage *            getImageRef() override      { return &image;                }
     QImage              getCopyImage() override;
-    QDomDocument        getCopyXML() override       { return QDomDocument();        }
+    QString             getCopyXML() override;
     int                 getTool( bool ) override    { return nTool;                 }
     QWidget *           getLayerPanel( QWidget * ) override     { return nullptr; }
     QWidget *           getToolBar( QWidget * ) override;
@@ -127,7 +127,7 @@ public:
     void doCopy() override;
     void doPaste() override;
     void doPaste( const QImage & ) override;
-    void doPaste( QDomElement * ) override {}
+    void doPaste( QDomElement * ) override;
     void doUndo() override;
     void doRedo() override;
     void doSelectAll() override;

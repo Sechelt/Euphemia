@@ -688,7 +688,7 @@ void EMainWindow::doInitDockScratch()
     // Prompt will decide (or cancel).
     pScratchWidget->doEnableAdd(); 
     connect( pScratchWidget, SIGNAL(signalAdd()), SLOT(slotScratch()) );
-    connect( pScratchWidget, SIGNAL(signalPaste(const QImage &)), SLOT(slotScratch(const QImage &)) );
+    connect( pScratchWidget, SIGNAL(signalPaste(const QVariant &)), SLOT(slotScratch(const QVariant &)) );
 
     pMenuDocks->addAction( pDockScratch->toggleViewAction() );
 }
@@ -1709,11 +1709,21 @@ void EMainWindow::slotScratch()
         return;
     }
 
-    // just raster/bitmap supported at the moment but will add xml for vector
-    pScratchWidget->doAppend( pLayer->getCopyImage() );
+    LLayer::TransportTypes nTransportType = pLayer->getTransportType();
+    switch ( nTransportType )
+    {
+        case LLayer::TransportTypeImage:
+            pScratchWidget->doAppend( pLayer->getCopyImage() );
+            return;
+        case LLayer::TransportTypeXML:
+            pScratchWidget->doAppend( pLayer->getCopyXML(), pLayer->getCopyImage() );
+            return;
+        case LLayer::TransportTypeNone:
+            QMessageBox::information( this, tr("Scratch..."), tr("No transport type for the layer class.") );
+    }
 }
 
-void EMainWindow::slotScratch( const QImage &image )
+void EMainWindow::slotScratch( const QVariant &vData )
 {
     if ( !pEditorWidget ) 
     {
@@ -1730,7 +1740,28 @@ void EMainWindow::slotScratch( const QImage &image )
         return;
     }
 
-    pLayer->doPaste( image );
+    // is the transport in XML...
+    if ( vData.typeName() == QString( "QString" ) )
+    {
+        QString stringXML = vData.value<QString>();
+        QDomDocument domDoc( metaObject()->className() );
+        if ( !domDoc.setContent( stringXML ) )
+        {
+            QMessageBox::warning( this, tr("Scratch..."), tr("Invalid format.\nCould not create an XML document from scratch data.\n\n") );
+            return;
+        }
+        QDomElement domElemRoot = domDoc.documentElement();
+        pLayer->doPaste( &domElemRoot );
+        return;
+    }
+
+    // is the transport an image...
+    if ( vData.typeName() == QString( "QImage" ) )
+    {
+        pLayer->doPaste( vData.value<QImage>() );
+        return;
+    }
+    printf( "[PAH][%s][%s][%d] WARNING: Unexpected scratch data %s.\n", __FILE__, __FUNCTION__, __LINE__, vData.typeName() );
 }
 
 /*!

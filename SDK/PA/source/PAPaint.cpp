@@ -89,6 +89,16 @@ QImage PAPaint::getCopyImage()
     return pTool->getCopy();
 }
 
+QString PAPaint::getCopyXML()
+{
+    if ( !pTool ) return QString();
+    if ( !pTool->canCopy() ) return QString();
+    QImage image = pTool->getCopy();
+    // wrap image in xml
+printf( "[PAH][%s][%s][%d] TODO\n", __FILE__, __FUNCTION__, __LINE__ );
+    return QString();
+}
+
 QWidget *PAPaint::getToolBar( QWidget *pParent )
 {
     QString stringKey = getToolSettingKey( nTool );
@@ -341,6 +351,11 @@ void PAPaint::doPaste( const QImage &i )
     doToolNew( i );
 }
 
+void PAPaint::doPaste( QDomElement * )
+{
+    doMessageBox( tr("INFO"), tr("Paste"), tr("Pasting XML not supported by this layer.") );
+}
+
 void PAPaint::doUndo()
 {
     Q_ASSERT( !stackUndo.isEmpty() );
@@ -409,11 +424,7 @@ void PAPaint::doFlipX()
     // cancel any drawing and flip entire canvas
     if ( isDrawing() ) doCancel();
     slotPreCommit();
-#if QT_VERSION >= QT_VERSION_CHECK( 6, 10, 0 )
     image = image.flipped( Qt::Horizontal );
-#else
-    image = image.mirrored( true, false );
-#endif
     slotCommitted();
 }
 
@@ -424,11 +435,7 @@ void PAPaint::doFlipY()
     // cancel any drawing and flip entire canvas
     if ( isDrawing() ) doCancel();
     slotPreCommit();
-#if QT_VERSION >= QT_VERSION_CHECK( 6, 10, 0 )
     image = image.flipped( Qt::Vertical );
-#else
-    image = image.mirrored( false, true );
-#endif
     slotCommitted();
 }
 

@@ -1216,7 +1216,6 @@ bool ADObject::doLoadClass( QDomElement *pdomElemClass )
 {
     QString stringClass = pdomElemClass->attribute( "ClassName" );
     if ( stringClass.isEmpty() ) return false;
-
     ADObject *pObject = getObject( stringClass );
     if ( !pObject ) return false;
 

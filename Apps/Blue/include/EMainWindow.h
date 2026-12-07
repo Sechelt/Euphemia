@@ -329,9 +329,9 @@ private slots:
     void slotChangedTool();                         // so we can adjust tool config toolbar
     void slotChangedLayerToolState();               // so we can enable/disable commit/cancel etc
 
-    // catch from scratch
-    void slotScratch();
-    void slotScratch( const QImage & );
+    // scratch
+    void slotScratch();                             /*!< handle request to copy to scratch      */
+    void slotScratch( const QVariant & );           /*!< handle request to paste from scratch   */
 
     // update dock window titles
     void slotPaletteColorWindowTitle();

@@ -38,16 +38,18 @@ public:
 
     QImage getImage();
 
-    void doAppend( const QImage & );
+    void doAppend( const QImage & );                    /*!< an image to paste and for EScratchSwatch   */
+    void doAppend( const QString &, const QImage & );   /*!< xml to paste and image for EScratchSwatch  */
     void doClear();
     void doEnableAdd( bool b = true );
 
 signals:
     void signalAdd();
-    void signalPaste( const QImage & );
+    void signalPaste( const QVariant & );
 
 protected:
-    QVector<QImage> vectorImages;
+    QVector<QImage>     vectorImages;
+    QVector<QVariant>   vectorData;
 
     EScratchSwatch *    pSwatch;
     QSlider *           pSlider;

@@ -91,6 +91,24 @@ void LScratchWidget::setMax( int n )
 void LScratchWidget::doAppend( const QImage &image )
 {
     vectorImages.append( image );
+    vectorData.append( image );
+    if ( vectorImages.count() > 1 )
+    {
+        pSlider->setMaximum( pSlider->maximum() + 1 );
+        pSlider->setValue( pSlider->maximum() );
+    }
+    else
+    {
+        pRemove->setEnabled( true );
+        pPaste->setEnabled( true );
+    }
+    pSwatch->setImage( image );
+}
+
+void LScratchWidget::doAppend( const QString &s,  const QImage &image )
+{
+    vectorImages.append( image );
+    vectorData.append( s );
     if ( vectorImages.count() > 1 )
     {
         pSlider->setMaximum( pSlider->maximum() + 1 );
@@ -107,6 +125,7 @@ void LScratchWidget::doAppend( const QImage &image )
 void LScratchWidget::doClear()
 {
     vectorImages.clear();
+    vectorData.clear();
     pSlider->setMaximum( 0 );
     pRemove->setEnabled( false );
     pPaste->setEnabled( false );
@@ -135,6 +154,7 @@ void LScratchWidget::slotRemove()
 
     // remove image
     vectorImages.remove( n );
+    vectorData.remove( n );
 
     // sync interface
     if ( vectorImages.count() )
@@ -158,7 +178,7 @@ void LScratchWidget::slotPaste()
     Q_ASSERT( n < vectorImages.count() );
 
     // tell folks that care
-    emit signalPaste( vectorImages.at( n ) );
+    emit signalPaste( vectorData.at( n ) );
 }
 
 

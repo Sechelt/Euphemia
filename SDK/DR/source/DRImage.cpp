@@ -45,6 +45,12 @@ QImage DRImage::getImage()
     return pixmap.toImage();
 }
 
+void DRImage::setImage( const QImage &i )
+{
+    pixmap = QPixmap::fromImage( i );
+    getGraphics()->update();
+}
+
 void DRImage::setPixmap( const QPixmap &i )
 {
     pixmap = i;

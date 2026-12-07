@@ -1745,9 +1745,11 @@ void EMainWindow::slotScratch( const QVariant &vData )
     {
         QString stringXML = vData.value<QString>();
         QDomDocument domDoc( metaObject()->className() );
-        if ( !domDoc.setContent( stringXML ) )
+        QDomDocument::ParseResult parseResult = domDoc.setContent( stringXML );
+        if ( !parseResult )
         {
-            QMessageBox::warning( this, tr("Scratch..."), tr("Invalid format.\nCould not create an XML document from scratch data.\n\n") );
+            qInfo() << QString( "%1 Line: %2 Column: %3" ).arg( parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn );
+            QMessageBox::information( this, tr("Scratch..."), tr("Invalid format.\nCould not create an XML document from scratch buffer.\n\n") );
             return;
         }
         QDomElement domElemRoot = domDoc.documentElement();
@@ -1761,7 +1763,9 @@ void EMainWindow::slotScratch( const QVariant &vData )
         pLayer->doPaste( vData.value<QImage>() );
         return;
     }
-    printf( "[PAH][%s][%s][%d] WARNING: Unexpected scratch data %s.\n", __FILE__, __FUNCTION__, __LINE__, vData.typeName() );
+
+    // what the !?
+    QMessageBox::information( this, tr("Scratch..."), QString( "Unexpected scratch data type %1" ).arg( vData.typeName() ) );
 }
 
 /*!

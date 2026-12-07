@@ -1189,102 +1189,33 @@ void DRDraw::doCopy()
 
 void DRDraw::doPaste()
 {
-    if ( canCancel() ) 
-    {
-        doCancel();
-    }
-    else if ( canCommit() ) 
-    {
-        doCommit();
-    }
-
-    if ( hasSelection() ) 
-    {
-        pSelectionManager->doSelectNone();
-    }
-
     QClipboard *pClipboard = QGuiApplication::clipboard();
     const QMimeData *pMimeData = pClipboard->mimeData();
 
+    // text?
     if ( pMimeData->hasText() )
     {
+        // is it XML?
         QString stringText = QGuiApplication::clipboard()->text();
-
-        // read file into XML document...
         QDomDocument domDoc( metaObject()->className() );
-
-        // if ( !domDoc.setContent( QAnyStringView( stringText ) ) )
-        if ( !domDoc.setContent( stringText ) )
+        QDomDocument::ParseResult parseResult = domDoc.setContent( stringText );
+        if ( !parseResult ) // has a bool operator - nice!
         {
-            doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nCould not create an XML document from paste buffer.\n\n") );
-            // doMessage( "ERROR", QString( "%1 Line: %2 Column: %3" ).arg( result.errorMessage ).arg( result.errorLine ).arg( result.errorColumn ) );
+            doMessage( "INFO", QString( "%1 Line: %2 Column: %3" ).arg( parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn ) );
+            doMessageBox( "INFO", LIB_NAME, tr("Invalid format.\nCould not create an XML document from paste buffer.\n\n") );
             return;
         }
-
-        // validate XML...
-        // Root element is only used to check that class in XML matches this class.
+        // paste the XML
         QDomElement domElemRoot = domDoc.documentElement();
-        if ( domElemRoot.isNull() )
-        {
-            doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nCould not find a document element.\n\n") );
-            return;
-        }
-        if ( domElemRoot.tagName() != metaObject()->className() )
-        {
-            doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nDoes not appear to be a ") + QString( metaObject()->className() ) + "." );
-            return;
-        }
-        if ( domElemRoot.attribute( "DocVer" ) != CBD_DOC_VER ) 
-        {
-            doMessageBox( "ERROR", LIB_NAME, tr("Invalid format.\nXML is not Version ") + CBD_DOC_VER );
-            return;
-        }
-
-        // Its our data so lets start processing using first child (only child)...
-        QDomNode domNode = domElemRoot.firstChild();
-        if ( domNode.isNull() )
-        {
-            doMessageBox( "ERROR", LIB_NAME, tr("Failed to get first child node in xml.") );
-            return;
-        }
-
-        // ini transaction
-        g_Transaction->initPaste( this );
-        // process all nodes
-        while ( !domNode.isNull() )
-        {
-            if ( domNode.nodeType() != QDomNode::ElementNode )
-            {
-                domNode = domNode.nextSibling();
-                continue;
-            }
-
-            QDomElement domElem = domNode.toElement();
-            if ( domElem.isNull() )
-            {
-                domNode = domNode.nextSibling();
-                continue;
-            }
-
-            if ( domElem.tagName() == "Class" )
-            { 
-                doLoadClass( &domElem );
-            }
-
-            domNode = domNode.nextSibling();
-        }
-        // fini transaction
-        g_Transaction->fini();
-
-        return;
+        return doPaste( &domElemRoot );
     }
-    else if ( pMimeData->hasImage() )
-    {
-        // what type of image?
-        doMessageBox( "INFO", tr("Paste"), tr("TODO: Paste of image into DRDraw.") );
-        return;
-    }
-    doMessageBox( "INFO", tr("Paste"), tr("Draw layer only supports; image or text.") );
+
+    // image?
+    if ( pMimeData->hasImage() )
+        // paste the image
+        return doPaste( qvariant_cast<QImage>( pMimeData->imageData() ) );
+
+    doMessageBox( "INFO", tr("Paste"), tr("Draw layer does not support pasting this data type.") );
 }
 
 void DRDraw::doPaste( const QImage &i )
@@ -1302,6 +1233,14 @@ void DRDraw::doPaste( const QImage &i )
 
 void DRDraw::doPaste( QDomElement *pdomElemRoot )
 {
+    if ( canCancel() ) 
+        doCancel();
+    else if ( canCommit() ) 
+        doCommit();
+
+    if ( hasSelection() ) 
+        pSelectionManager->doSelectNone();
+
     // validate XML...
     // Root element is only used to check that class in XML matches this class.
     if ( pdomElemRoot->isNull() )
@@ -1989,12 +1928,15 @@ DRObject* DRDraw::getObject( const QImage &i )
 {
     QGraphicsView *pView = pGraphics->scene()->views().first();
     Q_ASSERT( pView );
-    QRectF r = pView->sceneRect();
 
-    // center view and scene
-    DRImage *pObject = (DRImage*)getObject( ToolDrawImage, r.center() );
+    // get a scene point that is in view but also on canvas and have it be top left
+    QPointF pointScene = pView->mapToScene( pView->viewport()->rect() ).boundingRect().topLeft();
+    if ( pointScene.x() < 1 ) pointScene.setX( 1 );
+    if ( pointScene.y() < 1 ) pointScene.setY( 1 );
+    // create image object, size/pos it, and select it 
+    DRImage *pObject = (DRImage*)getObject( ToolDrawImage, pointScene );
     pObject->setImage( i );
-    pObject->setRect( QRectF( r.center().x() - 20, r.center().y() - 20, 20, 20 ) ); // keep small to increase chances of handles being on scene - resolve later
+    pObject->setRect( QRectF( pointScene.x(), pointScene.y(), i.width(), i.height() ) );
     pSelectionManager->setSelected( pObject );
 
     return pObject;

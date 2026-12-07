@@ -337,10 +337,13 @@ void PAPaint::doCopy()
 
 void PAPaint::doPaste()
 {
-    if ( isDrawing() ) doCancel();
-    if ( pTool ) doToolDelete();
-
-    doToolNew( QGuiApplication::clipboard()->image() );
+    QClipboard *pClipboard = QGuiApplication::clipboard();
+    const QMimeData *pMimeData = pClipboard->mimeData();
+    if ( pMimeData->hasText() )
+        return doMessageBox( tr("INFO"), tr("Paste"), tr("Pasting text is not supported by this layer.") );
+    if ( pMimeData->hasImage() )
+        return doPaste( qvariant_cast<QImage>( pMimeData->imageData() ) );
+    doMessageBox( "INFO", tr("Paste"), tr("Paint layer does not support pasting this data type.") );
 }
 
 void PAPaint::doPaste( const QImage &i )
@@ -353,6 +356,9 @@ void PAPaint::doPaste( const QImage &i )
 
 void PAPaint::doPaste( QDomElement * )
 {
+    if ( isDrawing() ) doCancel();
+    if ( pTool ) doToolDelete();
+
     doMessageBox( tr("INFO"), tr("Paste"), tr("Pasting XML not supported by this layer.") );
 }
 

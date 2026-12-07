@@ -103,6 +103,7 @@ void LScratchWidget::doAppend( const QImage &image )
         pPaste->setEnabled( true );
     }
     pSwatch->setImage( image );
+    setPasteIcon( vectorData.count() - 1);
 }
 
 void LScratchWidget::doAppend( const QString &s,  const QImage &image )
@@ -120,6 +121,7 @@ void LScratchWidget::doAppend( const QString &s,  const QImage &image )
         pPaste->setEnabled( true );
     }
     pSwatch->setImage( image );
+    setPasteIcon( vectorData.count() - 1);
 }
 
 void LScratchWidget::doClear()
@@ -130,6 +132,7 @@ void LScratchWidget::doClear()
     pRemove->setEnabled( false );
     pPaste->setEnabled( false );
     pSwatch->setImage( QImage() );
+    pPaste->setIcon( QIcon( ":W/paste" ) );
 }
 
 void LScratchWidget::doEnableAdd( bool b )
@@ -137,10 +140,24 @@ void LScratchWidget::doEnableAdd( bool b )
     pAdd->setEnabled( b );
 }
 
+void LScratchWidget::setPasteIcon( int n )
+{
+    Q_ASSERT( n < vectorData.count() );
+
+    if ( vectorData.at( n ).typeName() == QString( "QString" ) )
+        return pPaste->setIcon( QIcon( ":DR/Draw" ) );
+
+    if ( vectorData.at( n ).typeName() == QString( "QImage" ) )
+        return pPaste->setIcon( QIcon( ":PA/Paint" ) );
+
+    pPaste->setIcon( QIcon( ":W/paste" ) );
+}
+
 void LScratchWidget::slotSlider( int n )
 {
     if ( n >= vectorImages.count() ) return;
     pSwatch->setImage( vectorImages.at( n ) );
+    setPasteIcon( n );
 }
 
 void LScratchWidget::slotRemove()
@@ -161,6 +178,7 @@ void LScratchWidget::slotRemove()
     {
         pSlider->setMaximum( vectorImages.count() - 1 );
         pSwatch->setImage( vectorImages.at( pSlider->value() ) );
+        setPasteIcon( pSlider->value() );
     }
     else
     {
@@ -170,7 +188,7 @@ void LScratchWidget::slotRemove()
 
 void LScratchWidget::slotPaste()
 {
-    // must have an image to remove
+    // must have an image to paste
     Q_ASSERT( vectorImages.count() );
 
     // current index

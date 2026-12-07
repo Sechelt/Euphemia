@@ -55,9 +55,10 @@ protected:
     QSlider *           pSlider;
     QToolButton *pAdd;
     QToolButton *pRemove;
-    QToolButton *pPaste;
-
+    QToolButton *pPaste;        // ":W/paste", ":DR/Draw", ":PA/Paint"
     int nMax = 10;
+
+    void setPasteIcon( int n );
 
 protected slots:
     void slotSlider( int );

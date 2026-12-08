@@ -72,7 +72,6 @@
             <F N="source/LPanner.cpp"/>
             <F N="source/LPixelsWidget.cpp"/>
             <F N="source/LSBackground.cpp"/>
-            <F N="source/LScratchWidget.cpp"/>
             <F N="source/LSEllipse.cpp"/>
             <F N="source/LSGeneral.cpp"/>
             <F N="source/LSGrid.cpp"/>
@@ -110,7 +109,6 @@
             <F N="include/LPanner.h"/>
             <F N="include/LPixelsWidget.h"/>
             <F N="include/LSBackground.h"/>
-            <F N="include/LScratchWidget.h"/>
             <F N="include/LSEllipse.h"/>
             <F N="include/LSGeneral.h"/>
             <F N="include/LSGrid.h"/>

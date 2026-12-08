@@ -47,7 +47,6 @@ HEADERS += \
         include/LPanner.h \
         include/LPixelsWidget.h \
         include/LSBackground.h \
-        include/LScratchWidget.h \
         include/LSEllipse.h \
         include/LSGeneral.h \
         include/LSGrid.h \
@@ -81,7 +80,6 @@ SOURCES += \
         source/LPanner.cpp \
         source/LPixelsWidget.cpp \
         source/LSBackground.cpp \
-        source/LScratchWidget.cpp \
         source/LSEllipse.cpp \
         source/LSGeneral.cpp \
         source/LSGrid.cpp \

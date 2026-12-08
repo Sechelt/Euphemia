@@ -511,6 +511,60 @@ QImage DDiagram::getAsPng( bool bCrop )
     return image;
 }
 
+QImage DDiagram::getCopyImage()
+{
+    // ini transaction
+    g_Transaction->initCopy( this, getCopyMode() );
+
+    QImage image( getScene()->sceneRect().width(), getScene()->sceneRect().height(), QImage::Format_RGB32 );
+    QPainter painter( &image );
+    QStyleOptionGraphicsItem options;
+    QRectF r;
+    QList<ADObject*> listChildren = getObjects(); // use selection manager instead?
+    for( ADObject *pChild : listChildren )
+    {   
+        if ( !pChild->isSelectable() || !pChild->isSelected() )
+            continue;
+        if ( !pChild->inherits( "DObject" ) )
+            continue;
+        DObject *p = (DObject*)pChild;
+        r |= p->boundingRect();
+        p->paint( &painter, &options, nullptr );
+    }
+    // fini transaction
+    g_Transaction->fini();
+
+    return image.copy( r.toRect() );
+}
+
+QString DDiagram::getCopyXML()
+{
+    // ini transaction
+    g_Transaction->initCopy( this, getCopyMode() );
+
+    // create an XML document with class name and document version...
+    QDomDocument domDoc( metaObject()->className() );
+    QDomElement domElementRoot = domDoc.createElement( metaObject()->className() );
+    // domElementRoot.setAttribute( "DocVer", SDK_DOC_VER );
+    domDoc.appendChild( domElementRoot );
+
+    QList<ADObject*> listChildren = getObjects();
+    ADObject *pChild;
+    foreach( pChild, listChildren )
+    {   
+        if ( !pChild->isSelectable() || !pChild->isSelected() )
+           continue;
+
+        pChild->doSave( &domDoc, &domElementRoot );
+    }
+
+    // fini transaction
+    g_Transaction->fini();
+
+    // write
+    return domDoc.toString();
+}
+
 /*!
     NOTE: Should check to see if we are read-only.
 */
@@ -1486,92 +1540,20 @@ void DDiagram::slotSelectionPaste()
     }
 
     // get data from system clipboard
-    QString string = pClipboard->text();
-    if ( string.isEmpty() ) return;
+    QString stringText = pClipboard->text();
+    if ( stringText.isEmpty() ) return;
 
     QDomDocument    domDoc( metaObject()->className() );
-    QDomElement     domElemDiagram;
-    if ( !domDoc.setContent( string ) )
+    QDomDocument::ParseResult result = domDoc.setContent( stringText );
+    if ( !result )
     {
         doMessageBox( "ERROR", LIB_NAME, tr("Invalid paste format.\n\n") );
-//        doMessage( "ERROR", QString( "%1 Line: %2 Column: %3" ).arg( result.errorMessage ).arg( result.errorLine ).arg( result.errorColumn ) );
+        doMessage( "ERROR", QString( "%1 Line: %2 Column: %3" ).arg( result.errorMessage ).arg( result.errorLine ).arg( result.errorColumn ) );
         return;
     }
 
-    // interpret
-    domElemDiagram = domDoc.documentElement();
-    if ( domElemDiagram.isNull() )
-    {
-        doMessageBox( "WARNING", LIB_NAME, tr("Invalid paste format.\nCould not find a document element.\n\n") );
-        return;
-    }
-    if ( domElemDiagram.tagName() != metaObject()->className() )
-    {
-        doMessageBox( "WARNING", LIB_NAME, tr("Invalid paste format.\nCould not find a document element.\n\n") + QString( metaObject()->className() ) );
-        return;
-    }
-
-    // ini transaction
-    g_Transaction->initPaste( this );
-
-    //
-    slotSelectNone();
-
-    // process child nodes...
-    QDomNode    domNode = domElemDiagram.firstChild();
-    int         nRef    = 0;
-
-    while ( !domNode.isNull() )
-    {
-        if ( domNode.nodeType() != QDomNode::ElementNode )
-        {
-            domNode = domNode.nextSibling();
-            continue;
-        }
-
-        QDomElement domElem = domNode.toElement();
-        if ( domElem.isNull() )
-        {
-            domNode = domNode.nextSibling();
-            continue;
-        }
-
-        if ( domElem.tagName() == "Class" )
-        { 
-            doLoadClass( &domElem );
-        }
-        else if ( domElem.tagName() == "Reference" )
-        { 
-            doLoadReference( &nRef, &domElem );
-        }
-
-        domNode = domNode.nextSibling();
-    }
-
-    // glue stuff together
-    doPostLoad();
-    // do this again as doPostLoad selects everything?
-    slotSelectNone();
-
-    // select pasted objects (avoid selecting objects within a group - just select the group)
-    {
-        QList<QString> listPasted = g_Transaction->mapXRef.values();
-        QString stringPath;
-        foreach( stringPath, listPasted )
-        {
-            ADObject *p = g_Transaction->pRoot->getObject( stringPath.split( ',' ) );
-            if ( !p ) continue;
-            if ( !p->inherits("DObject") ) continue;
-            DObject *pObject = (DObject*)p;
-            if ( pObject->inGroup() ) continue;
-            if ( pObject->inLayout() ) continue;
-            if ( !pObject->isSelectable() ) continue;
-            pSelectionManager->setSelected( p );
-        }
-    }
-
-    // fini transaction
-    g_Transaction->fini();
+    QDomElement domElemDiagram = domDoc.documentElement();
+    doPaste( &domElemDiagram );
 }
 
 /*!
@@ -2411,6 +2393,82 @@ void DDiagram::doFind( ADObjectPathItem::enumValueTypes nValueType, ADObjectPath
     if ( Criteria.bOther && getVer().contains( Criteria.stringValue ) ) eventOutputFind( listObjectPathItems, getIcon(), getVer() );                              
     AWObject::doFind( nValueType, listObjectPathItems, Criteria );                                                                 
     return;
+}
+
+void DDiagram::doPaste( QDomElement *pdomElemDiagram )
+{
+    if ( pdomElemDiagram->isNull() )
+    {
+        doMessageBox( "WARNING", LIB_NAME, tr("Invalid paste format.\nCould not find a document element.\n\n") );
+        return;
+    }
+    if ( pdomElemDiagram->tagName() != metaObject()->className() )
+    {
+        doMessageBox( "WARNING", LIB_NAME, tr("Invalid paste format.\nCould not find a document element.\n\n") + QString( metaObject()->className() ) );
+        return;
+    }
+
+    // ini transaction
+    g_Transaction->initPaste( this );
+
+    //
+    slotSelectNone();
+
+    // process child nodes...
+    QDomNode    domNode = pdomElemDiagram->firstChild();
+    int         nRef    = 0;
+
+    while ( !domNode.isNull() )
+    {
+        if ( domNode.nodeType() != QDomNode::ElementNode )
+        {
+            domNode = domNode.nextSibling();
+            continue;
+        }
+
+        QDomElement domElem = domNode.toElement();
+        if ( domElem.isNull() )
+        {
+            domNode = domNode.nextSibling();
+            continue;
+        }
+
+        if ( domElem.tagName() == "Class" )
+        { 
+            doLoadClass( &domElem );
+        }
+        else if ( domElem.tagName() == "Reference" )
+        { 
+            doLoadReference( &nRef, &domElem );
+        }
+
+        domNode = domNode.nextSibling();
+    }
+
+    // glue stuff together
+    doPostLoad();
+    // do this again as doPostLoad selects everything?
+    slotSelectNone();
+
+    // select pasted objects (avoid selecting objects within a group - just select the group)
+    {
+        QList<QString> listPasted = g_Transaction->mapXRef.values();
+        QString stringPath;
+        foreach( stringPath, listPasted )
+        {
+            ADObject *p = g_Transaction->pRoot->getObject( stringPath.split( ',' ) );
+            if ( !p ) continue;
+            if ( !p->inherits("DObject") ) continue;
+            DObject *pObject = (DObject*)p;
+            if ( pObject->inGroup() ) continue;
+            if ( pObject->inLayout() ) continue;
+            if ( !pObject->isSelectable() ) continue;
+            pSelectionManager->setSelected( p );
+        }
+    }
+
+    // fini transaction
+    g_Transaction->fini();
 }
 
 QDomElement DDiagram::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )   

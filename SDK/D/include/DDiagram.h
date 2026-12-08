@@ -109,6 +109,8 @@ public:
     virtual QByteArray                  getAsSvg();
     virtual QPixmap                     getAsPixmap( bool bCrop = false );
     virtual QImage                      getAsPng( bool bCrop = false );
+    virtual QImage                      getCopyImage(); // for scratch
+    virtual QString                     getCopyXML();   // for scratch
     virtual bool                        isPagePrinter() { return bPagePrinter; }
     virtual bool                        canCut();
     virtual bool                        canCopy();
@@ -173,6 +175,7 @@ public:
     virtual ADValidation::Severity getValidationSeverity( const QString &stringClass, ADValidation::Strictness nStrictness, const QString &stringValidation ); // lookup severity
     virtual void doValidate( ADValidation::Strictness nStrictness, ADObjectPathItem::enumValueTypes nValueType, ADObjectPathList listObjectPathItems );
 
+    virtual void doPaste( QDomElement *pdomElemDiagram );
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );
     virtual bool doLoad( QDomElement *pdomElemModel );                               
     virtual void doPostLoad();                                                       

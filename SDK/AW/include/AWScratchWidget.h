@@ -1,42 +1,70 @@
+/*
+ * Copyright 2020-2026, Peter Harvey <pharvey@codebydesign.com>
+ * All rights reserved.
+ *
+ * This file is part of the Blue codebase.
+ * [placeholder]
+ *
+ */
+
 #ifndef H_AWScratchWidget
 #define H_AWScratchWidget
 
-#include <CBD.h>
+#include <QtWidgets>
 
-#include <QSvgRenderer>
+class AWScratchSwatch : public QWidget
+{
+    Q_OBJECT
+public:
+    AWScratchSwatch( QWidget *pParent );
 
-/*!
- * \class AWScratchWidget 
- * \brief A widget for managing 'scratch pads'. To be used in a dock window in similar fashion to AWPanWidget. 
- *  
- * ScratchPads are widgets which can hold bits of a document. The bits are copied from the document and pasted into the ScratchPad. 
- * It is expected that the ScratchPads will be read-only (other than the paste to load it and cut/delete to empty it). 
- * It is also expected that a paste will replace all existing contents (if any). 
- * ScratchPads are NOT saved with the document and have no connection to the document other than its existence. 
- * Closing the document deletes all ScratchPad data. 
- *  
- * \author pharvey (3/25/20)
- */
+    void setImage( const QImage &image );
+
+protected:
+    void paintEvent( QPaintEvent *pEvent );
+
+private:
+    QImage image;
+};
+
+
 class AWScratchWidget : public QWidget
 {
     Q_OBJECT
 public:
-    AWScratchWidget( QWidget *pwidgetParent, const QString &stringXML, QXmlStreamReader *pSvg );
-    virtual ~AWScratchWidget();
+    AWScratchWidget( QWidget *pParent );
+
+    void setMax( int );
+
+    QImage getImage();
+
+    void doAppend( const QImage &, const QIcon &icon = QIcon( ":W/paste" ) );                    /*!< an image to paste and for AWScratchSwatch   */
+    void doAppend( const QString &, const QImage &, const QIcon &icon = QIcon( ":W/paste" ) );   /*!< xml to paste and image for AWScratchSwatch  */
+    void doClear();
+    void doEnableAdd( bool b = true );
+
+signals:
+    void signalAdd();
+    void signalPaste( const QVariant & );
 
 protected:
-    QString         stringXML;
-    QSvgRenderer *  pRenderer;
-};
+    QVector<QIcon>      vectorIcons;
+    QVector<QImage>     vectorImages;
+    QVector<QVariant>   vectorData;
 
-class AWScratchTabWidget : public QTabWidget
-{
-    Q_OBJECT
-public:
-    AWScratchTabWidget( QWidget *pwidgetParent );
-    virtual ~AWScratchTabWidget();
-    
-    virtual void contextMenuEvent( QContextMenuEvent *pEvent );
+    AWScratchSwatch *   pSwatch;
+    QSlider *           pSlider;
+    QToolButton *pAdd;
+    QToolButton *pRemove;
+    QToolButton *pPaste;        // ":W/paste", ":DR/Draw", ":PA/Paint"
+    int nMax = 10;
+
+    void setPasteIcon( int n );
+
+protected slots:
+    void slotSlider( int );
+    void slotRemove();
+    void slotPaste();
 };
 
 #endif 

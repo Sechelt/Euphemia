@@ -74,7 +74,7 @@ private:
     QStackedWidget *pWidgetStackPanners;        // editor provides a widget we can stick in here (or nullptr) \sa AWEditorWidget::getPanWidget()
     // Dock ScratchPad
     QDockWidget *       pDockScratchPad;  
-    AWScratchTabWidget *pScratchTabWidget;
+    AWScratchWidget *   pScratchWidget;
     // Dock Output
     QDockWidget *   pDockOutput;                // primarily for output captured from pFile
     SAOutputWidget *pOutputWidget;
@@ -185,6 +185,10 @@ private slots:
     void slotModified( AWEditorWidget *p );
     void slotModified();
     void slotSelected( ADObject *p, bool );
+
+    // scratch
+    void slotScratch();                             /*!< handle request to copy to scratch      */
+    void slotScratch( const QVariant & );           /*!< handle request to paste from scratch   */
 };
 
 #endif

@@ -676,7 +676,7 @@ void EMainWindow::doInitDockScratch()
     pDockScratch = new QDockWidget( tr("Scratch"), this );
     pDockScratch->setObjectName( "DockScratch" );
     pDockScratch->setAllowedAreas( Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea );
-    pScratchWidget = new LScratchWidget( pDockScratch );
+    pScratchWidget = new AWScratchWidget( pDockScratch );
     pDockScratch->setWidget( pScratchWidget );
     addDockWidget( Qt::RightDockWidgetArea, pDockScratch );
 
@@ -1713,10 +1713,10 @@ void EMainWindow::slotScratch()
     switch ( nTransportType )
     {
         case LLayer::TransportTypeImage:
-            pScratchWidget->doAppend( pLayer->getCopyImage() );
+            pScratchWidget->doAppend( pLayer->getCopyImage(), pLayer->getIcon() );
             return;
         case LLayer::TransportTypeXML:
-            pScratchWidget->doAppend( pLayer->getCopyXML(), pLayer->getCopyImage() );
+            pScratchWidget->doAppend( pLayer->getCopyXML(), pLayer->getCopyImage(), pLayer->getIcon() );
             return;
         case LLayer::TransportTypeNone:
             QMessageBox::information( this, tr("Scratch..."), tr("No transport type for the layer class.") );

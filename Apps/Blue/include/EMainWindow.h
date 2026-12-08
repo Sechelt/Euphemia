@@ -18,12 +18,13 @@
 #include <WIconLayout.h>
 #include <WSizeDialog.h>
 
+#include <AWScratchWidget.h>
+
 #include <LGraphicsView.h>
 #include <LPanner.h>
 #include <LLayersWidget.h>
 #include <LColorsWidget.h>
 #include <LPixelsWidget.h>
-#include <LScratchWidget.h>
 #include <LToolsWidget.h>
 
 #include "EWorkspace.h"
@@ -75,7 +76,7 @@ private:
     QMap<QString,QWidget*>  mapToolBoxs;       /*!< layer-class,toolbox                */
 
     QDockWidget *           pDockScratch;
-    LScratchWidget *        pScratchWidget;
+    AWScratchWidget *        pScratchWidget;
 
     QDockWidget *           pDockLayers;
     LLayersWidget *         pLayersWidget;

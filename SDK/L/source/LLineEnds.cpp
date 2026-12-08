@@ -10,10 +10,12 @@
 #include "LLineEnds.h"
 
 LLineEnds::LLineEnds()
+    : QObject()
 {
 }
 
 LLineEnds::LLineEnds( const LLineEnds &t )
+    : QObject()
 {
     *this = t;
 }  

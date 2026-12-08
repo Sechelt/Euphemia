@@ -326,9 +326,13 @@ void SAMainWindow::doInitDockScratchPad()
 {
     pDockScratchPad = new QDockWidget( tr( "ScratchPad" ), this );
     pDockScratchPad->setObjectName( "ScratchPad" );
-    pScratchTabWidget = new AWScratchTabWidget( pDockScratchPad );
-    pDockScratchPad->setWidget( pScratchTabWidget );
+    pScratchWidget = new AWScratchWidget( pDockScratchPad );
+    pDockScratchPad->setWidget( pScratchWidget );
     addDockWidget( Qt::RightDockWidgetArea, pDockScratchPad );
+
+    pScratchWidget->doEnableAdd(); 
+    connect( pScratchWidget, SIGNAL(signalAdd()), SLOT(slotScratch()) );
+    connect( pScratchWidget, SIGNAL(signalPaste(const QVariant &)), SLOT(slotScratch(const QVariant &)) );
 
     pMenuWindow->addAction( pDockScratchPad->toggleViewAction() );
 }
@@ -1030,5 +1034,67 @@ void SAMainWindow::slotSelected( ADObject *p, bool b )
     }
 }
 
+
+void SAMainWindow::slotScratch() // to scratch
+{
+    AWEditorWidget *pEditorWidget = (AWEditorWidget*)pCentralWidget->currentWidget();
+    if ( !pEditorWidget ) 
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("No active canvas.") );
+        return;
+    }
+
+    AWObject *pObject = pEditorWidget->getObject();
+    if ( !pObject->inherits( "DDiagram" ) )
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("Not a diagram.") );
+        return;
+    }
+
+    DDiagram *pDiagram = (DDiagram*)pObject;
+    if ( !pDiagram->canCopy() )
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("Nothing selected.") );
+        return;
+    }
+
+    pScratchWidget->doAppend( pDiagram->getCopyXML(), pDiagram->getCopyImage(), pDiagram->getIcon() );
+}
+
+void SAMainWindow::slotScratch( const QVariant &vData ) // from scratch
+{
+    AWEditorWidget *pEditorWidget = (AWEditorWidget*)pCentralWidget->currentWidget();
+    if ( !pEditorWidget ) 
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("No active editor.") );
+        return;
+    }
+
+    AWObject *pObject = pEditorWidget->getObject();
+    if ( !pObject->inherits( "DDiagram" ) )
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("Not a diagram.") );
+        return;
+    }
+
+    DDiagram *pDiagram = (DDiagram*)pObject;
+    if ( vData.typeName() != QString( "QString" ) )
+    {
+        QMessageBox::information( this, tr("Scratch..."), tr("Data not a string.") );
+        return;
+    }
+
+    QString stringXML = vData.value<QString>();
+    QDomDocument domDoc( metaObject()->className() );
+    QDomDocument::ParseResult parseResult = domDoc.setContent( stringXML );
+    if ( !parseResult )
+    {
+        qInfo() << QString( "%1 Line: %2 Column: %3" ).arg( parseResult.errorMessage ).arg( parseResult.errorLine ).arg( parseResult.errorColumn );
+        QMessageBox::information( this, tr("Scratch..."), tr("Invalid format.\nCould not create an XML document from scratch buffer.\n\n") );
+        return;
+    }
+    QDomElement domElemRoot = domDoc.documentElement();
+    pDiagram->doPaste( &domElemRoot );
+}
 
 

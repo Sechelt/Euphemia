@@ -32,7 +32,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 # Version. This is used by the build system (dynamic library version for example) and should be consistent
 # with the version information in the root SDK.h
 #
-VERSION=6.0.0
+VERSION=6.0.1
 
 # This will cause a stream of debug statements useful when debugging destructor related issues.
 # DEFINES += DEBUG_DESTRUCTORS

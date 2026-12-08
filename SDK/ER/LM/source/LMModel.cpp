@@ -214,9 +214,9 @@ LMModel::LMModel( ADObject *pParent, const QString &stringName )
     mapMeta.insert( "LMRule", ADMeta( QIcon( ":LM/Rule16x16" ), "LMRule", "Rule" ) );
 
     // mark-up stuff
-    mapMeta.insert( "DTitle", ADMeta( QIcon( ":DR/Title" ), "DTitle", "Title" ) );
-    mapMeta.insert( "DTitleDoc", ADMeta( QIcon( ":DR/Title" ), "DTitleDoc", "Title Doc" ) );
-    mapMeta.insert( "DCallOut", ADMeta( QIcon( ":DR/CallOut" ), "DCallOut", "Call Out" ) );
+    mapMeta.insert( "DTitle", ADMeta( QIcon( ":D/Title" ), "DTitle", "Title" ) );
+    mapMeta.insert( "DTitleDoc", ADMeta( QIcon( ":D/Title" ), "DTitleDoc", "Title Doc" ) );
+    mapMeta.insert( "DCallOut", ADMeta( QIcon( ":D/CallOut" ), "DCallOut", "Call Out" ) );
 
     nDisplayFlags = 0;
     nDisplayFlags |= DisplayDataType;

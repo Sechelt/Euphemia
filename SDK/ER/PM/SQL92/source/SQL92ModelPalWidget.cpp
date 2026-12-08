@@ -39,9 +39,9 @@ SQL92ModelPalWidget::SQL92ModelPalWidget( SQL92ModelEditorWidget *pEditor, QWidg
         QWidget *pWidgetTools = new QWidget();
         // pWidgetTools->setStyleSheet( "background-color: lightblue" );
         WIconLayout *pLayout = new WIconLayout;
-        pLayout->addWidget( new WIconWidget( tr( "Title" ), QIcon( ":DR/Title" ).pixmap( 16, 16 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Title Doc" ), QIcon( ":DR/Title" ).pixmap( 16, 16 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Call Out" ), QIcon( ":DR/CallOut" ).pixmap( 16, 16 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Title" ), QIcon( ":D/Title" ).pixmap( 16, 16 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Title Doc" ), QIcon( ":D/Title" ).pixmap( 16, 16 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Call Out" ), QIcon( ":D/CallOut" ).pixmap( 16, 16 ), pWidgetTools ) );
 
         pWidgetTools->setLayout( pLayout );
         pToolBox->addItem( pWidgetTools, tr( "MarkUp" ) );

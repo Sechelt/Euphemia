@@ -3,7 +3,7 @@
     #include "../../Euphemia.h"
     #define APP_NAME "Blue"
     #define APP_DESC "Painting and Drawing canvas"
-    #define APP_VER "0.0.3"
+    #define APP_VER "1.0.1"
 #endif
 
 

@@ -1,7 +1,7 @@
 #ifndef H_LMLine
 #define H_LMLine
 
-#include <DLine90Auto.h>
+#include <DLinePoly.h>
 
 #include "LMObject.h"
 
@@ -14,7 +14,7 @@ class LMModel;
  *  
  * \author pharvey (3/13/20)
  */
-class LMLine : public DLine90Auto, public LMObject
+class LMLine : public DLinePoly, public LMObject
 {
     Q_OBJECT
 public:

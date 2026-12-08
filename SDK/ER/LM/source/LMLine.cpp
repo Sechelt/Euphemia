@@ -4,7 +4,7 @@
 #include "LMModel.h" 
 
 LMLine::LMLine( LMModel *pParent )
-: DLine90Auto( pParent ), LMObject( this )
+: DLinePoly( pParent ), LMObject( this )
 {
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );

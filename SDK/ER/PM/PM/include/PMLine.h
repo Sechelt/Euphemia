@@ -1,13 +1,13 @@
 #ifndef H_PMLine
 #define H_PMLine
 
-#include <DLine90Auto.h>
+#include <DLinePoly.h>
 
 #include "PMObject.h"
 
 class PMModel;
 
-class PMLine : public DLine90Auto, public PMObject
+class PMLine : public DLinePoly, public PMObject
 {
     Q_OBJECT
 public:

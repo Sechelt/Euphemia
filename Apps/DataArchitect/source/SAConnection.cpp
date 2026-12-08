@@ -16,6 +16,8 @@
 #include <MSAModel.h>
 #include <SLModel.h>
 
+#include "SAFile.h"
+
 SAConnection::SAConnection( AWObject *pParent, const QString &stringName )
     : DATAWConnection( pParent, stringName )
 {
@@ -81,7 +83,9 @@ ADObject *SAConnection::getObject( const QString &s, ADObject * )
         p = pModel = new LMModel( this );
         pModel->getValidationConfiguration();
         pModel->setScene( new DGraphicsSceneProxy( pModel, QRectF( 0, 0, 1000, 1000 ) ) );
-        connect( pModel, SIGNAL(signalCreatePhysicalModel(LMModel *)), SLOT(slotCreatePhysicalModel(LMModel *)) );
+        SAFile *pFile = (SAFile*)getParent( "SAFile" );
+        Q_ASSERT( pFile );
+        connect( pModel, SIGNAL(signalCreatePhysicalModel(LMModel *)), pFile, SLOT(slotCreatePhysicalModel(LMModel *)) );
     }
 
     else if ( stringClass == "SQL92Model" )

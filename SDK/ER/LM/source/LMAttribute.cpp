@@ -623,10 +623,10 @@ void LMAttribute::doUsesRemove( ADObject *pObject, const QString &s  )
 {
     ADObject::doUsesRemove( pObject, s );
 
-    //
-    if ( pObject->inherits( "LMDataItem" ) )
+    // NOTE: pObject className == "ADObject" here if called from ADObject destructor
+
+    if ( pDataItem && pObject == pDataItem )
     {
-        Q_ASSERT( pDataItem );
         disconnect( pDataItem, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModifiedReference(ADObject*)) );
         pDataItem = nullptr;
         emit signalModified( pObject );

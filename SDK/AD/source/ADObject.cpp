@@ -82,7 +82,12 @@ ADObject::~ADObject()
         }
     }
 
-    // Remove all UsedBy
+    // NOTE:    If you plan to override doUsesRemove/doUsedByRemove to catch these events
+    //          then note that the object passed will be an ADObject making className less useful.
+    //
+    //          You can do all of this in a derived class destructor if className needs to be more accurate.
+
+    // get objects using this to stop it
     {   
         QList<ADObjectReferenceKey> listKeys = mapUsedBy.keys();
         ADObjectReferenceKey Key;
@@ -93,7 +98,7 @@ ADObject::~ADObject()
     }
     mapUsedBy.clear();
 
-    // Remove all Uses
+    // stop using others
     {
         QList<ADObjectReferenceKey> listKeys = mapUses.keys();
         ADObjectReferenceKey Key;
@@ -2186,6 +2191,8 @@ bool ADObject::doConnect( ADObject *pObject, const QString &stringName )
 
 /*!
  * \brief Disconnect (remove a reference) to any that match the given filter.
+ * 
+ * This filters on mapUses NOT mapUsedBy.
  * 
  * Derived classes may override this method and, under certain circumstances, refuse. Hence; the bool return value. 
  * The lower level methods (used in here) can be used directly to guarantee a connection but consider them internal.

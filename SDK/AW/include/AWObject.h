@@ -53,10 +53,10 @@ public:
 
     // DO'rs
     virtual void doLoadChildren() {}
-    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );
+    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
     //    virtual bool doLoad( QDomElement *pdomElem );
-    virtual void doFind( ADObjectPathItem::enumValueTypes nValueType, ADObjectPathList listObjectPathItems, const ADFindCriteria &Criteria );
-    virtual void doMessageBox( const QString &stringSeverity, const QString &stringCaption, const QString &stringMessage );
+    virtual void doFind( ADObjectPathItem::enumValueTypes nValueType, ADObjectPathList listObjectPathItems, const ADFindCriteria &Criteria ) override;
+    virtual void doMessageBox( const QString &stringSeverity, const QString &stringCaption, const QString &stringMessage ) override;
     virtual void doGoTo();
 
 signals:
@@ -79,7 +79,7 @@ protected:
     bool                bLoadingChildren = false;
 
     // save/load level 3 (supporting)
-    virtual void doClear(); // Extend ADObject::doDataClear so as to untangle from UI before being deleted.
+    virtual void doClear(); // Extend ADObject::doClear so as to untangle from UI before being deleted.
     virtual QDomElement doSaveDynamicData( QDomDocument *pdomDoc );
     virtual void        doLoadDynamicData( QDomElement *pdomElem );
 };

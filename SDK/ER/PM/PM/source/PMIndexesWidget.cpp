@@ -19,8 +19,8 @@ PMIndexesWidget::PMIndexesWidget( PMTableBase *pTableBase, QWidget *pwidgetParen
     setDelete();
 
     // Load                                                                                                                                                         
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                                                                                                                                   
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 
     doLoadState();
 }
@@ -54,7 +54,7 @@ void PMIndexesWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->item( nRow, 1 )->setText( pIndex->getName() );                    
     ptable->item( nRow, 2 )->setText( pIndex->getUnique() ? "*" : "" );                    
 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void PMIndexesWidget::doRowGet( int nRow, AWObject *pObject )

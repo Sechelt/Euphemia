@@ -79,6 +79,8 @@ void PMRulesUsedWidget::slotNewRule()
 
 void PMRulesUsedWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0
     AWDataTable::doRowSet( nRow, pObject );
 
@@ -87,6 +89,8 @@ void PMRulesUsedWidget::doRowSet( int nRow, AWObject *pObject )
 
     ptable->item( nRow, 1 )->setText( pRule->getName() );
     ptable->item( nRow, 2 )->setText( QString::number( pRule->getRuleType() ) );
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void PMRulesUsedWidget::doRowGet( int nRow, AWObject *pObject )

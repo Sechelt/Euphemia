@@ -20,9 +20,9 @@ protected slots:
     virtual void slotDefault( const QString &s )    { pAttribute->setDefault( s );   }
     virtual void slotFormat( const QString &s )     { pAttribute->setFormat( s );    }  
     virtual void slotUnit( const QString &s )       { pAttribute->setUnit( s );      }
-    virtual void slotForceUpper( int n )            { pAttribute->setForceUpperCase( n );   }
-    virtual void slotForceLower( int n )            { pAttribute->setForceLowerCase( n );   }
-    virtual void slotRestrictModify( int n )        { pAttribute->setRestrictModify( n );   }
+    virtual void slotForceUpper( Qt::CheckState n )            { pAttribute->setForceUpperCase( n );   }
+    virtual void slotForceLower( Qt::CheckState n )            { pAttribute->setForceLowerCase( n );   }
+    virtual void slotRestrictModify( Qt::CheckState n )        { pAttribute->setRestrictModify( n );   }
 
 protected:
     LMAttribute *       pAttribute;             

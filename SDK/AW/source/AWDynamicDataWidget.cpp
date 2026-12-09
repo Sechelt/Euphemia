@@ -105,7 +105,7 @@ void AWDynamicDataWidget::doInit()
     doLoad();
 
     // after load to avoid calls to validate/accept changes
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void AWDynamicDataWidget::doLoad()

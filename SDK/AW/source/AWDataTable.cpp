@@ -243,8 +243,8 @@ void AWDataTable::doInit()
     pActionDown->setVisible( false );
 
     // derived clas constructor should do the following...
+    // connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     // doTableSet();
-    // connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 /*!
@@ -252,6 +252,9 @@ void AWDataTable::doInit()
 */    
 void AWDataTable::doTableSet()
 {
+    // \note This will trigger cellChanged for each col. and, because of the order of events, will cause all to be blanked out.
+    //       So temp disconnect.
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     // Set most columns "stretchable". This means;
     // - columns are same width
     // - columns will be sized to be visible
@@ -266,8 +269,7 @@ void AWDataTable::doTableSet()
     if ( bUses )
     {
         QList<ADObjectReferenceKey> listKeys = pmodelParent->getUsesKeys();
-        ADObjectReferenceKey Key;
-        foreach( Key, listKeys )
+        for ( ADObjectReferenceKey Key : listKeys )
         {
             if ( bClassInherits )
             { 
@@ -287,12 +289,12 @@ void AWDataTable::doTableSet()
         else
             listObjects = pmodelParent->getObjects( QString(), stringClass, QString() );
 
-        ADObject *p;
-        foreach( p, listObjects )
+        for ( ADObject *p : listObjects )
         {
             doRowAppend( (AWObject*)p );
         }
     }
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void AWDataTable::doRowAppend( AWObject *pObject )

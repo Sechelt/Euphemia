@@ -68,6 +68,8 @@ void LMAttributesUsedWidget::slotNew()
 
 void LMAttributesUsedWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0                      
     AWDataTable::doRowSet( nRow, pObject );            
                                                       
@@ -76,6 +78,8 @@ void LMAttributesUsedWidget::doRowSet( int nRow, AWObject *pObject )
                                                       
     ptable->item( nRow, 1 )->setText( pAttribute->getName() );
     ptable->item( nRow, 2 )->setText( pAttribute->getCode() );
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void LMAttributesUsedWidget::doRowGet( int nRow, AWObject *pObject )

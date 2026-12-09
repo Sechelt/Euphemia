@@ -22,8 +22,8 @@ LMDomainsWidget::LMDomainsWidget( LMModel *pmodelParent, QWidget *pwidgetParent 
     setDelete();
 
     // Load                                       
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 LMDomainsWidget::~LMDomainsWidget()
@@ -42,6 +42,8 @@ void LMDomainsWidget::slotNew()
 
 void LMDomainsWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0                         
     AWDataTable::doRowSet( nRow, pObject );               
                                                          
@@ -55,6 +57,8 @@ void LMDomainsWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->item( nRow, 5 )->setText( pDomain->getPrecision1() );
     ptable->item( nRow, 6 )->setText( pDomain->getPrecision2() );
     ptable->item( nRow, 7 )->setText( pDomain->getScale() );     
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void LMDomainsWidget::doRowGet( int nRow, AWObject *pmodel )

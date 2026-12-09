@@ -3,6 +3,7 @@
 
 #include "LMDataItem.h"
 #include "LMDomain.h"
+#include "LMAttribute.h"
 
 LMDataItemsWidget::LMDataItemsWidget( LMModel *ptableParent, QWidget *pwidgetParent )
     : AWDataTable( ptableParent, "LMDataItem", pwidgetParent )
@@ -25,7 +26,7 @@ LMDataItemsWidget::LMDataItemsWidget( LMModel *ptableParent, QWidget *pwidgetPar
 
     // Load                                       
     doTableSet();                                 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 LMDataItemsWidget::~LMDataItemsWidget()
@@ -75,12 +76,13 @@ void LMDataItemsWidget::slotDelete()
                 nAttributes++;                                                                                                                                                                                  
         }                                                                                                                                                                                                       
     }                                                                                                                                                                                                           
-                                                                                                                                                                                                                
+            
+    // proceed?                                                                                                                                                                                                    
     if ( nAttributes )                                                                                                                                                                                          
     {                                                                                                                                                                                                           
-        QString stringPrompt = QString( tr("%d Attribute(s) use this Data Item (%s).\nAny attributes using this Data Item will also be removed if you proceed.") ).arg( nAttributes ).arg( pDataItem->getName() );
-        // stringPrompt = stringPrompt.sprintf( "%d Attribute(s) use this Data Item (%s).\nAny attributes using this Data Item will also be removed if you proceed.", nAttributes, pDataItem->getName().latin1() );
-        int nReply = QMessageBox::warning( this, "Warning", stringPrompt, QMessageBox::Ok, QMessageBox::Cancel, QMessageBox::NoButton );                                                                        
+        QString stringPrompt = QString( tr("%1 attribute(s) use the Data Item '%2'.\nAny attributes using this Data Item will also be removed if you proceed.") ).arg( nAttributes ).arg( pDataItem->getName() );
+
+        QMessageBox::StandardButton nReply = QMessageBox::question( this, tr("Delete..."), stringPrompt, QMessageBox::Ok | QMessageBox::Cancel, QMessageBox::Cancel );
         if ( nReply != QMessageBox::Ok )                                                                                                                                                                        
             return;                                                                                                                                                                                             
     }                                                                                                                                                                                                           
@@ -88,17 +90,20 @@ void LMDataItemsWidget::slotDelete()
     // delete attributes which Use us because they can not exist without a LMDataItem                                                                                                                           
     {
         QList<ADObjectReferenceKey> l = pDataItem->getUsedByKeys(); 
-        ADObjectReferenceKey        Key;
-        foreach( Key, l )
+        for ( ADObjectReferenceKey Key : l )
         {                                                                                                                                                                                                       
-            if ( Key.pObject->inherits( "LMAttribute" ) )                                                                                                                                                            
-                delete Key.pObject;                                                                                                                                                                                  
+            if ( Key.pObject->inherits( "LMAttribute" ) )
+            {
+                LMAttribute *pAttribute = (LMAttribute*)Key.pObject;
+                pAttribute->doDisconnect( pDataItem );
+//              pAttribute->slotDelete();                                                                                                                                                                                  
+            }
         }                                                                                                                                                                                                       
     }                                                                                                                                                                                                           
                                                                                                                                                                                                                 
     // delete self                                                                                                                                                                                              
-    delete pDataItem;                                                                                                                                                                                           
-                                                                                                                                                                                                                
+    pDataItem->slotDelete();                                                                                                                                                                                           
+                                                                                                                                                                                                                        
     doTableSet();                                                                                                                                                                                               
 }
 
@@ -107,12 +112,14 @@ void LMDataItemsWidget::slotDelete()
 */    
 void LMDataItemsWidget::doRowSet( int nRow, AWObject *pmodel )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0                                      
     AWDataTable::doRowSet( nRow, pmodel );                            
                                                                       
     // Now we set the remaining cols                                  
     LMDataItem *pDataItem = (LMDataItem*)pmodel;                      
-                                                                      
+
     ptable->item( nRow, 1 )->setText( pDataItem->getName() );                 
     ptable->item( nRow, 2 )->setText( pDataItem->getCode() );                 
     if ( pDataItem->getDomain() )                                     
@@ -124,6 +131,8 @@ void LMDataItemsWidget::doRowSet( int nRow, AWObject *pmodel )
     ptable->item( nRow, 6 )->setText( pDataItem->getPrecision1() );           
     ptable->item( nRow, 7 )->setText( pDataItem->getPrecision2() );           
     ptable->item( nRow, 8 )->setText( pDataItem->getScale() );                
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 /*!

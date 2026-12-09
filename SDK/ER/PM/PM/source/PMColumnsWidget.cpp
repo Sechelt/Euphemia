@@ -28,8 +28,8 @@ PMColumnsWidget::PMColumnsWidget( PMTableBase *pTableBase, QWidget *pwidgetParen
     setDown();
 
     // Load                                                                                                                                                         
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                                                                                                                                   
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 PMColumnsWidget::~PMColumnsWidget()
@@ -66,7 +66,7 @@ void PMColumnsWidget::doRowSet( int nRow, AWObject *pObject )
         ptable->item( nRow, 3 )->setText( "" );                                   
     ptable->item( nRow, 4 )->setText( pColumn->getDataType() );                
 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 /*!

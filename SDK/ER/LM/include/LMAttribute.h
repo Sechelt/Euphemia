@@ -27,9 +27,9 @@ public:
     virtual ~LMAttribute();
 
     // SETTERS
-    virtual void setName( const QString &s );
-    virtual void setComment( const QString &s );
-    virtual void setCode( const QString &s );
+    virtual void setName( const QString &s ) override;
+    virtual void setComment( const QString &s ) override;
+    virtual void setCode( const QString &s ) override;
     virtual void setDomain( LMDomain *pdomain ); // this should only come from LMDataItem
     virtual void setDataTypeObject( const DATADataType &DataType );
     virtual void setDataType( const QString &s );
@@ -55,14 +55,14 @@ public:
     virtual void setHidden( bool b );
 
     // GETTERS
-    virtual QPixmap             getIcon();
+    virtual QPixmap             getIcon() override;
     virtual QString             getFriendlyClassName() { return tr( "Attribute" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );
     virtual LMEntityBase *      getEntity();
     virtual LMDataItem *        getDataItem();
-    virtual QString             getName();
-    virtual QString             getComment();
-    virtual QString             getCode();
+    virtual QString             getName() override;
+    virtual QString             getComment() override;
+    virtual QString             getCode() override;
     virtual QString             getDescription();
     virtual QString             getAnnotation();
     virtual DATADataType        getDataTypeObject();
@@ -91,12 +91,11 @@ public:
     static ADValidationDatabase getValidationConfiguration( ADValidationDatabase &mapClasses );
 
     // DO'RS
-    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );
-    virtual bool doLoad( QDomElement *pdomElemColumn );
-    virtual void doValidate( ADValidation::Strictness nStrictness, ADObjectPathItem::enumValueTypes nValueType, ADObjectPathList listObjectPathItems );
-    virtual void doUsesAdd( ADObject *pmodel, const QString &stringName = QString() );
-    virtual void doUsesRemove( ADObject *pmodel, const QString &stringName = QString() );
-    // virtual void doUsedByAdd( ADObject *pmodel ) { ADObject::doUsedByAdd( pmodel ); }
+    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
+    virtual bool doLoad( QDomElement *pdomElemColumn ) override;
+    virtual void doValidate( ADValidation::Strictness nStrictness, ADObjectPathItem::enumValueTypes nValueType, ADObjectPathList listObjectPathItems ) override;
+    virtual void doUsesAdd( ADObject *pmodel, const QString &stringName = QString() ) override;
+    virtual void doUsesRemove( ADObject *pmodel, const QString &stringName = QString() ) override;
 
 public slots:
     virtual void slotDomain( LMDomain *p )              { setDomain( p );       }
@@ -115,7 +114,7 @@ public slots:
 protected:
     // This is actually stored in listUses but we use it often (i.e. for painting) so
     // we also store it here (see doUsesAdd()) for faster reference.
-    LMDataItem *    pDataItem;
+    LMDataItem *    pDataItem = nullptr;
 
     // These in addition to Data Item.
     bool            bIdentifier;

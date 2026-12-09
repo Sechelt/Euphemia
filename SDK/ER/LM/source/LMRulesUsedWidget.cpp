@@ -79,6 +79,8 @@ void LMRulesUsedWidget::slotNewRule()
 
 void LMRulesUsedWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0
     AWDataTable::doRowSet( nRow, pObject );
 
@@ -87,6 +89,8 @@ void LMRulesUsedWidget::doRowSet( int nRow, AWObject *pObject )
 
     ptable->item( nRow, 1 )->setText( prule->getName() );
     ptable->item( nRow, 2 )->setText( QString::number( prule->getRuleType() ) );
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void LMRulesUsedWidget::doRowGet( int nRow, AWObject *pObject )

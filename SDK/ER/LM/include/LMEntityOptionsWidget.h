@@ -11,7 +11,7 @@ public:
     virtual ~LMEntityOptionsWidget();
 
 public slots:
-    virtual void slotGenerate( int n )              { pEntity->setGenerate( n );  }
+    virtual void slotGenerate( Qt::CheckState n )   { pEntity->setGenerate( n );  }
     virtual void slotRecords( const QString &s )    { pEntity->setRecords( s );   }
 
 protected:

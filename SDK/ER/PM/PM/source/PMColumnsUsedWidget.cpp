@@ -86,6 +86,8 @@ void PMColumnsUsedWidget::slotDelete()
 
 void PMColumnsUsedWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0                      
     AWDataTable::doRowSet( nRow, pObject );            
                                                       
@@ -94,6 +96,8 @@ void PMColumnsUsedWidget::doRowSet( int nRow, AWObject *pObject )
                                                       
     ptable->item( nRow, 1 )->setText( pColumn->getName() );
     ptable->item( nRow, 2 )->setText( pColumn->getCode() );
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void PMColumnsUsedWidget::doRowGet( int nRow, AWObject *pObject )

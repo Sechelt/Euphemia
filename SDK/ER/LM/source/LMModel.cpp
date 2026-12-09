@@ -507,11 +507,32 @@ AWDataWidget *LMModel::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = DDiagram::getObjectWidget( pWidgetParent );
     
+    // replace some of the factory tabs with better ones than the default
+    AWFactoryWidget *pFactory = (AWFactoryWidget*)p->getByClass( "AWFactoryWidget" );
+    if ( pFactory )
+    {
+        int n = pFactory->getIndex( tr("Data Item") );
+        if ( n >= 0 )
+        {
+            delete pFactory->widget( n );
+            pFactory->insertTab( 0, new LMDataItemsWidget( this, pFactory ), tr("Data Item") );
+        }
+        n = pFactory->getIndex( tr("Domain") );
+        if ( n >= 0 )
+        {
+            delete pFactory->widget( n );
+            pFactory->insertTab( 0, new LMDomainsWidget( this, pFactory ), tr("Domain") );
+        }
+        n = pFactory->getIndex( tr("Rule") );
+        if ( n >= 0 )
+        {
+            delete pFactory->widget( n );
+            pFactory->insertTab( 0, new LMRulesWidget( this, pFactory ), tr("Rule") );
+        }
+    }
+
     p->insertTab( 1, new LMDiagramDisplayWidget( this, p ), tr("Display") );
-    // Factory has Domains etc listed but with less columns. So *may* want to reintroduce these...
-    // p->addTab( new LMDomainsWidget( this, p ), tr("Domains") );
-    // p->addTab( new LMDataItemsWidget( this, p ), tr("Data Items") );
-    // p->addTab( new LMRulesWidget( this, p ), tr("Rules") );
+
     {
         LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
         connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );

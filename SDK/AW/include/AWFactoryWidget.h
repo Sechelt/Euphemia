@@ -22,6 +22,8 @@ public:
     virtual void setAllowDelete( bool b );
     virtual void setAllowEdit( bool b );
 
+    virtual int getIndex( const QString &stringTabText );
+
 protected:
     bool bAllowCreate   = false;
     bool bAllowDelete   = false;

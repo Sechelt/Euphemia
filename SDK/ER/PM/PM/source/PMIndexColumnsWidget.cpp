@@ -20,8 +20,8 @@ PMIndexColumnsWidget::PMIndexColumnsWidget( PMIndex *pIndex, QWidget *pwidgetPar
     setDelete();
 
     // Load                                                                                                                                                         
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                                                                                                                                   
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 PMIndexColumnsWidget::~PMIndexColumnsWidget()
@@ -73,7 +73,7 @@ void PMIndexColumnsWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->setCellWidget( nRow, 2, pOrder );
     connect( pOrder, SIGNAL(currentTextChanged(const QString&)), pIndexColumn, SLOT(slotOrder(const QString &)) );
 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 void PMIndexColumnsWidget::doRowGet( int nRow, AWObject *pObject )

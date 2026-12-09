@@ -62,3 +62,12 @@ void AWFactoryWidget::setAllowEdit( bool b )
     }
 }
 
+int AWFactoryWidget::getIndex( const QString &stringTabText )
+{
+    for ( int n = 0; n < count(); n++ )
+    {
+        if ( tabText( n ) == stringTabText ) return n;
+    }
+    return -1;
+}
+

@@ -38,8 +38,8 @@ LMAttributesWidget::LMAttributesWidget( LMEntityBase *pEntity, QWidget *pwidgetP
     setDelete();
 
     // Load                                                                                                                                                         
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                                                                                                                                   
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 LMAttributesWidget::~LMAttributesWidget()
@@ -129,7 +129,7 @@ void LMAttributesWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->item( nRow, 10 )->setText( (pAttribute->getMandatory() ? "*" : "" ) );
     ptable->item( nRow, 11 )->setText( (pAttribute->getHidden() ? "*" : "" ) );   
 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 /*!

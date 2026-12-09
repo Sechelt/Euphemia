@@ -23,8 +23,8 @@ LMIdentifiersWidget::LMIdentifiersWidget( LMEntityNormal *pEntity, QWidget *pPar
     setDelete();
 
     // Load                                       
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 LMIdentifiersWidget::~LMIdentifiersWidget()
@@ -79,6 +79,8 @@ void LMIdentifiersWidget::slotNew()
 */    
 void LMIdentifiersWidget::doRowSet( int nRow, AWObject *pObject )
 {
+    disconnect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
+
     // let AWDataTable set col 0                                        
     AWDataTable::doRowSet( nRow, pObject );                              
                                                                         
@@ -88,6 +90,8 @@ void LMIdentifiersWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->item( nRow, 1 )->setText( pIdentifier->getName() );
     ptable->item( nRow, 2 )->setText( pIdentifier->getCode() );
     ptable->item( nRow, 3 )->setText( pIdentifier->isPrimary() ? "*" : "" );
+
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 /*!

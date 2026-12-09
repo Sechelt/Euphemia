@@ -25,8 +25,8 @@ PMKeysWidget::PMKeysWidget( PMTableNormal *pTable, QWidget *pParent )
     setDelete();
 
     // Load                                       
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     doTableSet();                                 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
 }
 
 PMKeysWidget::~PMKeysWidget()
@@ -97,7 +97,7 @@ void PMKeysWidget::doRowSet( int nRow, AWObject *pObject )
     ptable->item( nRow, 2 )->setText( pKey->getCode() );
     ptable->item( nRow, 3 )->setText( (pKey->isPrimary() ? "*" : "" ) );
 
-    connect( ptable, SIGNAL(cellChanged(int,int)), SLOT(slotValueChanged(int,int)) );
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 /*!

@@ -53,7 +53,8 @@ LMAttribute::~LMAttribute()
 
 void LMAttribute::setName( const QString &s )            
 { 
-   if ( pDataItem ) pDataItem->setName( s );             
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+    if ( pDataItem ) pDataItem->setName( s );             
 }
 
 void LMAttribute::setComment( const QString &s )         
@@ -600,8 +601,8 @@ void LMAttribute::doUsesAdd( ADObject *pObject, const QString &s )
     // We should have exactly one of these
     if ( pObject->inherits( "LMDataItem" ) )
     {
+        Q_ASSERT( !pDataItem );
         pDataItem = (LMDataItem*)pObject;
-        // DGObject's get this signal/slot connected but we are not a DGObject so lets do it here...
         connect( pDataItem, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModifiedReference(ADObject*)) );
         emit signalModified( pObject );
         emit signalModified();
@@ -625,6 +626,7 @@ void LMAttribute::doUsesRemove( ADObject *pObject, const QString &s  )
     //
     if ( pObject->inherits( "LMDataItem" ) )
     {
+        Q_ASSERT( pDataItem );
         disconnect( pDataItem, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModifiedReference(ADObject*)) );
         pDataItem = nullptr;
         emit signalModified( pObject );

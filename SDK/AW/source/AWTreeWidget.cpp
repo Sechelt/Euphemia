@@ -280,7 +280,9 @@ void AWTreeWidgetObject::slotSelected( bool b )
     Q_UNUSED(b);
     setText( 0, getNamePrefix() + pObject->getName() );
     setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
-    setText( 1, pObject->getCode() );
+    QString stringCode = pObject->getCode();
+    if ( stringCode.isEmpty() ) stringCode = QString("%1").arg( pObject->getOID() );
+    setText( 1, stringCode );
     setText( 2, pObject->getComment() );
 }
 
@@ -292,14 +294,18 @@ void AWTreeWidgetObject::slotModified()
         QFileInfo FileInfo( pFile->getFileName() ); 
         setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
         setText( 0, getNamePrefix() + FileInfo.baseName() );
-        setText( 1, pFile->getCode() );
+        QString stringCode = pObject->getCode();
+        if ( stringCode.isEmpty() ) stringCode = QString("%1").arg( pObject->getOID() );
+        setText( 1, stringCode );
         setText( 2, pFile->getFileName() );
         return;
     }
 
     setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
     setText( 0, getNamePrefix() + pObject->getName() );
-    setText( 1, pObject->getCode() );
+    QString stringCode = pObject->getCode();
+    if ( stringCode.isEmpty() ) stringCode = QString("%1").arg( pObject->getOID() );
+    setText( 1, stringCode );
     setText( 2, pObject->getComment() );
 }
 
@@ -333,7 +339,9 @@ void AWTreeWidgetObject::doInit( AWObject *pObject )
 
     setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
     setText( 0, getNamePrefix() + pObject->getName() );
-    setText( 1, pObject->getCode() );
+    QString stringCode = pObject->getCode();
+    if ( stringCode.isEmpty() ) stringCode = QString("%1").arg( pObject->getOID() );
+    setText( 1, stringCode );
     setText( 2, pObject->getComment() );
 
     slotModified();

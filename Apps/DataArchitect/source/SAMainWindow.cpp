@@ -377,7 +377,7 @@ bool SAMainWindow::doNew()
     pFile = new SAFile();
     g_Root = pFile;
     pFile->setEditorWidgetParent( this );
-    pTreeWidgetBrowser->setRoot( pFile );
+//    pTreeWidgetBrowser->setRoot( pFile );
 
 //    pComboStackStencils->addWidget( tr( "Stencils" ), pFile->getStencilsWidget( pComboStackStencils ) );
 
@@ -678,6 +678,7 @@ bool SAMainWindow::slotNew()
 {
     if ( pFile && !slotClose() ) return false;
     doNew();
+    pTreeWidgetBrowser->setRoot( pFile );
     pFile->slotObjectDialog( this );
 
     return true;
@@ -696,6 +697,7 @@ bool SAMainWindow::slotOpen()
     doNew();
     if ( pFile->slotOpen() ) 
     {
+        pTreeWidgetBrowser->setRoot( pFile );
         doAddRecentFile( pFile->getFileName() );
         // slotAppTitle();
 //        QGuiApplication::processEvents();
@@ -778,6 +780,7 @@ bool SAMainWindow::slotRecent( QAction *p )
 
     if ( pFile->doOpen( s ) ) 
     {
+        pTreeWidgetBrowser->setRoot( pFile );
         pTreeWidgetBrowser->collapseAll();
         // remove all from menu
         QAction *p;

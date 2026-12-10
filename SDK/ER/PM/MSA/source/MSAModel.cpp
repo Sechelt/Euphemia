@@ -7,6 +7,7 @@
 #include <AWObjectUsesWidget.h>
 #include <AWObjectUsedByWidget.h>
 #include <AWObjectChildrenWidget.h>
+#include <AWDataDialog.h>
 
 #include <DATAProfiles.h>
 #include <DATAProfile.h>
@@ -119,6 +120,45 @@ ADObject *MSAModel::getObject( const QString &s, ADObject * )
     setModified();              
 
     return p;
+}
+
+QMenu *MSAModel::getContextMenu( QWidget *pParent )
+{
+    QMenu *     pMenu = DDiagram::getContextMenu( pParent );
+    QAction *   pAction;
+
+    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseReverse" ), tr("Physical Model From A Database..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotReverseEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseCreate" ), tr("Database From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotForwardEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/LogicalModel" ), tr("Logical Model From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateLogicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Rule" ), tr("Rule..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateRule()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Sequence" ), tr("Sequence..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateSequence()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Domain" ), tr("Domain..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDomain()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Procedure" ), tr("Procedure..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateProcedure()) );
+    pMenuCreate->addAction( pAction );
+
+    return pMenu; // caller invokes and then deletes
 }
 
 /*!
@@ -309,6 +349,30 @@ bool MSAModel::slotOpenEditor()
     emit signalEditorOpened( this, pEditorWidget );
 
     return true;
+}
+
+void MSAModel::slotCreateRule()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "MSARule" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void MSAModel::slotCreateSequence()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "MSASequence" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void MSAModel::slotCreateDomain()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "MSADomain" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void MSAModel::slotCreateProcedure()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "MSAProcedure" ), getEditorWidgetParent() );
+    dialog.exec();
 }
 
 bool MSAModel::doLoadTable( DATAConnection *pConnection, PMTableNormal *pTable )

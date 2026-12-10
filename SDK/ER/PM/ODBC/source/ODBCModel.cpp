@@ -7,6 +7,7 @@
 // #include <AWObjectUsesWidget.h>
 // #include <AWObjectUsedByWidget.h>
 // #include <AWObjectChildrenWidget.h>
+#include <AWDataDialog.h>
 
 #include <DATAProfile.h>
 
@@ -49,11 +50,11 @@ ADObject* ODBCModel::getObject( const QString &s, ADObject * )
         p = new ODBCTable( this );
         p->setFolder( tr( "Tables" ) );
     }
-    else if ( stringClass == "ODBCSequence" )
-    {
-        p = new ODBCDomain( this );
-        p->setFolder( tr( "Sequences" ) );
-    }
+//    else if ( stringClass == "ODBCSequence" )
+//    {
+//        p = new ODBCSequence( this );
+//        p->setFolder( tr( "Sequences" ) );
+//    }
     else if ( stringClass == "ODBCDomain" )
     {
         p = new ODBCDomain( this );
@@ -102,6 +103,37 @@ ADObject* ODBCModel::getObject( const QString &s, ADObject * )
     setModified();              
 
     return p;
+}
+
+QMenu *ODBCModel::getContextMenu( QWidget *pParent )
+{
+    QMenu *     pMenu = DDiagram::getContextMenu( pParent );
+    QAction *   pAction;
+
+    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseReverse" ), tr("Physical Model From A Database..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotReverseEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseCreate" ), tr("Database From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotForwardEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/LogicalModel" ), tr("Logical Model From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateLogicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Domain" ), tr("Domain..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDomain()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Procedure" ), tr("Procedure..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateProcedure()) );
+    pMenuCreate->addAction( pAction );
+
+    return pMenu; // caller invokes and then deletes
 }
 
 DATAInfo *ODBCModel::getInfo( const QString &stringKey )
@@ -377,4 +409,15 @@ bool ODBCModel::slotOpenEditor()
     return true;
 }
 
+void ODBCModel::slotCreateDomain()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCDomain" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void ODBCModel::slotCreateProcedure()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCProcedure" ), getEditorWidgetParent() );
+    dialog.exec();
+}
 

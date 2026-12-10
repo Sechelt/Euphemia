@@ -7,6 +7,7 @@
 #include <AWObjectUsedByWidget.h>
 #include <AWObjectChildrenWidget.h>
 #include <AWValidationWidget.h>
+#include <AWDataDialog.h>
 
 #include <DGraphicsSceneProxy.h>
 #include <DCallOut.h>
@@ -553,8 +554,20 @@ QMenu *LMModel::getContextMenu( QWidget *pParent )
     QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
     pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
 
-    pAction = new QAction( QPixmap( ":W/PhysicalModel48x48" ), tr("Physical Model From This"), this );
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("Physical Model From This"), this );
     connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreatePhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/Rule16x16" ), tr("Rule..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateRule()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/LMDomain16x16" ), tr("Domain..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDomain()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/DataItem16x16" ), tr("Data Item..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDataItem()) );
     pMenuCreate->addAction( pAction );
 
     return pMenu; // caller invokes and then deletes
@@ -740,6 +753,24 @@ bool LMModel::slotOpenEditor()
 void LMModel::slotCreatePhysicalModel()
 {
     signalCreatePhysicalModel( this );
+}
+
+void LMModel::slotCreateDomain()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMDomain" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void LMModel::slotCreateDataItem()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMDataItem" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void LMModel::slotCreateRule()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMRule" ), getEditorWidgetParent() );
+    dialog.exec();
 }
 
 /*!

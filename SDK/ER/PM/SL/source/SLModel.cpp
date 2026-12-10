@@ -7,6 +7,7 @@
 #include <AWObjectUsesWidget.h>
 #include <AWObjectUsedByWidget.h>
 #include <AWObjectChildrenWidget.h>
+#include <AWDataDialog.h>
 
 #include <DATAProfiles.h>
 #include <DATAProfile.h>
@@ -113,6 +114,45 @@ ADObject *SLModel::getObject( const QString &s, ADObject * )
     setModified();              
 
     return p;
+}
+
+QMenu *SLModel::getContextMenu( QWidget *pParent )
+{
+    QMenu *     pMenu = DDiagram::getContextMenu( pParent );
+    QAction *   pAction;
+
+    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseReverse" ), tr("Physical Model From A Database..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotReverseEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/DatabaseCreate" ), tr("Database From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotForwardEngineer()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/LogicalModel" ), tr("Logical Model From This..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateLogicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Rule" ), tr("Rule..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateRule()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Sequence" ), tr("Sequence..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateSequence()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Domain" ), tr("Domain..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDomain()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/Procedure" ), tr("Procedure..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateProcedure()) );
+    pMenuCreate->addAction( pAction );
+
+    return pMenu; // caller invokes and then deletes
 }
 
 /*!
@@ -304,6 +344,30 @@ bool SLModel::slotOpenEditor()
     emit signalEditorOpened( this, pEditorWidget );
 
     return true;
+}
+
+void SLModel::slotCreateRule()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SLRule" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SLModel::slotCreateSequence()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SLSequence" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SLModel::slotCreateDomain()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SLDomain" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SLModel::slotCreateProcedure()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SLProcedure" ), getEditorWidgetParent() );
+    dialog.exec();
 }
 
 

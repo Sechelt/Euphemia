@@ -53,7 +53,6 @@ LMDataTypeWidget::LMDataTypeWidget( QWidget *pParent, LMDomain *pDomain )
                                                                                                                  
     slotDataTypeChanged( pComboBoxDataType->currentText() );                                                 
 
-    connect( pComboBoxDomain, SIGNAL(currentTextChanged(const QString &)), SLOT(slotDomainChanged(const QString &)) );    
     connect( pComboBoxDataType, SIGNAL(currentTextChanged(const QString &)), SLOT(slotDataTypeChanged(const QString &)) );
 
     connect( pDataTypeArgs, SIGNAL(signalLengthChanged(const QString&)), SLOT(slotLengthChanged(const QString&)) );

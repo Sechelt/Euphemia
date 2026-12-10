@@ -81,6 +81,9 @@ public slots:
     virtual void slotDescription( const QString &s )    { setDescription( s );  }
     virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
     virtual void slotCreatePhysicalModel();
+    virtual void slotCreateDomain();
+    virtual void slotCreateDataItem();
+    virtual void slotCreateRule();
 
 protected:
     int nDisplayFlags; // attribute display options

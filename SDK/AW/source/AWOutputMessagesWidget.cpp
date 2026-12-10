@@ -29,7 +29,7 @@ void AWOutputMessagesWidget::slotMessage( ADEventGeneral *pEvent )
     setRowCount( nRow + 1 );
 
     QTableWidgetItem *pItem = new QTableWidgetItem( pEvent->stringSeverity );
-    if ( pEvent->stringSeverity == "INFO" ) pItem->setIcon( QIcon( ":W/Information16x16" ) );
+    if ( pEvent->stringSeverity == "INFO" ) pItem->setIcon( QIcon( ":AW/Information" ) );
     else if ( pEvent->stringSeverity == "WARNING" ) pItem->setIcon( QIcon( ":W/Warning16x16" ) );
     else if ( pEvent->stringSeverity == "ERROR" ) pItem->setIcon( QIcon( ":W/Error16x16" ) );
 

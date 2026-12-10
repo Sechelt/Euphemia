@@ -242,8 +242,6 @@ QPixmap LMDataItem::getIcon()
 
 AWDataWidget *LMDataItem::getObjectWidget( QWidget *pWidgetParent )
 {
-    LMModel *pModel = (LMModel*)getParent( "LMModel" );
-
     // caller must delete and this is done nicely if used in a AWDataDialog with proper parent
     AWDataWidget *p = new AWDataWidget( this, pWidgetParent );
     p->setWindowIcon( getIcon() );
@@ -252,13 +250,15 @@ AWDataWidget *LMDataItem::getObjectWidget( QWidget *pWidgetParent )
     p->addTab( new AWObjectNameWidget( this, p ), tr("Name") );
     // Data type
     {
-        LMDataTypeWidget *pWidget = new LMDataTypeWidget( p, pModel, getDomain(), getDataType(), getLength(), getPrecision1(), getPrecision2(), getScale() ); 
+        LMDataTypeWidget *pWidget = new LMDataTypeWidget( p, this );
+/*         
         connect( pWidget, SIGNAL(signalDomainChanged(LMDomain *)), SLOT(slotDomain(LMDomain *)) );
         connect( pWidget, SIGNAL(signalDataTypeChanged(const QString&)), SLOT(slotDataType(const QString &)) );
         connect( pWidget, SIGNAL(signalLengthChanged(const QString&)), SLOT(slotLength(const QString &)) );
         connect( pWidget, SIGNAL(signalPrecision1Changed(const QString&)), SLOT(slotPrecision1(const QString &)) );
         connect( pWidget, SIGNAL(signalPrecision2Changed(const QString&)), SLOT(slotPrecision2(const QString &)) );
         connect( pWidget, SIGNAL(signalScaleChanged(const QString&)), SLOT(slotScale(const QString &)) );
+*/
         p->addTab( pWidget, tr("Data Type") );
     }
     // Checks

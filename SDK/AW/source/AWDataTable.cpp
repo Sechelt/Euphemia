@@ -99,6 +99,7 @@ void AWDataTable::slotEdit()
 
     AWObject *pmodel = getObject( nRow );
     if ( !pmodel ) return;
+printf( "[PAH][%s][%s][%d] %d\n", __FILE__, __FUNCTION__, __LINE__, nRow );
 
     pmodel->slotObjectDialog( this );
     

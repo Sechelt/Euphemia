@@ -31,7 +31,7 @@ void DATAWOutputDiagnosticsWidget::slotMessage( ADDataEventDiagnostic *pEvent )
     switch ( nReturn )
     {
         case SQL_SUCCESS:
-            pItem->setIcon( 0, QIcon( ":W/Information16x16" ) );
+            pItem->setIcon( 0, QIcon( ":AW/Information" ) );
             pItem->setText( 0, "SQL_SUCCESS" );
             break;
         case SQL_ERROR:

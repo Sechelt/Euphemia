@@ -133,9 +133,9 @@ void PMDataTypeWidget::slotDomainChanged( const QString & /* stringDomain */ )
     pColumn->setDomain( pDomain );
                                                                                                                                                                                                    
     if ( pDomain )                                                                                                                                                                             
-        pTextEditHelp->setText( QString( "<img src=\":W/Information16x16\"/>&nbsp; <B>" ) + pDomain->getName() + "</B><BR>" + pDomain->getDataTypeWithArgs() + "<BR><BR>" + pDomain->getComment() );
+        pTextEditHelp->setText( QString( "<img src=\":AW/Information\"/>&nbsp; <B>" ) + pDomain->getName() + "</B><BR>" + pDomain->getDataTypeWithArgs() + "<BR><BR>" + pDomain->getComment() );
     else                                                                                                                                                                                       
-        pTextEditHelp->setText( QString( "<img src=\":W/Information16x16\"/>&nbsp;" ) );                                                                                                            
+        pTextEditHelp->setText( QString( "<img src=\":AW/Information\"/>&nbsp;" ) );                                                                                                            
 }
 
 void PMDataTypeWidget::slotDataTypeChanged( const QString &stringDataType )
@@ -154,7 +154,7 @@ void PMDataTypeWidget::slotDataTypeChanged( const QString &stringDataType )
     }
     if ( pDataTypeSpec ) pDataTypeArgs->setDataTypeSyntax( pDataTypeSpec->vectorSyntax );
 
-    if ( pDataTypeSpec && pDataTypeSpec->stringDescription.isEmpty() ) pTextEditHelp->setText( QString( "<img src=\":W/Information16x16\"/>&nbsp;" ) );
+    if ( pDataTypeSpec && pDataTypeSpec->stringDescription.isEmpty() ) pTextEditHelp->setText( QString( "<img src=\":AW/Information\"/>&nbsp;" ) );
     else if ( pDataTypeSpec ) pTextEditHelp->setText( pDataTypeSpec->stringDescription );
 }
 

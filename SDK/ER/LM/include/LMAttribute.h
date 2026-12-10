@@ -27,6 +27,7 @@ public:
     virtual ~LMAttribute();
 
     // SETTERS
+    virtual void setDataItem( LMDataItem * );
     virtual void setName( const QString &s ) override;
     virtual void setComment( const QString &s ) override;
     virtual void setCode( const QString &s ) override;
@@ -98,12 +99,14 @@ public:
     virtual void doUsesRemove( ADObject *pmodel, const QString &stringName = QString() ) override;
 
 public slots:
+/*
     virtual void slotDomain( LMDomain *p )              { setDomain( p );       }
     virtual void slotDataType( const QString &s )       { setDataType( s );     }
     virtual void slotLength( const QString &s )         { setLength( s );       }
     virtual void slotPrecision1( const QString &s )     { setPrecision1( s );   }
     virtual void slotPrecision2( const QString &s )     { setPrecision2( s );   }
     virtual void slotScale( const QString &s )          { setScale( s );        }
+*/
     virtual void slotValues( const QStringList &l )     { setValues( l );       }
     virtual void slotClientCheck( const QString &s )    { setClientCheck( s );  }
     virtual void slotServerCheck( const QString &s )    { setServerCheck( s );  }

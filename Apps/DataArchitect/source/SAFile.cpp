@@ -244,6 +244,18 @@ QMenu *SAFile::getContextMenu( QWidget *pParent )
     return pMenu; // caller invokes and then deletes
 }
 
+bool SAFile::canAdopt( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+bool SAFile::canAdoptCopy( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
 // just so we can unprotect method
 void SAFile::doClear()
 {

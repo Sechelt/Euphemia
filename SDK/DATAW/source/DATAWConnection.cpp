@@ -117,13 +117,12 @@ ADObject *DATAWConnection::getObject( const QString &s, ADObject * )
 AWDataWidget *DATAWConnection::getObjectWidget( QWidget *pWidgetParent )
 {
     // caller must delete and this is done nicely if used in a AWDataDialog with proper parent
-    AWDataWidget *p = new AWDataWidget( this, pWidgetParent );
+    AWDataWidget *p = AWObject::getObjectWidget( pWidgetParent );
     p->setWindowIcon( getIcon() );
     p->setWindowTitle( tr("Connection...") );
     
-    p->addTab( new AWObjectNameWidget( this, p ), tr("Name") );
-    p->addTab( new DATAWConnectWidget( this, p ), tr("Connection") );
-    p->addTab( new DATAProfileWidget( pConnection->getProfile(), p ), tr("Data Source Profile") );
+    p->insertTab( 1, new DATAWConnectWidget( this, p ), tr("Connection") );
+    p->insertTab( 1, new DATAProfileWidget( pConnection->getProfile(), p ), tr("Data Source Profile") );
 
     p->setCurrentIndex( 0 );
 

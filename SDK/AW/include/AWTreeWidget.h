@@ -33,9 +33,20 @@ public:
 protected:
     AWObject *pRoot;
 
-    virtual void startDrag( Qt::DropActions n );
     virtual void doSaveState();
     virtual void doLoadState();
+
+// drag-and-drop not quite working so i have commented out for now
+/*
+    virtual QStringList mimeTypes() const override;
+    virtual bool dropMimeData( QTreeWidgetItem *parent, int index, const QMimeData *data, Qt::DropAction action ) override;
+    virtual void startDrag( Qt::DropActions n );
+    virtual void dragEnterEvent( QDragEnterEvent *pEvent ) override;
+    virtual void dragLeaveEvent( QDragLeaveEvent *pEvent ) override;
+    virtual void dragMoveEvent( QDragMoveEvent *pEvent ) override;
+    virtual void dropEvent( QDropEvent *pEvent ) override;
+*/
+    virtual bool canDrop( const QPoint &point, const QMimeData *pMimeData, Qt::DropAction nProposedAction );
 
 protected slots:
     virtual void slotContextMenu( const QPoint &point );
@@ -113,6 +124,9 @@ public:
     virtual void doClicked();
     virtual void doDoubleClicked();
 
+    virtual void doConnect();
+    virtual void doDisconnect();
+
 public slots:
     virtual void slotChildCreated( ADObject *p );
     virtual void slotChildDeleted( ADObject *p );
@@ -128,6 +142,7 @@ protected:
     AWTreeWidgetFolder *getFolder( AWObject *pObject );
 
     void doInit( AWObject *pObject ); // do not make virtual - why?   
+
 };
 
 /*!
@@ -168,11 +183,14 @@ public:
     virtual AWObject *  getObject() { return nullptr; }
 
     // DO'rs
-    virtual void doMenu( const QPoint & ) {}
+    virtual void doMenu( const QPoint & );
     virtual void doExpanded() {}
     virtual void doCollapsed() {}
     virtual void doClicked() {}
     virtual void doDoubleClicked() {}
+
+protected slots:
+    void slotNew();
 };
 
 #endif

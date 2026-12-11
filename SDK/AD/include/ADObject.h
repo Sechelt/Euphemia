@@ -263,12 +263,15 @@ public:
     virtual QString                     getClass( const QString &stringName );
     virtual ADObject *                  getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
     virtual ADObject *                  getObjectAnyParent( const QString &stringClass );
+    virtual int                         getState() { return nState; }
     virtual bool                        hasChildren() { return children().count(); }
     virtual bool                        isSelected() { return bSelected; }
     virtual bool                        isModified() { return bModified; }
-    virtual int                         getState() { return nState; }
+    virtual bool                        canAdopt( ADObject * ) { return false; }
+    virtual bool                        canAdoptCopy( ADObject * ) { return false; }
 
     // DO'rs
+    virtual void doReparent( ADObject *pObjectParentNew );     // does remove/add
     virtual void doChildRemove( ADObject *p );      // reparenting
     virtual void doChildAdd( ADObject *p );         // reparenting
 

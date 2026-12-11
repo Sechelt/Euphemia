@@ -1,6 +1,8 @@
 #include "AppInfo.h"
 #include "SAConnection.h"
 
+#include <AWDataDialog.h>
+
 #include <DGraphicsSceneProxy.h>
 
 #include <DATAWQueryCatalogs.h>
@@ -34,9 +36,9 @@ SAConnection::SAConnection( AWObject *pParent, const QString &stringName )
     mapMeta.insert( "MSAModel", ADMeta( QIcon(), "MSAModel", "ER: MS Access" ) );
     mapMeta.insert( "SLModel", ADMeta( QIcon(), "SLModel", "ER: SQLite" ) );
     // other
-    mapMeta.insert( "DATAWQueryCatalogs", ADMeta( QIcon(), "DATAWQueryCatalogs", "Catalogs" ) );
-    mapMeta.insert( "DATAWQueryCatalog", ADMeta( QIcon(), "DATAWQueryCatalog", "Catalog" ) );
-    mapMeta.insert( "DATAWSql", ADMeta( QIcon(), "DATAWSql", "SQL" ) );
+    // mapMeta.insert( "DATAWQueryCatalogs", ADMeta( QIcon(), "DATAWQueryCatalogs", "Catalogs" ) );
+    // mapMeta.insert( "DATAWQueryCatalog", ADMeta( QIcon(), "DATAWQueryCatalog", "Catalog" ) );
+    // mapMeta.insert( "DATAWSql", ADMeta( QIcon(), "DATAWSql", "SQL" ) );
 }
 
 SAConnection::~SAConnection()
@@ -155,28 +157,108 @@ ADObject *SAConnection::getObject( const QString &s, ADObject * )
 
 QMenu *SAConnection::getContextMenu( QWidget *pParent )
 {
-    QMenu *     pMenu   = DATAWConnection::getContextMenu( pParent );
+    // bypass DATAWConnection so we can juggle menu 
+    QMenu *     pMenu   = AWObject::getContextMenu( pParent );
     QAction *   pAction;
+
+    if ( isConnected() && getObjects( QString(), QString(), "DATAWQueryCatalog" ).isEmpty() )
+    {
+        pAction = new QAction( QIcon( ":DATAW/CatalogClosed" ), tr( "Add Catalog Browser" ), this );
+        connect( pAction, SIGNAL(triggered()), SLOT(slotNewCatalogBrowser()) );
+        pMenu->insertAction( pMenu->actions().first(), pAction );
+    }
+
+    if ( isConnected() && getObjects( QString(), QString(), "DATAWQueryCatalogs" ).isEmpty() )
+    {
+        pAction = new QAction( QIcon( ":DATAW/CatalogClosed" ), tr( "Add Catalogs Browser" ), this );
+        connect( pAction, SIGNAL(triggered()), SLOT(slotNewCatalogsBrowser()) );
+        pMenu->insertAction( pMenu->actions().first(), pAction );
+    }
+
+    if ( isConnected() )
+    {
+        pAction = new QAction( QIcon( ":W/Disconnected16x16" ), tr( "Disconnect" ), this );
+        connect( pAction, SIGNAL(triggered()), SLOT(slotDisconnect()) );
+        pMenu->insertAction( pMenu->actions().first(), pAction );
+    }
+    else
+    {
+        pAction = new QAction( QIcon( ":W/Connected16x16" ), tr( "Connect Wizard..." ), this );
+        connect( pAction, SIGNAL(triggered()), SLOT(slotConnectWizard()) );
+        pMenu->insertAction( pMenu->actions().first(), pAction );
+
+        if ( mapKeyValues.count() )
+        {
+            pAction = new QAction( QIcon( ":W/Connected16x16" ), tr( "Connect..." ), this );
+            connect( pAction, SIGNAL(triggered()), SLOT(slotConnect()) );
+            pMenu->insertAction( pMenu->actions().first(), pAction );
+        }
+    }
 
     // add our stuff at the top of the menu = reverse order
     pAction = pMenu->insertSeparator( pMenu->actions().first() );
 
-    pAction = new QAction( QIcon( ":FR/Form" ), tr( "New Form" ), this );
-    connect( pAction, SIGNAL(triggered()), SLOT(slotNewForm()) );
-    pMenu->insertAction( pMenu->actions().first(), pAction );
+    QMenu *pMenuCreate = new QMenu( tr( "New" ) );
+    pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
+
+    pAction = new QAction( QIcon( ":W/SQL16x16" ), tr( "SQL Editor" ), this );
+    connect( pAction, SIGNAL(triggered()), SLOT(slotNewDATAWSql()) );
+    pMenuCreate->insertAction( pMenu->actions().first(), pAction );
+
+    pAction = new QAction( QPixmap( ":LM/LogicalModel48x48" ), tr("Logical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateLogicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = pMenuCreate->insertSeparator( pMenu->actions().first() );
 
     if ( isConnected() )
     {
         // we want a connection so we can know what vendor/product we are dealing with
         // the User can change the connection later but we ignore that
-        pAction = new QAction( QIcon( ":PM/DatabaseReverse" ), tr( "New ERD From Data Source" ), this );
-        connect( pAction, SIGNAL(triggered()), SLOT(slotNewERDFromDataSource()) );
-        pMenu->insertAction( pMenu->actions().first(), pAction );
+        pAction = new QAction( QIcon( ":PM/DatabaseReverse" ), tr( "New ERD From Data Source Data" ), this );
+        connect( pAction, SIGNAL(triggered()), SLOT(slotNewERDFromDataSource()) ); // reverse engineer
+        pMenuCreate->insertAction( pMenu->actions().first(), pAction );
 
-        pAction = new QAction( QIcon( ":PM/PhysicalModel" ), tr( "New ERD" ), this );
+        pAction = new QAction( QIcon( ":PM/PhysicalModel" ), tr( "New ERD From Data Source Type" ), this );
         connect( pAction, SIGNAL(triggered()), SLOT(slotNewERD()) );
-        pMenu->insertAction( pMenu->actions().first(), pAction );
+        pMenuCreate->insertAction( pMenu->actions().first(), pAction );
     }
+
+    pAction = pMenuCreate->insertSeparator( pMenu->actions().first() );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("SQL92 Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateSQL92PhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("ODBC Min Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateODBCMinPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("ODBC Cor Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateODBCCorPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("ODBC Ext Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateODBCExtPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("ODBC Drv Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateODBCDrvPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("MS Access Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateMSAPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("SQLite Physical Model"), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateSLPhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = pMenuCreate->insertSeparator( pMenu->actions().first() );
+
+    pAction = new QAction( QIcon( ":FR/Form" ), tr( "New Form" ), this );
+    connect( pAction, SIGNAL(triggered()), SLOT(slotNewForm()) );
+    pMenuCreate->addAction( pAction );
 
     pAction = pMenu->insertSeparator( pMenu->actions().first() );
     pAction = new QAction( QIcon(), tr( "Import..." ), this );
@@ -186,12 +268,72 @@ QMenu *SAConnection::getContextMenu( QWidget *pParent )
     return pMenu;
 }
 
+bool SAConnection::canAdopt( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+bool SAConnection::canAdoptCopy( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
 void SAConnection::slotNewForm()
 {
     FRForm *p = (FRForm *)getObject( "FRForm" );
     if ( !p ) return;
     p->slotOpenEditor();
     p->slotObjectDialog( getEditorWidgetParent() );
+}
+
+void SAConnection::slotCreateLogicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateSQL92PhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SQL92Model" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateODBCMinPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCMinModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateODBCCorPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCCorModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateODBCExtPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCExtModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateODBCDrvPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "ODBCDrvModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateMSAPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "MSAModel" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void SAConnection::slotCreateSLPhysicalModel()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "SLModel" ), getEditorWidgetParent() );
+    dialog.exec();
 }
 
 void SAConnection::slotNewERD()

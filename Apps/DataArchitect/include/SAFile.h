@@ -29,6 +29,8 @@ public:
     virtual AWDataWidget *  getObjectWidget( QWidget *pWidgetParent = nullptr ) override;
     virtual ADObject *      getObject( const QString &stringClass, ADObject *pObjectParent = nullptr ) override;
     virtual QMenu *         getContextMenu( QWidget * ) override;
+    virtual bool            canAdopt( ADObject * ) override;
+    virtual bool            canAdoptCopy( ADObject * ) override;
 
     virtual void doClear() override; // just to unprotect method
 

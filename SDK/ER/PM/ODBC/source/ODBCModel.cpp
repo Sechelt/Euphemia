@@ -110,7 +110,7 @@ QMenu *ODBCModel::getContextMenu( QWidget *pParent )
     QMenu *     pMenu = DDiagram::getContextMenu( pParent );
     QAction *   pAction;
 
-    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    QMenu *pMenuCreate = new QMenu( tr( "New" ) );
     pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
 
     pAction = new QAction( QPixmap( ":PM/DatabaseReverse" ), tr("Physical Model From A Database..."), this );

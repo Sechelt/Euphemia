@@ -551,7 +551,7 @@ QMenu *LMModel::getContextMenu( QWidget *pParent )
     QMenu *     pMenu = DDiagram::getContextMenu( pParent );
     QAction *   pAction;
 
-    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    QMenu *pMenuCreate = new QMenu( tr( "New" ) );
     pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
 
     pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("Physical Model From This"), this );

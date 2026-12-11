@@ -17,9 +17,19 @@ public:
 
     virtual ADObject *getObject( const QString &stringClass, ADObject *pObjectParent = nullptr ) override;
     virtual QMenu *   getContextMenu( QWidget *pParent ) override;
+    virtual bool      canAdopt( ADObject * ) override;
+    virtual bool      canAdoptCopy( ADObject * ) override;
 
 protected slots:
     virtual void slotNewForm();
+    virtual void slotCreateLogicalModel();
+    virtual void slotCreateSQL92PhysicalModel();
+    virtual void slotCreateODBCMinPhysicalModel();
+    virtual void slotCreateODBCCorPhysicalModel();
+    virtual void slotCreateODBCExtPhysicalModel();
+    virtual void slotCreateODBCDrvPhysicalModel();
+    virtual void slotCreateMSAPhysicalModel();
+    virtual void slotCreateSLPhysicalModel();
     virtual void slotNewERD();
     virtual void slotNewERDFromDataSource();
     virtual void slotImport();

@@ -14,11 +14,11 @@ class DATAEnvironment;
  *  
  * 0-n  \sa DATAWQueryConnection 
  *  
- * \note doQuery() and doClear() are NOOPS in this case.
+ * \note doQuery() produces a new DATAWQueryConnection child.
  * 
  * \author pharvey (1/2/21)
  */
-class DATAWQueryDriver : public AWObject
+class DATAWQueryDriver : public DATAWQuery
 {
     Q_OBJECT
 public:
@@ -31,6 +31,8 @@ public:
     virtual ADObject *  getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
     virtual bool        hasConnection();
     // virtual bool        isConnected();
+
+    virtual void doQuery();
 
 protected slots:
     virtual void slotNewConnection();

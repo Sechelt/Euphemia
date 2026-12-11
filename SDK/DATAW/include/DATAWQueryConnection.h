@@ -19,6 +19,8 @@ class DATAConnection;
  * 0-n  \sa DATAWQueryCatalog 
  * 0-1  \sa DATAWQueryExtendedInfo 
  *  
+ * Alternatively; use \sa DATAWConnection when you want to do more than browse.
+ * 
  * \note doQuery() is a NOOP unless this is connected to the data source. 
  *  
  * \author pharvey (1/2/21)

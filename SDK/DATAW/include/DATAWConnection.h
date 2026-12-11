@@ -12,14 +12,10 @@ class DATAWQueryCatalog;
 /*!
  * \brief Data connection. 
  *  
- * This provides an AWObject based data connection. 
- * Unlike \sa DATAWQueryConnection - this is not for general browsing of ODBC objects. For example; it 
- * only connects via a driver - no Data Source Names, File Data Sources nor 'browse' connection options. 
- *  
- * This can be used to streamline adding a data connection to a \sa AWWorkspace. For example; it does not need an
- * ODBC System (\sa DATAWQuerySystem) and Environment (\sa DATAWQueryEnvironment) parent. 
- *  
- * This should make using an application easier for those that care not about the underlying (ODBC) access. 
+ * This provides an AWObject based data connection with; connection wizard and persistence.
+ * This provides a connection context for its child objects such as \sa DATAWSql.
+ * 
+ * Alternatively; use \sa DATAWQuerySystem to simply browse a data source.
  *  
  * \author pharvey (12/13/20)
  */

@@ -6,7 +6,7 @@
 #include "DATAWQueryDriverConnection.h"
 
 DATAWQueryDriver::DATAWQueryDriver( ADObject *pParent, DATAEnvironment *pEnvironment )
-    : AWObject( pParent )
+    : DATAWQuery( pParent )
 {
     this->pEnvironment = pEnvironment;
 
@@ -72,6 +72,17 @@ bool DATAWQueryDriver::isConnected()
     return false;
 }
 */
+
+void DATAWQueryDriver::doQuery()
+{
+    if ( bQueried || bLoadingChildren ) return;
+    bLoadingChildren = true;
+
+    getObject( "Connection" );
+
+    bQueried = true;
+    bLoadingChildren = false;
+}
 
 void DATAWQueryDriver::slotNewConnection()
 {

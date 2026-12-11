@@ -514,12 +514,12 @@ void AWTreeWidgetObject::doInit( AWObject *pObject )
 {
     this->pObject = pObject;
 
-    setFlags( flags() | Qt::ItemIsDragEnabled );
+//    setFlags( flags() | Qt::ItemIsDragEnabled );
 
     // indicator is needed to do load ondemand in some cases
-    if ( pObject->canLoadChildren() ) 
-        setChildIndicatorPolicy( QTreeWidgetItem::ShowIndicator );
-    else
+//    if ( pObject->canLoadChildren() ) 
+//        setChildIndicatorPolicy( QTreeWidgetItem::ShowIndicator );
+//    else
         setChildIndicatorPolicy( QTreeWidgetItem::DontShowIndicatorWhenChildless );
 
     setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );

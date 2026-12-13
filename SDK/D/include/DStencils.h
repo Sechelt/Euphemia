@@ -15,6 +15,9 @@ public:
     virtual QMenu *     getContextMenu( QWidget * );
     virtual ADObject *  getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
 
+protected:
+    virtual void doClear() override;
+
 protected slots:
     virtual void slotNew();
     virtual void slotImport();

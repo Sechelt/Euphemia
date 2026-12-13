@@ -13,6 +13,7 @@
 
 
 class SAFile;
+class DStencilsWidget;
 class DDiagram;
 class DDiagramEditorWidget;
 class DObject;
@@ -63,9 +64,8 @@ private:
     QDockWidget *   pDockClasses;
     QStackedWidget *pWidgetStackClasses;        // a stack of AWPalWidget's - one per open document - widget shown is for the document with focus
     // Dock Stencils
-    QDockWidget *   pDockStencils;
-    WStackedWidget *pComboStackStencils;        // contains pWidgetStackStencils and a combobox to select active widget
-    QStackedWidget *pWidgetStackStencils;       // stack of 0-n stencils
+    QDockWidget *       pDockStencils;
+    DStencilsWidget *   pWidgetStencils;
     // Dock Properties
     QDockWidget *   pDockProperties;            // we get a \sa AWPropWidget from selected editor object \sa ADObject::getPropWidget()
     QMap<QString,QString> mapPropertiesCurrent; // class,propname - [class=selected object class propname=AWPropWidget::propname] [used to maintain state]

@@ -79,7 +79,7 @@ protected:
     bool                bLoadingChildren = false;
 
     // save/load level 3 (supporting)
-    virtual void doClear(); // Extend ADObject::doClear so as to untangle from UI before being deleted.
+    virtual void doClear() override; // Extend ADObject::doClear so as to untangle from UI before being deleted.
     virtual QDomElement doSaveDynamicData( QDomDocument *pdomDoc );
     virtual void        doLoadDynamicData( QDomElement *pdomElem );
 };

@@ -443,18 +443,26 @@ bool FLDiagram::canInsert( const QString &stringClass )
     return false;
 }
 
-bool FLDiagram::canDrop( const QString &stringClassDropped, const QPointF &pointScene )
+bool FLDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    return canInsert( stringClassDropped, mapSceneToCell( pointScene ) );
+    // this for a drag from WIconWidget (used to present a pallette of class icons)
+    // contains text which is a class name (the user friendly version of a class name)
+    if ( pMime->hasFormat( "application/Class" ) )
+    {
+        // verify we can instantiate the class
+        if ( !canInsert( pMime->text() ) ) return false;
+    }
+
+    return canInsert( pMime->text(), mapSceneToCell( pointScene ) );
 }
 
-bool FLDiagram::doDragEnter( const QString &stringClass, const QPointF &pointScene )
+bool FLDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( stringClass ) )
+    if ( !canDrop( pMime, pointScene ) )
     {
-        doMessage( "ERROR", stringClass + tr( " can not be added this way." ) );
+        doMessage( "ERROR", tr( " can not be added this way." ) );
         return false;
     }
     pSelectionManager->doSelectNone();
@@ -462,12 +470,12 @@ bool FLDiagram::doDragEnter( const QString &stringClass, const QPointF &pointSce
     return true;
 }
 
-bool FLDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene )
+bool FLDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     pFlowDragOver = getFlow( mapSceneToCell( pointScene ) );
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver );
@@ -475,16 +483,14 @@ bool FLDiagram::doDragMove( const QString &stringClass, const QPointF &pointScen
     return true;
 }
 
-bool FLDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
+bool FLDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    QString stringClass = stringList.first();
-
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    return doInsert( stringClass, mapSceneToCell( pointScene ) );
+    return doInsert( pMime->text(), mapSceneToCell( pointScene ) );
 }
 
 /*!

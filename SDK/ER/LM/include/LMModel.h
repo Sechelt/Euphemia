@@ -92,7 +92,6 @@ protected:
 
     // DOERS
     virtual void doGoToView( ADObjectPathList listObjectPathItems, uint nDepth );
-    virtual bool doDragDrop( const QStringList &stringList, const QPointF &pointScene );
 };
 
 #endif

@@ -73,10 +73,10 @@ protected:
     virtual FLRectangle *   getPrevious( const QPoint &pointCell );
     virtual FLRectangle *   getNext( const QPoint &pointCell );
 
-    virtual bool canDrop( const QString &stringClassDropped, const QPointF &pointScene );
-    virtual bool doDragEnter( const QString &stringClass, const QPointF &pointScene );
-    virtual bool doDragMove( const QString &stringClass, const QPointF &pointScene );
-    virtual bool doDragDrop( const QStringList &stringList, const QPointF &pointScene );
+    virtual bool canDrop(  const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragEnter( const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragMove( const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragDrop( const QMimeData *, const QPointF &pointScene ) override;
 
     virtual void doMoveBy( FLRectangle *pStart, FLRectangle *pFinish, const QPointF &pointDelta );
 

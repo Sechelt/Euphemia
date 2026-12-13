@@ -77,20 +77,6 @@ ADObject *DFile::getObject( const QString &s, ADObject * )
     return p;
 }
 
-DStencilsWidget *DFile::getStencilsWidget( QWidget *p )
-{
-    if ( pStencilsWidget ) return pStencilsWidget;
-
-    DStencils *         pStencils       = nullptr;
-    QList<ADObject*>    listStencils    = getObjects( QString(), QString(), "DStencils" );
-    if ( listStencils.count() ) pStencils = (DStencils*)listStencils.first();
-    pStencilsWidget = new DStencilsWidget( p, pStencils );
-    connect( this, SIGNAL(signalCreated(ADObject*)), pStencilsWidget, SLOT(slotCreated(ADObject*)) );
-    connect( this, SIGNAL(signalDeleted(ADObject*)), pStencilsWidget, SLOT(slotDeleted(ADObject*)) );
-
-    return pStencilsWidget;
-}
-
 QMenu *DFile::getContextMenu( QWidget *pParent )
 {
     QMenu *pMenu = new QMenu( pParent );

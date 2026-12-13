@@ -226,8 +226,6 @@ protected:
 
     // virtual ADObject *getObject( QDomElement *pdomElem );
 
-    virtual bool doDragDrop( const QStringList &stringList, const QPointF &pointScene );
-
 protected slots:
     virtual void slotMessage( DATAMessage * );
     virtual void slotDiagnostic( DATADiagnostic * );

@@ -258,18 +258,26 @@ bool ORGDiagram::canInsert( const QString &stringClass )
  * 
  * \return bool 
  */
-bool ORGDiagram::canDrop( const QString &stringClassDropped, const QPointF &pointScene )
+bool ORGDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    return canInsert( stringClassDropped, pointScene );
+    // this for a drag from WIconWidget (used to present a pallette of class icons)
+    // contains text which is a class name (the user friendly version of a class name)
+    if ( pMime->hasFormat( "application/Class" ) )
+    {
+        // verify we can instantiate the class
+        if ( !canInsert( pMime->text() ) ) return false;
+    }
+
+    return canInsert( pMime->text(), mapSceneToCell( pointScene ) );
 }
 
-bool ORGDiagram::doDragEnter( const QString &stringClass, const QPointF &pointScene )
+bool ORGDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( stringClass ) )
+    if ( !canInsert( pMime->text() ) )
     {
-        doMessage( "ERROR", stringClass + tr( " can not be added this way." ) );
+        doMessage( "ERROR", pMime->text() + tr( " can not be added this way." ) );
         return false;
     }
     pSelectionManager->doSelectNone();
@@ -277,12 +285,12 @@ bool ORGDiagram::doDragEnter( const QString &stringClass, const QPointF &pointSc
     return true;
 }
 
-bool ORGDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene )
+bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
 
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     pDragOver = (ORGPerson*)getRectangle( pointScene, "ORGPerson" );
     if ( pDragOver ) pSelectionManager->setSelected( pDragOver );
@@ -290,16 +298,14 @@ bool ORGDiagram::doDragMove( const QString &stringClass, const QPointF &pointSce
     return true;
 }
 
-bool ORGDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
+bool ORGDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    QString stringClass = stringList.first();
-
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
 
-    return doInsert( stringClass, pointScene );
+    return doInsert( pMime->text(), pointScene );
 }
 
 /*!

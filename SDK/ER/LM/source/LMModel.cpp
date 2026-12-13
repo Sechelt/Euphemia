@@ -849,33 +849,4 @@ void LMModel::doGoToView( ADObjectPathList listObjectPathItems, uint nDepth )
     ADObject::doGoToView( listObjectPathItems, nDepth );
 }
 
-bool LMModel::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
-{
-    QString stringClass = stringList.first();
-
-    if ( !canDrop( stringClass, pointScene ) ) return false;
-
-    //
-    slotSelectNone();
-    ADObject *p = getObject( stringClass );
-    if ( !p ) return false;
-    if ( !p->inherits( "DObject" ) )
-    {
-        Q_ASSERT( p->inherits( "AWObject" ) );
-        // just created LMRule or similar
-        ((AWObject*)p)->slotObjectDialog();
-        return true;
-    }
-
-    DObject *pObject = (DObject*)p;
-
-    // common
-    if ( isSnapGrid() && pObject->inherits( "DRectangle" ) ) pObject->setPos( getGridCenter( pointScene ) );
-    else pObject->setPos( pointScene );
-
-    getSelectionManager()->setSelected( pObject );
-    doEnsurePages();
-
-   return true; 
-}
 

@@ -369,9 +369,8 @@ DRectangle *DDiagram::getRectangle( const QPoint &pointCell, const QString &stri
 
 DRectangle *DDiagram::getRectangle( const QPointF &pointPos, const QString &stringInherits )
 {
-    QList<QGraphicsItem *> l = getScene()->items( pointPos );
-    QGraphicsItem *pItem;
-    foreach( pItem, l )
+    QList<QGraphicsItem *> l = getScene()->items( pointPos, Qt::IntersectsItemBoundingRect );
+    for ( QGraphicsItem *pItem : l )
     {
         // all of our items are QGraphicsObject based so...
         DGraphicsProxyItem *pProxy = getProxy( (QGraphicsObject*)pItem );

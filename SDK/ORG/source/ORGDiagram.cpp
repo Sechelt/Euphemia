@@ -265,17 +265,17 @@ bool ORGDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
     if ( pMime->hasFormat( "application/Class" ) )
     {
         // verify we can instantiate the class
-        if ( !canInsert( pMime->text() ) ) return false;
+        if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     }
 
-    return canInsert( pMime->text(), mapSceneToCell( pointScene ) );
+    return canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), pointScene );
 }
 
 bool ORGDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( pMime->text() ) )
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) )
     {
         doMessage( "ERROR", pMime->text() + tr( " can not be added this way." ) );
         return false;
@@ -289,7 +289,7 @@ bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
 
-    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     pDragOver = (ORGPerson*)getRectangle( pointScene, "ORGPerson" );
@@ -300,12 +300,12 @@ bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 
 bool ORGDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
 
-    return doInsert( pMime->text(), pointScene );
+    return doInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), pointScene );
 }
 
 /*!
@@ -324,9 +324,7 @@ bool ORGDiagram::canInsert( const QString &stringClass, const QPointF &pointPos 
 {
     Q_UNUSED(stringClass);
 
-    if ( !getRectangle( pointPos ) ) return false;
-
-    return true;
+    return  getRectangle( pointPos );
 }
 
 /*!

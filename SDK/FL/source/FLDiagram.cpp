@@ -449,11 +449,12 @@ bool FLDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
     // contains text which is a class name (the user friendly version of a class name)
     if ( pMime->hasFormat( "application/Class" ) )
     {
+        QString stringClass = QString::fromUtf8( pMime->data( "application/Class" ) );
         // verify we can instantiate the class
-        if ( !canInsert( pMime->text() ) ) return false;
+        if ( !canInsert( stringClass ) ) return false;
     }
 
-    return canInsert( pMime->text(), mapSceneToCell( pointScene ) );
+    return canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), mapSceneToCell( pointScene ) );
 }
 
 bool FLDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
@@ -474,7 +475,7 @@ bool FLDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     pFlowDragOver = getFlow( mapSceneToCell( pointScene ) );
@@ -485,12 +486,12 @@ bool FLDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 
 bool FLDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( !canInsert( pMime->text() ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    return doInsert( pMime->text(), mapSceneToCell( pointScene ) );
+    return doInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), mapSceneToCell( pointScene ) );
 }
 
 /*!

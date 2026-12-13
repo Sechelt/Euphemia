@@ -287,13 +287,13 @@ bool ORGDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene 
 
 bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
     if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     pDragOver = (ORGPerson*)getRectangle( pointScene, "ORGPerson" );
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver );
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver );
 
     return true;
 }
@@ -303,7 +303,7 @@ bool ORGDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
     if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
     return doInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), pointScene );
 }

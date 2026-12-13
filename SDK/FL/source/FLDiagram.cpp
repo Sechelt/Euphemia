@@ -320,11 +320,9 @@ void FLDiagram::slotSelectionDelete()
  */
 FLFlow *FLDiagram::getFlow( const QPoint &pointCell )
 {
-   if ( getRectangle( pointCell ) ) return nullptr;
-
-    QList<QGraphicsItem *> l = getScene()->items( getCellRect( pointCell ) );
-    QGraphicsItem *p;
-    foreach( p, l )
+    QRectF rectCell = getCellRect( pointCell );
+    QList<QGraphicsItem *> l = getScene()->items( rectCell );
+    for ( QGraphicsItem *p : l )
     {
         // all of our items are QGraphicsObject based so...
         DGraphicsProxyItem *pProxy = getProxy( (QGraphicsObject*)p );
@@ -449,9 +447,8 @@ bool FLDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
     // contains text which is a class name (the user friendly version of a class name)
     if ( pMime->hasFormat( "application/Class" ) )
     {
-        QString stringClass = QString::fromUtf8( pMime->data( "application/Class" ) );
         // verify we can instantiate the class
-        if ( !canInsert( stringClass ) ) return false;
+        if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
     }
 
     return canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), mapSceneToCell( pointScene ) );
@@ -461,7 +458,7 @@ bool FLDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canDrop( pMime, pointScene ) )
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) )
     {
         doMessage( "ERROR", tr( " can not be added this way." ) );
         return false;
@@ -510,9 +507,7 @@ bool FLDiagram::canInsert( const QString &stringClass, const QPoint &pointCell )
 {
     Q_UNUSED(stringClass);
 
-    if ( !getFlow( pointCell ) ) return false;
-
-    return true;
+    return getFlow( pointCell );
 }
 
 /*!
@@ -531,7 +526,7 @@ bool FLDiagram::canInsert( const QString &stringClass, const QPoint &pointCell )
  */
 bool FLDiagram::doInsert( const QString &stringClass, const QPoint &pointCell )
 {
-    if ( getRectangle( pointCell ) ) return false;
+    // if ( getRectangle( pointCell ) ) return false;
     FLFlow *pFlow = getFlow( pointCell );
     if ( !pFlow ) return false;
 

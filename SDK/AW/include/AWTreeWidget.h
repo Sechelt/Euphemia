@@ -37,15 +37,14 @@ protected:
     virtual void doLoadState();
 
 // drag-and-drop not quite working so i have commented out for now
-/*
     virtual QStringList mimeTypes() const override;
-    virtual bool dropMimeData( QTreeWidgetItem *parent, int index, const QMimeData *data, Qt::DropAction action ) override;
-    virtual void startDrag( Qt::DropActions n );
-    virtual void dragEnterEvent( QDragEnterEvent *pEvent ) override;
-    virtual void dragLeaveEvent( QDragLeaveEvent *pEvent ) override;
+//    virtual bool dropMimeData( QTreeWidgetItem *parent, int index, const QMimeData *data, Qt::DropAction action ) override;
+    virtual void startDrag( Qt::DropActions n ) override;
+//    virtual void dragEnterEvent( QDragEnterEvent *pEvent ) override;
+//    virtual void dragLeaveEvent( QDragLeaveEvent *pEvent ) override;
     virtual void dragMoveEvent( QDragMoveEvent *pEvent ) override;
     virtual void dropEvent( QDropEvent *pEvent ) override;
-*/
+
     virtual bool canDrop( const QPoint &point, const QMimeData *pMimeData, Qt::DropAction nProposedAction );
 
 protected slots:
@@ -89,6 +88,8 @@ public:
     virtual void doCollapsed() = 0;
     virtual void doClicked() = 0;
     virtual void doDoubleClicked() = 0;
+    virtual void doConnect() = 0;
+    virtual void doDisconnect() = 0;
 };
 
 /*!
@@ -188,6 +189,8 @@ public:
     virtual void doCollapsed() {}
     virtual void doClicked() {}
     virtual void doDoubleClicked() {}
+    virtual void doConnect() {}
+    virtual void doDisconnect() {}
 
 protected slots:
     void slotNew();

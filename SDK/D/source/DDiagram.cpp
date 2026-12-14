@@ -3046,6 +3046,18 @@ QPointF DDiagram::getGridCenter( const QPointF &pointScene )
     return mapCellToScene( mapSceneToCell( pointScene ) );
 }
 
+bool DDiagram::canAdopt( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+bool DDiagram::canAdoptCopy( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
 bool DDiagram::isSnapGrid() 
 { 
     return ( !pGrid->getSnap() == S::GridSnapNone );
@@ -3121,22 +3133,22 @@ bool DDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 
     // this for a drag from WIconWidget (used to present a pallette of class icons)
     // contains text which is a class name (the user friendly version of a class name)
-    if ( pMime->hasFormat( "application/Class" ) )
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
     {
-        QString stringClass = QString::fromUtf8( pMime->data( "application/Class" ) );
+        QString stringClass = QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) );
         // verify we can instantiate the class
         if ( getClasses( true ).contains( stringClass ) ) return true;
         return false;
     }
 
     // text containing "ClassName,ObjectPointer" where ObjectPointer is in format of a number
-    if ( pMime->hasFormat( "application/ClassPointer" ) )
+    if ( pMime->hasFormat( "application/vnd.CBD.ClassPointer" ) )
     {
-        QString stringData = QString::fromUtf8( pMime->data( "application/ClassPointer" ) );
+        QString stringData = QString::fromUtf8( pMime->data( "application/vnd.CBD.ClassPointer" ) );
         QStringList listStrings = stringData.split( ',', Qt::KeepEmptyParts ); // keep empty parts so we can better validate
         if ( listStrings.count() != 2 )
         {
-            printf( "[PAH][%s][%s][%d] Mime 'application/ClassPointer' has %lld elements and expected 2.\n", __FILE__, __FUNCTION__, __LINE__, listStrings.count() );
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has %lld elements and expected 2.\n", __FILE__, __FUNCTION__, __LINE__, listStrings.count() );
             printf( "[PAH][%s][%s][%d] Mime value [%s]\n", __FILE__, __FUNCTION__, __LINE__, pMime->text().toUtf8().constData() );
             return false;
         }
@@ -3144,23 +3156,34 @@ bool DDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
         QString stringPointer   = listStrings.last();
         if ( stringClass.isEmpty() )
         {
-            printf( "[PAH][%s][%s][%d] Mime 'application/ClassPointer' has an empty class.\n", __FILE__, __FUNCTION__, __LINE__ );
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has an empty class.\n", __FILE__, __FUNCTION__, __LINE__ );
             return false;
         }
         if ( stringPointer.isEmpty() )
         {
-            printf( "[PAH][%s][%s][%d] Mime 'application/ClassPointer' has an empty pointer.\n", __FILE__, __FUNCTION__, __LINE__ );
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has an empty pointer.\n", __FILE__, __FUNCTION__, __LINE__ );
             return false;
         }
         // is it a class we can create (ie so we can Adopt/AdoptCopy)?
-        if ( getClasses( true ).contains( stringClass ) ) return true;
-        // is it a class/object which contains a QObject (ie AWTreeWidgetObject)? 
-        if ( stringClass == "AWTreeWidgetObject" )
+        return getClasses( true ).contains( stringClass );
+    }
+
+    // drag from the object browser
+    if ( pMime->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
+    {
+        // unpack mime data
+        QByteArray ba = pMime->data( "application/vnd.CBD.AWTreeWidgetObject" );
+        AWTreeWidgetObject *pItem = nullptr;
+        if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem)) ) 
         {
-            AWTreeWidgetObject *p = (AWTreeWidgetObject *)stringPointer.toULongLong();
-            if ( getClasses( true ).contains( p->getObject()->metaObject()->className() ) ) return true;
+            std::memcpy( &pItem, ba.constData(), sizeof(pItem) );
         }
-        return false;
+        Q_ASSERT( pItem );
+
+        AWObject *pObject = pItem->getObject();
+        Q_ASSERT( pObject );
+
+        return getClasses( false ).contains( pObject->metaObject()->className() );
     }
 
     // we can accept a png or svg from anywhere so we use standard mime types
@@ -3206,27 +3229,37 @@ bool DDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 
     ADObject *p = nullptr;
 
-    if ( pMime->hasFormat( "application/Class" ) )
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
     {
-        QString stringClass = QString::fromUtf8( pMime->data( "application/Class" ) );
+        QString stringClass = QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) );
         p = getObject( stringClass );
     }
-    else if ( pMime->hasFormat( "application/ClassPointer" ) )
+    else if ( pMime->hasFormat( "application/vnd.CBD.ClassPointer" ) )
     {
-        QString stringData = QString::fromUtf8( pMime->data( "application/ClassPointer" ) );
+        QString stringData = QString::fromUtf8( pMime->data( "application/vnd.CBD.ClassPointer" ) );
         QStringList listStrings = stringData.split( ',', Qt::KeepEmptyParts );
         QString stringClass     = listStrings.first();
         QString stringPointer   = listStrings.last();
-        // is it a class/object which contains a QObject (ie AWTreeWidgetObject)? 
-        if ( stringClass == "AWTreeWidgetObject" )
-        {
-            AWTreeWidgetObject *pItem = (AWTreeWidgetObject *)stringPointer.toULongLong();
-printf( "[PAH][%s][%s][%d] ToDo: Adopt/AdoptCopy. Creating an empty object of specified class.\n", __FILE__, __FUNCTION__, __LINE__ );
-            p = getObject( pItem->getObject()->metaObject()->className() );
-        }
         // is it a class we can create (ie so we can Adopt/AdoptCopy)?
 printf( "[PAH][%s][%s][%d] ToDo: Adopt/AdoptCopy. Creating an empty object of specified class.\n", __FILE__, __FUNCTION__, __LINE__ );
         p = getObject( stringClass );
+    }
+    else if ( pMime->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
+    {
+        // unpack mime data
+        QByteArray ba = pMime->data( "application/vnd.CBD.AWTreeWidgetObject" );
+        AWTreeWidgetObject *pItem = nullptr;
+        if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem)) ) 
+        {
+            std::memcpy( &pItem, ba.constData(), sizeof(pItem) );
+        }
+        Q_ASSERT( pItem );
+
+        AWObject *pObject = pItem->getObject();
+        Q_ASSERT( pObject );
+
+printf( "[PAH][%s][%s][%d] ToDo: Adopt/AdoptCopy. Creating an empty object of specified class.\n", __FILE__, __FUNCTION__, __LINE__ );
+        p = getObject( pItem->getObject()->metaObject()->className() );
     }
     else if ( pMime->hasFormat( "image/png" ) )
     {

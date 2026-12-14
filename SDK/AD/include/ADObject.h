@@ -271,6 +271,8 @@ public:
     virtual bool                        canAdoptCopy( ADObject * ) { return false; }
 
     // DO'rs
+    virtual void doAdopt( ADObject *pObjectChild )      { Q_UNUSED(pObjectChild); }
+    virtual void doAdoptCopy( ADObject *pObjectChild )  { Q_UNUSED(pObjectChild); }
     virtual void doReparent( ADObject *pObjectParentNew );     // does remove/add
     virtual void doChildRemove( ADObject *p );      // reparenting
     virtual void doChildAdd( ADObject *p );         // reparenting

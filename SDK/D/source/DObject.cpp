@@ -470,7 +470,7 @@ void DObject::doReparent( ADObject *pObjectParentNew )
     pObjectParent->doChildRemove( this );
     pObjectParentNew->doChildAdd( this );
     // reparent proxy
-    getProxy()->doReparent( pObjectParentNew );
+    if ( getProxy() ) getProxy()->doReparent( pObjectParentNew );
 
     setModified();
 }

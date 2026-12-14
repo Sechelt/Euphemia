@@ -289,7 +289,6 @@ bool EFile::doRead( const QString &stringFileName )
     // We could change cursor to 'WaitCursor'. This is what is done here.  
 #ifndef QT_NO_CURSOR
     QGuiApplication::setOverrideCursor( QCursor( Qt::WaitCursor ) );
-printf( "[PAH][%s][%s][%d] Set cursor to WaitCursor\n", __FILE__, __FUNCTION__, __LINE__ );
 #endif
 
     QFileInfo fileInfo( stringFileName );

@@ -19,6 +19,8 @@ public:
     virtual QMenu *   getContextMenu( QWidget *pParent ) override;
     virtual bool      canAdopt( ADObject * ) override;
     virtual bool      canAdoptCopy( ADObject * ) override;
+    virtual void      doAdopt( ADObject *pObjectChild ) override;
+    virtual void      doAdoptCopy( ADObject *pObjectChild ) override;
 
 protected slots:
     virtual void slotNewForm();

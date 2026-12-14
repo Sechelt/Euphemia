@@ -26,19 +26,18 @@ AWTreeWidget::AWTreeWidget( QWidget *pParent )
     setSelectionMode( QAbstractItemView::SingleSelection );
 
     // we want to be able to drag our items
-//    setDragEnabled( true );
+    setDragEnabled( true );
     // we want drop events
-//    setAcceptDrops( true );
+    setAcceptDrops( true );
     // probably not useful as we will do our own move
-//    setDropIndicatorShown( true );
+    setDropIndicatorShown( true );
     // allow dragdrop internal and external to this widget
-//    setDragDropMode( QAbstractItemView::DragDrop );
+    setDragDropMode( QAbstractItemView::DragDrop );
 
     setContextMenuPolicy( Qt::CustomContextMenu );
     connect( this, SIGNAL(customContextMenuRequested(const QPoint &)), SLOT(slotContextMenu(const QPoint &)) );
     connect( this, SIGNAL(itemExpanded(QTreeWidgetItem*)), SLOT(slotItemExpanded(QTreeWidgetItem*)) );                      // ODBC Manager is load on demand
     connect( this, SIGNAL(itemDoubleClicked(QTreeWidgetItem*,int)), SLOT(slotItemDoubleClicked(QTreeWidgetItem*,int)) );    // double click on item with no children results in editor
-
 
     // connect( this, SIGNAL(itemClicked(QTreeWidgetItem*,int)), SLOT(slotItemClicked(QTreeWidgetItem*,int)) );
     // connect( this, SIGNAL(itemCollapsed(QTreeWidgetItem*)), SLOT(slotItemCollapsed(QTreeWidgetItem*)) );
@@ -98,14 +97,15 @@ void AWTreeWidget::doLoadState()
     settings.endArray();
 }
 
-/*
+
 QStringList AWTreeWidget::mimeTypes() const
 {
     QStringList types = QTreeWidget::mimeTypes();
-    types << "application/AWTreeWidgetObject"; // add our mime type and any external that we understand
+    types << "application/vnd.CBD.AWTreeWidgetObject"; // add our mime type and any external that we understand
     return types;
 }
 
+/*
 bool AWTreeWidget::dropMimeData( QTreeWidgetItem *pParentItem, int nIndex, const QMimeData *pMimeData, Qt::DropAction nAction )
 {
 printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
@@ -118,15 +118,14 @@ printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
 /*!
  * \brief Allow a tree widget item to be dragged.
  * 
- * The data is the object pointer and a class name.
- * This can be used to copy the object - ie if dropped onto an editor.
- * This can be used to reparent in the object browser - ie move a PM from root to a connection.
+ * We want our own mime type that can work for dropping on this widget and can be dropped on a diagram.
+ * The data is a pointer to the AWTreeWidgetObject being dragged.
+ * This can be used to Adopt or AdoptCopy the object.
  * 
  * \author pharvey (2026-12-10)
  * 
  * \param n      
  */
-/*
 void AWTreeWidget::startDrag( Qt::DropActions n )
 {
     // we can only drag one item so take first
@@ -144,7 +143,7 @@ void AWTreeWidget::startDrag( Qt::DropActions n )
     QMimeData *pMime = new QMimeData();
     QByteArray ba;
     ba.append( reinterpret_cast<const char*>(&pItem), sizeof(pItem) );
-    pMime->setData( "application/AWTreeWidgetObject", ba );        
+    pMime->setData( "application/vnd.CBD.AWTreeWidgetObject", ba );        
 
     QDrag *drag = new QDrag( this );
     drag->setPixmap( pItem->icon( 0 ).pixmap( QSize(32, 32) ) );
@@ -152,12 +151,13 @@ void AWTreeWidget::startDrag( Qt::DropActions n )
     drag->exec( n, Qt::CopyAction );
 
     // this prevents (most of) the selection confusion when a diagram drag/dropped
-    setCurrentItem( p );
+    // setCurrentItem( p );
 }
 
+/*
 void AWTreeWidget::dragEnterEvent( QDragEnterEvent *pEvent )
 {
-    if ( pEvent->mimeData()->hasFormat( "application/AWTreeWidgetObject" ) )
+    if ( pEvent->mimeData()->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
     {
         pEvent->acceptProposedAction();
     }
@@ -171,37 +171,37 @@ void AWTreeWidget::dragLeaveEvent( QDragLeaveEvent *pEvent )
 
     QTreeWidget::dragLeaveEvent( pEvent );
 }
+*/
 
 void AWTreeWidget::dragMoveEvent( QDragMoveEvent *pEvent )
 {
-    if ( canDrop( pEvent->position().toPoint(), pEvent->mimeData(), pEvent->proposedAction() ) )
-    {
-        pEvent->acceptProposedAction();
-    }
-
+    // show no drop cursor?
+    if ( !canDrop( pEvent->position().toPoint(), pEvent->mimeData(), pEvent->proposedAction() ) ) pEvent->ignore();
+    // highlight current drop target
     QTreeWidget::dragMoveEvent( pEvent );
 }
 
+
 void AWTreeWidget::dropEvent( QDropEvent *pEvent )
 {
-    if ( !pEvent->mimeData()->hasFormat( "application/AWTreeWidgetObject" ) ) return;
-    // check if drop here is ok and if so...
-    QTreeWidgetItem *p = itemAt( pEvent->position().toPoint() );
-    if ( !p ) return;
-    AWTreeWidgetObject *pItemDest = (AWTreeWidgetObject*)p;
+    // ignore?
+    if ( !canDrop( pEvent->position().toPoint(), pEvent->mimeData(), pEvent->proposedAction() ) ) 
+    {
+        pEvent->ignore();
+        QMessageBox::information( this, tr("Drop..."), tr("The drop target object factory does not support the class.") );
+        return;
+    }
+
+    // move?
+    // we have been validated in canDrop so reduce code a bit
+    AWTreeWidgetItem *pItemDest = (AWTreeWidgetItem*)itemAt( pEvent->position().toPoint() );
     AWObject *pObjectDest = pItemDest->getObject();
 
     // unpack mime data
-    QByteArray ba = pEvent->mimeData()->data( "application/AWTreeWidgetObject" );
+    QByteArray ba = pEvent->mimeData()->data( "application/vnd.CBD.AWTreeWidgetObject" );
     AWTreeWidgetObject *pItem = nullptr;
-    if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem))) 
-    {
-        std::memcpy(&pItem, ba.constData(), sizeof(pItem));
-    }
-    Q_ASSERT( pItem );
-
+    std::memcpy(&pItem, ba.constData(), sizeof(pItem));
     AWObject *pObject = pItem->getObject();
-    Q_ASSERT( pObject );
 
     // process proposed action
     Qt::DropAction nAction = pEvent->proposedAction();
@@ -209,13 +209,11 @@ void AWTreeWidget::dropEvent( QDropEvent *pEvent )
     {
         if ( !pObjectDest->canAdoptCopy( pObject ) ) 
         {
-            pObject->doMessageBox( "INFO", "Drop...", "Destination refused." );
+            pObject->doMessageBox( "INFO", tr("Drop..."), tr("Destination refused.") );
             return;
         }
         // do it
-        // assume all dependents are coming along and all with new pObject?
-        // pItem->doDisconnect();
-        // pItem->doConnect();
+        pObjectDest->doAdoptCopy( pObject );
         return;
     }
 
@@ -223,31 +221,35 @@ void AWTreeWidget::dropEvent( QDropEvent *pEvent )
     {
         if ( !pObjectDest->canAdopt( pObject ) )
         {
-            pObject->doMessageBox( "INFO", "Drop...", "Destination refused." );
+            pObject->doMessageBox( "INFO", tr("Drop..."), tr("Destination refused.") );
             return;
         }
-        // do it
-        pItem->doDisconnect();
-        pObject->doReparent( pObjectDest );
 
-        // we have a single top-level item and we never drag it so...
-        AWTreeWidgetObject *pItemParentOrignal = (AWTreeWidgetObject*)pItem->QTreeWidgetItem::parent();
+        AWTreeWidgetObject *pItemParentOrignal  = (AWTreeWidgetObject*)pItem->QTreeWidgetItem::parent();
         Q_ASSERT( pItemParentOrignal );
-        // reparent item
-        int nIndex = pItemParentOrignal->indexOfChild( pItem );
-        QTreeWidgetItem *pItemDetached = pItemParentOrignal->takeChild( nIndex );
-        pItemDest->addChild( pItemDetached );
 
+        // do it
+        // reparent object
+        pItemParentOrignal->doDisconnect();
+        pItem->doDisconnect();
+        pObjectDest->doAdopt( pObject );
         pItem->doConnect();
+        pItemParentOrignal->doConnect();
+
+        // reparent item
+        // - QTreeWidget (with current config of DragDrop) seems to act like a copy even though we are processing a MoveAction 
+        // - it also collapses new parent - which is annoying
+        pItemParentOrignal->removeChild( pItem );
+        // pItemDest->addChild( pItem );
         return;
     }
-    pObject->doMessageBox( "ERROR", "Drop...", "Destination refused." );
+    pObject->doMessageBox( "ERROR", tr("Drop..."), tr("Unsupported drop action.") );
 }
-*/
+
 
 bool AWTreeWidget::canDrop( const QPoint &point, const QMimeData *pMimeData, Qt::DropAction nProposedAction )
 {
-    if ( !pMimeData->hasFormat( "application/AWTreeWidgetObject" ) ) return false;
+    if ( !pMimeData->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) ) return false;
     // check if drop here is ok and if so...
     QTreeWidgetItem *p = itemAt( point );
     if ( !p ) return false;
@@ -256,7 +258,7 @@ bool AWTreeWidget::canDrop( const QPoint &point, const QMimeData *pMimeData, Qt:
     if ( !pObjectDest ) return false; // folder??
 
     // unpack mime data
-    QByteArray ba = pMimeData->data( "application/AWTreeWidgetObject" );
+    QByteArray ba = pMimeData->data( "application/vnd.CBD.AWTreeWidgetObject" );
     AWTreeWidgetItem *pItem = nullptr;
     if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem))) 
     {
@@ -267,20 +269,20 @@ bool AWTreeWidget::canDrop( const QPoint &point, const QMimeData *pMimeData, Qt:
 
 
     // can not drop on self
-    if ( pItem == pItemDest ) return false;
+    if ( pItemDest == pItem ) return false;
+
+    // can not drop on the same parent
+    // - we never drag root so we always have a parent
+    AWTreeWidgetObject *pItemParent  = (AWTreeWidgetObject*)pItem->QTreeWidgetItem::parent();
+    Q_ASSERT( pItemParent );
+    if ( pItemDest == pItemParent ) return false;
 
     // process proposed action
     if ( nProposedAction == Qt::CopyAction )
-    {
-        if ( !pObjectDest->canAdoptCopy( pItem->getObject() ) ) return false;
-        return true;
-    }
+        return pObjectDest->canAdoptCopy( pItem->getObject() );
 
     if ( nProposedAction == Qt::MoveAction )
-    {
-        if ( !pObjectDest->canAdopt( pItem->getObject() ) ) return false;
-        return true;
-    }
+        return pObjectDest->canAdopt( pItem->getObject() );
 
     return false;
 }

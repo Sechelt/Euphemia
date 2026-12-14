@@ -50,7 +50,7 @@ void WIconWidget::mousePressEvent( QMouseEvent *pMouseEvent )
         // initiate drag...
         // create mime - we default here to Class (as in class name)
         QMimeData *pMime = new QMimeData();
-        pMime->setData( "application/Class", pLabelText->text().toUtf8() );        
+        pMime->setData( "application/vnd.CBD.Class", pLabelText->text().toUtf8() );        
         // create drag
         QDrag *pDrag = new QDrag( this );
         pDrag->setPixmap( pLabelIcon->pixmap( (Qt::ReturnByValueConstant)0 ) );

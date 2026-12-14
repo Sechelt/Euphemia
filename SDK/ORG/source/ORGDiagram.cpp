@@ -262,20 +262,20 @@ bool ORGDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
     // this for a drag from WIconWidget (used to present a pallette of class icons)
     // contains text which is a class name (the user friendly version of a class name)
-    if ( pMime->hasFormat( "application/Class" ) )
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
     {
         // verify we can instantiate the class
-        if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
+        if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
     }
 
-    return canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), pointScene );
+    return canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), pointScene );
 }
 
 bool ORGDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) )
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) )
     {
         doMessage( "ERROR", pMime->text() + tr( " can not be added this way." ) );
         return false;
@@ -289,7 +289,7 @@ bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
-    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     pDragOver = (ORGPerson*)getRectangle( pointScene, "ORGPerson" );
@@ -300,12 +300,12 @@ bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 
 bool ORGDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( !canInsert( QString::fromUtf8( pMime->data( "application/Class" ) ) ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
     if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
-    return doInsert( QString::fromUtf8( pMime->data( "application/Class" ) ), pointScene );
+    return doInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), pointScene );
 }
 
 /*!

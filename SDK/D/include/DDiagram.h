@@ -118,6 +118,8 @@ public:
     virtual bool                        canUndo() { return false; }
     virtual bool                        canRedo() { return false; }
     virtual bool                        canDelete();
+    virtual bool                        canAdopt( ADObject * );
+    virtual bool                        canAdoptCopy( ADObject * );
     virtual bool                        isSnapGrid();
     virtual bool                        isPageBreaks() { return bPageBreaks; }
     virtual bool                        isGrid();

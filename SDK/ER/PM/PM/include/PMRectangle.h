@@ -9,6 +9,9 @@ class PMModel;
 
 /*!
  * \brief Base for all rectangle objects in a physical model.
+ * 
+ * \sa PMTableBase
+ * \sa PMView
  *  
  * \author pharvey (3/13/20)
  */
@@ -21,6 +24,9 @@ public:
 
     virtual void setSelectType() {}                 // get rid of DRectangle behaviour
     virtual void setSelectType( SelectTypes ) {}    // get rid of DRectangle behaviour
+
+    virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );
+    virtual AWPropWidget *      getPropWidget( QWidget *pWidgetParent = nullptr );
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );
     virtual bool        doLoad( QDomElement *pdomElemTable );

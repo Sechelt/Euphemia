@@ -33,6 +33,7 @@ public:
     virtual PMColumn *          getColumn( const QString &stringName );
     virtual bool                getGenerate()      { return bGenerate;}
     virtual QString             getRecords()       { return stringRecords;}
+    virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );
     virtual AWPropWidget *      getPropWidget( QWidget *pWidgetParent = nullptr );
     virtual QString             getCreateAuto() = 0;
     virtual QString             getDropAuto() = 0;

@@ -258,7 +258,8 @@ bool SAFile::canAdoptCopy( ADObject *p )
 
 void SAFile::doAdopt( ADObject *pObjectChild )
 {
-printf( "[PAH][%s][%s][%d] TODO: Children will come with but need to handle references for all when references become broken.\nFor now; caller must restrict processing to avoid this.\n", __FILE__, __FUNCTION__, __LINE__ );
+    // \todo    Children will come with but need to handle references for all when references become broken. 
+    //          For now; caller must restrict processing to avoid this.
 
     // only call here when canAdopt EQ true
     pObjectChild->doReparent( this );
@@ -266,7 +267,8 @@ printf( "[PAH][%s][%s][%d] TODO: Children will come with but need to handle refe
 
 void SAFile::doAdoptCopy( ADObject *pObjectChild )
 {
-printf( "[PAH][%s][%s][%d] TODO: Copy data. This will copy/duplicate children but will not handle scenario where references become broken.\nFor now; caller must restrict processing to avoid this.\n", __FILE__, __FUNCTION__, __LINE__ );
+    // \todo    Copy data. This will copy/duplicate children but will not handle scenario where references become broken.
+    //          For now; caller must restrict processing to avoid this.
 
     // only call here when canAdoptCopy EQ true
     ADObject *pObjectNew = getObject( pObjectChild->metaObject()->className() );

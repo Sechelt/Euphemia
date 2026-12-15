@@ -17,19 +17,6 @@ DDiagramPalWidget::DDiagramPalWidget( DDiagramEditorWidget *pEditor, QWidget *pP
 
     pStackedWidget  = new WStackedWidget( this );
 
-    // Layouts
-    {
-        QWidget *pWidgetTools = new QWidget();
-        WIconLayout *pLayout = new WIconLayout;
-        pLayout->addWidget( new WIconWidget( tr( "Layout Horizontal" ), QIcon( ":D/LayoutHorizontal" ).pixmap( 32, 32 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Layout Vertical" ), QIcon( ":D/LayoutVertical" ).pixmap( 32, 32 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Layout Grid" ), QIcon( ":D/LayoutGrid" ).pixmap( 32, 32 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Spacer Horizontal" ), QIcon( ":D/HSpacer" ).pixmap( 32, 32 ), pWidgetTools ) );
-        pLayout->addWidget( new WIconWidget( tr( "Spacer Vertical" ), QIcon( ":D/VSpacer" ).pixmap( 32, 32 ), pWidgetTools ) );
-
-        pWidgetTools->setLayout( pLayout );
-        pStackedWidget->addWidget( tr( "Layouts" ), pWidgetTools );
-    }
     // Shapes
     {
         QWidget *pWidgetTools = new QWidget();
@@ -62,6 +49,19 @@ DDiagramPalWidget::DDiagramPalWidget( DDiagramEditorWidget *pEditor, QWidget *pP
 
         pWidgetTools->setLayout( pLayout );
         pStackedWidget->addWidget( tr( "Connectors" ), pWidgetTools );
+    }
+    // Layouts
+    {
+        QWidget *pWidgetTools = new QWidget();
+        WIconLayout *pLayout = new WIconLayout;
+        pLayout->addWidget( new WIconWidget( tr( "Layout Horizontal" ), QIcon( ":D/LayoutHorizontal" ).pixmap( 32, 32 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Layout Vertical" ), QIcon( ":D/LayoutVertical" ).pixmap( 32, 32 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Layout Grid" ), QIcon( ":D/LayoutGrid" ).pixmap( 32, 32 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Spacer Horizontal" ), QIcon( ":D/HSpacer" ).pixmap( 32, 32 ), pWidgetTools ) );
+        pLayout->addWidget( new WIconWidget( tr( "Spacer Vertical" ), QIcon( ":D/VSpacer" ).pixmap( 32, 32 ), pWidgetTools ) );
+
+        pWidgetTools->setLayout( pLayout );
+        pStackedWidget->addWidget( tr( "Layouts" ), pWidgetTools );
     }
 
     pLayoutTop->addWidget( pStackedWidget );

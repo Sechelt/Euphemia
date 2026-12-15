@@ -6,6 +6,10 @@
 #include "AWFile.h"
 #include "AWQuery.h"
 
+/*****************************************************************************
+ * AWTreeWidget
+ *****************************************************************************/
+
 /*!
  * \brief A tree widget for browsing AppData.
  * 
@@ -36,11 +40,8 @@ AWTreeWidget::AWTreeWidget( QWidget *pParent )
 
     setContextMenuPolicy( Qt::CustomContextMenu );
     connect( this, SIGNAL(customContextMenuRequested(const QPoint &)), SLOT(slotContextMenu(const QPoint &)) );
-    connect( this, SIGNAL(itemExpanded(QTreeWidgetItem*)), SLOT(slotItemExpanded(QTreeWidgetItem*)) );                      // ODBC Manager is load on demand
-    connect( this, SIGNAL(itemDoubleClicked(QTreeWidgetItem*,int)), SLOT(slotItemDoubleClicked(QTreeWidgetItem*,int)) );    // double click on item with no children results in editor
-
-    // connect( this, SIGNAL(itemClicked(QTreeWidgetItem*,int)), SLOT(slotItemClicked(QTreeWidgetItem*,int)) );
-    // connect( this, SIGNAL(itemCollapsed(QTreeWidgetItem*)), SLOT(slotItemCollapsed(QTreeWidgetItem*)) );
+    connect( this, SIGNAL(itemClicked(QTreeWidgetItem*,int)), SLOT(slotItemClicked(QTreeWidgetItem*,int)) );
+    connect( this, SIGNAL(itemDoubleClicked(QTreeWidgetItem*,int)), SLOT(slotItemDoubleClicked(QTreeWidgetItem*,int)) );
 
     doLoadState();
 }
@@ -105,16 +106,6 @@ QStringList AWTreeWidget::mimeTypes() const
     return types;
 }
 
-/*
-bool AWTreeWidget::dropMimeData( QTreeWidgetItem *pParentItem, int nIndex, const QMimeData *pMimeData, Qt::DropAction nAction )
-{
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
-    // ADObject *p = mime
-    // pObject::canAdopt( p )
-    return false;
-}
-*/
-
 /*!
  * \brief Allow a tree widget item to be dragged.
  * 
@@ -153,25 +144,6 @@ void AWTreeWidget::startDrag( Qt::DropActions n )
     // this prevents (most of) the selection confusion when a diagram drag/dropped
     // setCurrentItem( p );
 }
-
-/*
-void AWTreeWidget::dragEnterEvent( QDragEnterEvent *pEvent )
-{
-    if ( pEvent->mimeData()->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
-    {
-        pEvent->acceptProposedAction();
-    }
-
-    QTreeWidget::dragEnterEvent( pEvent );
-}
-
-void AWTreeWidget::dragLeaveEvent( QDragLeaveEvent *pEvent )
-{
-    // cleanup any highlight
-
-    QTreeWidget::dragLeaveEvent( pEvent );
-}
-*/
 
 void AWTreeWidget::dragMoveEvent( QDragMoveEvent *pEvent )
 {
@@ -315,17 +287,40 @@ void AWTreeWidget::slotItemDoubleClicked( QTreeWidgetItem *pItem, int nColumn )
     p->doDoubleClicked();
 }
 
-void AWTreeWidget::slotItemExpanded( QTreeWidgetItem *pItem )
+/*****************************************************************************
+ * AWTreeWidgetItem
+ *****************************************************************************/
+AWTreeWidgetItem::AWTreeWidgetItem( AWTreeWidget * pParent )
+    : QTreeWidgetItem( pParent )
 {
-    AWTreeWidgetItem *p = (AWTreeWidgetItem *)pItem;
-    p->doExpanded();
 }
 
-void AWTreeWidget::slotItemCollapsed( QTreeWidgetItem *pItem )
+AWTreeWidgetItem::AWTreeWidgetItem( AWTreeWidgetItem * pParent )
+    : QTreeWidgetItem( pParent )
 {
-    AWTreeWidgetItem *p = (AWTreeWidgetItem *)pItem;
-    p->doCollapsed();
 }
+
+void AWTreeWidgetItem::slotCollapseAll()
+{
+    for ( int i = 0; i < childCount(); ++i ) 
+    {
+        ((AWTreeWidgetItem*)child( i ))->slotCollapseAll();
+    }
+    setExpanded( false );
+}
+
+void AWTreeWidgetItem::slotExpandAll()
+{
+    for ( int i = 0; i < childCount(); ++i ) 
+    {
+        ((AWTreeWidgetItem*)child( i ))->slotExpandAll();
+    }
+    setExpanded( true );
+}
+
+/*****************************************************************************
+ * AWTreeWidgetObject
+ *****************************************************************************/
 
 /*! 
  * \class AWTreeWidgetItem 
@@ -354,28 +349,15 @@ AWTreeWidgetObject::~AWTreeWidgetObject()
 
 void AWTreeWidgetObject::doMenu( const QPoint &point )
 {
-    QMenu *pmenu = pObject->getContextMenu( treeWidget() );
-    if ( !pmenu )
-        return;
-        
-    pmenu->exec( treeWidget()->mapToGlobal( point ) );
+    QMenu *pMenu = pObject->getContextMenu( treeWidget() );
+    if ( !pMenu ) return;
 
-    delete pmenu;
-}
+    pMenu->addAction( tr("Collapse All"), this, SLOT(slotCollapseAll()) );
+    pMenu->addAction( tr("Expand All"), this, SLOT(slotExpandAll()) );
 
-void AWTreeWidgetObject::doExpanded()
-{
-    setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
+    pMenu->exec( treeWidget()->mapToGlobal( point ) );
 
-    if ( pObject->canLoadChildren() ) 
-    {
-        pObject->doLoadChildren();
-    }
-}
-
-void AWTreeWidgetObject::doCollapsed()
-{
-    setIcon( 0, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ) );
+    delete pMenu;
 }
 
 void AWTreeWidgetObject::doClicked()
@@ -594,6 +576,18 @@ AWTreeWidgetFolder *AWTreeWidgetObject::getFolder( AWObject *pObject )
     return new AWTreeWidgetFolder( this, pObject->getIcon( isExpanded() ? AWObject::nIconRoleExpanded : AWObject::nIconRoleCollapsed ), pObject->getFolder() );
 }
 
+/*****************************************************************************
+ * AWTreeWidgetFolder
+ *****************************************************************************/
+AWTreeWidgetFolder::AWTreeWidgetFolder( AWTreeWidgetObject *pParent, const QIcon &icon, const QString &s )
+    : AWTreeWidgetItem( pParent )
+{
+    setIcon( 0, icon );
+    setText( 0, s );
+    // we are never load on demand
+    setChildIndicatorPolicy( QTreeWidgetItem::DontShowIndicatorWhenChildless );
+}
+
 void AWTreeWidgetFolder::doMenu( const QPoint &point )
 {
     // get object icon from first child
@@ -602,6 +596,8 @@ void AWTreeWidgetFolder::doMenu( const QPoint &point )
     // create menu with just one action - "New"
     QMenu *pMenu = new QMenu( treeWidget() );
     pMenu->addAction( pItemChild->getObject()->getIcon(), tr("New"), this, SLOT(slotNew()) );
+    pMenu->addAction( tr("Collapse All"), this, SLOT(slotCollapseAll()) );
+    pMenu->addAction( tr("Expand All"), this, SLOT(slotExpandAll()) );
     pMenu->exec( treeWidget()->mapToGlobal( point ) );
 
     delete pMenu;

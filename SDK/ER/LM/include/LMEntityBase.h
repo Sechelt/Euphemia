@@ -38,10 +38,6 @@ public:
 
     virtual void paint( QPainter *pPainter, const QStyleOptionGraphicsItem *nOption, QWidget *pWidget );
 
-public slots:
-    virtual void slotDescription( const QString &s )    { setDescription( s );  }
-    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
-
 protected:
     bool        bGenerate;
     QString     stringRecords;  // estimated number of records expected

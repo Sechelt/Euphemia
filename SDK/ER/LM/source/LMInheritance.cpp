@@ -108,12 +108,7 @@ AWDataWidget *LMInheritance::getObjectWidget( QWidget *pWidgetParent )
     AWDataWidget *p = LMRectangle::getObjectWidget( pWidgetParent );
 
     p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 1, pWidget, tr("Notes") );
-    }
+    p->insertTab( 1, new LMNotesWidget( this, p ), tr("Notes") );
     p->insertTab( 1, new LMInheritanceWidget( this, p ), tr("Inheritance") );
 
     p->setCurrentIndex( 0 );

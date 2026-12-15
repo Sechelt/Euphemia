@@ -255,12 +255,7 @@ AWDataWidget *LMAttribute::getObjectWidget( QWidget *pWidgetParent )
         p->addTab( pWidget, tr("Additional Checks") );
     }
     // notes
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->addTab( pWidget, tr("Notes") );
-    }
+    p->addTab( new LMNotesWidget( this, p ), tr("Notes") );
     p->addTab( new LMRulesUsedWidget( this, p ), tr("Rules") );
     p->addTab( new AWObjectUsesWidget( this, p ), tr("Uses") );
     p->addTab( new AWObjectUsedByWidget( this, p ), tr("Used By") );

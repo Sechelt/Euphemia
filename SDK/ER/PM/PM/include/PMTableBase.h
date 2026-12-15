@@ -45,8 +45,6 @@ public:
     virtual void paint( QPainter *pPainter, const QStyleOptionGraphicsItem *nOption, QWidget *pWidget );
 
 public slots:
-    virtual void slotDescription( const QString &s )    { setDescription( s );  }
-    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
     virtual void slotDelete();
 
 protected:

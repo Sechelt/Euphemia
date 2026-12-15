@@ -63,12 +63,7 @@ AWDataWidget *LMRule::getObjectWidget( QWidget *pWidgetParent )
     
     p->addTab( new AWObjectNameWidget( this, p ), tr("Name") );
     p->addTab( new LMRuleWidget( this, p ), tr("Rule") );
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->addTab( pWidget, tr("Notes") );
-    }
+    p->addTab( new LMNotesWidget( this, p ), tr("Notes") );
     p->addTab( new AWObjectUsesWidget( this, p ), tr("Uses") );
     p->addTab( new AWObjectUsedByWidget( this, p ), tr("Used By") );
     p->addTab( new AWObjectChildrenWidget( this, p ), tr("Children") );

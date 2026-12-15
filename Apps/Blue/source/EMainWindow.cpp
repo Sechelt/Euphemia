@@ -21,7 +21,7 @@
 #define PMAX_RECENT_FILES 5
 
 #define PZOOM_MIN 10
-#define PZOOM_MAX 6000
+#define PZOOM_MAX 200
 #define PZOOM_PAGE 10
 #define PZOOM_INC 1
 

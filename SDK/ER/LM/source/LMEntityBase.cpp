@@ -55,14 +55,6 @@ AWDataWidget *LMEntityBase::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = LMRectangle::getObjectWidget( pWidgetParent );
     
-    p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 1, pWidget, tr("Notes") );
-    }
-
     p->insertTab( 1, new LMEntityOptionsWidget( this, p ), tr("Options") );
     p->insertTab( 1, new LMAttributesWidget( this, p ), tr("Attributes") );
 

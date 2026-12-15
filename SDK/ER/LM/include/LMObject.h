@@ -41,6 +41,10 @@ protected:
     AWObject *  pObject;
     QString     stringDescription;
     QString     stringAnnotation;
+
+protected slots:
+    virtual void slotDescription( const QString &s )    { setDescription( s );  }
+    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
 };
 
 #endif

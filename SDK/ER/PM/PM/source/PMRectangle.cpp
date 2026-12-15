@@ -80,6 +80,7 @@ AWDataWidget *PMRectangle::getObjectWidget( QWidget *pWidgetParent )
     }
 
     // add new
+
     p->insertTab( 1, new PMRulesUsedWidget( this, p ), tr("Rules") );
     p->insertTab( 1, new PMNotesWidget( this, p ), tr("Notes") );
 

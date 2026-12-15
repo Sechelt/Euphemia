@@ -141,8 +141,11 @@ PMColumn * PMTableBase::getColumn( const QString &stringName )
 AWDataWidget *PMTableBase::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = PMRectangle::getObjectWidget( pWidgetParent );
+
     p->insertTab( 1, new PMDDLWidget( this, getCreateAuto(), getDropAuto(), p ), tr("DDL") );
-    // p->removeByName( tr("Text") );
+
+    p->setCurrentIndex( 0 );
+
     return p;
 }
 

@@ -147,7 +147,11 @@ void DStencil::slotExport()
 
     // save to file...
     QSaveFile file( stringFileName );
-    file.open( QIODevice::WriteOnly );
+    if ( !file.open( QIODevice::WriteOnly ) )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Could not open file.\n\n") + file.fileName() );
+        return;
+    }
     file.write( domDoc.toString().toLatin1() );
     file.commit();
 }

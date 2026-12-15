@@ -21,6 +21,12 @@ public:
 
     virtual void setSelectType() {}
     virtual void setSelectType( SelectTypes ) {}
+
+    virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr ) override;
+    virtual AWPropWidget *      getPropWidget( QWidget *pWidgetParent = nullptr ) override;
+
+    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
+    virtual bool doLoad( QDomElement *pdomElem ) override;
 };
 
 

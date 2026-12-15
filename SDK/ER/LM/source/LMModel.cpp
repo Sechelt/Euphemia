@@ -533,13 +533,7 @@ AWDataWidget *LMModel::getObjectWidget( QWidget *pWidgetParent )
     }
 
     p->insertTab( 1, new LMDiagramDisplayWidget( this, p ), tr("Display") );
-
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 2, pWidget, tr("Notes") );
-    }
+    p->insertTab( 2, new LMNotesWidget( this, p ), tr("Notes") );
 
     p->setCurrentIndex( 0 );
 

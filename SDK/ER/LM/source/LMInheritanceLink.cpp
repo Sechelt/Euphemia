@@ -43,13 +43,7 @@ AWDataWidget *LMInheritanceLink::getObjectWidget( QWidget *pWidgetParent )
     // replace DLineWidget with LMLineWidget
     p->removeByClass( "DLineWidget" );
     p->insertTab( 1, new LMLineWidget( this, p ), tr("Line") );
-
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 1, pWidget, tr("Notes") );
-    }
+    p->insertTab( 1, new LMNotesWidget( this, p ), tr("Notes") );
     p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
 //    p->insertTab( 1, new LMRelationshipWidget( this, Qt::Horizontal, p ), tr("Relationship") );
 

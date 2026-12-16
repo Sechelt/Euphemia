@@ -556,6 +556,7 @@ QDomElement DRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemPare
 
 bool DRectangle::doLoad( QDomElement *pdomElemObject )
 {
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
     DRectangleBase::doLoad( pdomElemObject );
 
     QString stringAttribute;

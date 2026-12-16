@@ -12,10 +12,15 @@ CPP_ALWAYS_CREATE_SOURCE	= TRUE
 # QMAKE_CXXFLAGS -= -Wall
 # QMAKE_CXXFLAGS += -fms-extensions
 
+!win32 {
 # Our ambiguous overloading is intentional so...
 # - Needed for latest gcc not sure about on win. 
-!win32 {
 	QMAKE_CXXFLAGS += -Wno-overloaded-virtual
+# build warning but we want more details so...
+#	QMAKE_CXXFLAGS += -Wsfinae-incomplete=2
+# OR build gcc v15 standard not gcc v16
+# - done in qmake config
+#	QMAKE_CXXFLAGS += -std=gnu++17
 }
 
 #

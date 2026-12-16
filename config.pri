@@ -16,7 +16,6 @@ CONFIG	+= thread
 CONFIG	+= warn_on
 CONFIG	+= debug
 # CONFIG	+= release
-# CONFIG 	+= c++11
 CONFIG 	+= sqlite
 
 # APPS
@@ -26,6 +25,7 @@ CONFIG += CBD_BLUE
 CONFIG += CBD_DATAARCHITECT
 
 unix {
+	CONFIG 	+= c++17
 	macx {
 		#
 		# Enable qDebug to console on OSX

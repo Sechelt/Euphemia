@@ -19,7 +19,7 @@ class LMEntityBase;
  * 
  * \author pharvey (1/10/20)
  */
-class LMAttribute : public AWObject, LMObject
+class LMAttribute : public AWObject, public LMObject
 {
     Q_OBJECT
 public:
@@ -59,6 +59,7 @@ public:
     virtual QPixmap             getIcon() override;
     virtual QString             getFriendlyClassName() { return tr( "Attribute" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );
+    virtual AWPropWidget *      getPropWidget( QWidget *pWidgetParent = nullptr ) override;
     virtual LMEntityBase *      getEntity();
     virtual LMDataItem *        getDataItem();
     virtual QString             getName() override;

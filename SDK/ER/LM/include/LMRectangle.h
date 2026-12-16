@@ -27,6 +27,10 @@ public:
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElem ) override;
     virtual bool doLoad( QDomElement *pdomElem ) override;
+
+public slots:
+    virtual void slotDescription( const QString &s )    { setDescription( s );  }
+    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
 };
 
 

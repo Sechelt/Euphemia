@@ -89,8 +89,16 @@ AWDataWidget *LMRectangle::getObjectWidget( QWidget *pWidgetParent )
 
 AWPropWidget *LMRectangle::getPropWidget( QWidget *pWidgetParent )
 {
-    AWPropWidget *pPropWidget = DRectangle::getPropWidget( pWidgetParent );
-    return pPropWidget;
+    AWPropWidget *p = DRectangle::getPropWidget( pWidgetParent );
+
+    p->removeWidget( tr("Text") );
+    p->removeWidget( tr("Layout") );
+
+    p->addWidget( tr("Notes"), new LMNotesWidget( this, p ) );
+    // LMRulesUsedWidget does not handle its objects being disconnected and/or delete from elsewhere
+    // p->addWidget( tr("Rules"), new LMRulesUsedWidget( this, p ) );
+
+    return p;
 
 }
 

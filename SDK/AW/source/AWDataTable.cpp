@@ -99,7 +99,6 @@ void AWDataTable::slotEdit()
 
     AWObject *pmodel = getObject( nRow );
     if ( !pmodel ) return;
-printf( "[PAH][%s][%s][%d] %d\n", __FILE__, __FUNCTION__, __LINE__, nRow );
 
     pmodel->slotObjectDialog( this );
     
@@ -243,7 +242,7 @@ void AWDataTable::doInit()
     pActionUp->setVisible( false );
     pActionDown->setVisible( false );
 
-    // derived clas constructor should do the following...
+    // derived class constructor should do the following...
     // connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     // doTableSet();
 }

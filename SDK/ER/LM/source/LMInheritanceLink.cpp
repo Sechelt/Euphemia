@@ -41,11 +41,8 @@ AWDataWidget *LMInheritanceLink::getObjectWidget( QWidget *pWidgetParent )
     AWDataWidget *p = LMLine::getObjectWidget( pWidgetParent );
 
     // replace DLineWidget with LMLineWidget
-    p->removeByClass( "DLineWidget" );
+    p->removeByName( "Line" );
     p->insertTab( 1, new LMLineWidget( this, p ), tr("Line") );
-    p->insertTab( 1, new LMNotesWidget( this, p ), tr("Notes") );
-    p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
-//    p->insertTab( 1, new LMRelationshipWidget( this, Qt::Horizontal, p ), tr("Relationship") );
 
     p->setCurrentIndex( 0 );
 
@@ -55,12 +52,6 @@ AWDataWidget *LMInheritanceLink::getObjectWidget( QWidget *pWidgetParent )
 AWPropWidget *LMInheritanceLink::getPropWidget( QWidget *pWidgetParent )
 {
     AWPropWidget *pPropWidget = LMLine::getPropWidget( pWidgetParent );
-
-    // replace 'Connector' added by DLine with 'Relationship'
-    pPropWidget->removeWidget( tr("Connector") );                                                                                 
-
-    // pPropWidget->addWidget( tr("Relationship"), new LMRelationshipWidget( this, Qt::Vertical, pPropWidget ) );                                                            
-
     return pPropWidget;
 }
 
@@ -287,16 +278,12 @@ DSource *LMInheritanceLink::getInheritance()
 QDomElement LMInheritanceLink::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
     QDomElement domElemThis = LMLine::doSave( pdomDoc, pdomElemParent );
-    doSaveLMObject( pdomDoc, &domElemThis );
-
     return domElemThis;
 }
 
 bool LMInheritanceLink::doLoad( QDomElement *pdomElemThis )
 {
     LMLine::doLoad( pdomElemThis );
-    LMObject::doLoadLMObject( pdomElemThis );
-
     return true;
 }
 

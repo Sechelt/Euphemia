@@ -70,10 +70,7 @@ AWPropWidget *LMAssociativeLink::getPropWidget( QWidget *pWidgetParent )
 
     // replace 'Relationship'
     pPropWidget->removeWidget( tr("Relationship") );                                                                                 
-    {                       
-        LMAssociativeLinkWidget *p = new LMAssociativeLinkWidget( this, Qt::Vertical, pPropWidget );
-        pPropWidget->addWidget( tr("Relationship"), p );                                                            
-    }                                                                                                                
+    pPropWidget->addWidget( tr("Relationship"), new LMAssociativeLinkWidget( this, Qt::Vertical, pPropWidget ) );                                                            
 
     return pPropWidget;
 

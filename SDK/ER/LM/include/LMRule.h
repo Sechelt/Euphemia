@@ -34,6 +34,7 @@ public:
     virtual QPixmap              getIcon();
     virtual QString              getFriendlyClassName() { return tr( "Rule" ); }
     virtual AWDataWidget *       getObjectWidget( QWidget *pWidgetParent = nullptr );
+    virtual AWPropWidget *       getPropWidget( QWidget *pWidgetParent = nullptr ) override;
     static  ADValidationDatabase getValidationConfiguration( ADValidationDatabase &mapClasses ); 
     virtual enumRuleTypes        getRuleType()           { return nRuleType;                 }
     virtual QString              getExpressionClient()   { return stringExpressionClient;    }

@@ -45,10 +45,6 @@ public:
 signals:
     void signalChangedBaseEntity( DSource * );
 
-public slots:
-    virtual void slotDescription( const QString &s )    { setDescription( s );  }
-    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
-
 protected:
     LMRectangle *pRectangle;    // created via shape menu and being moved... else nullptr
     bool bMutuallyExclusive;

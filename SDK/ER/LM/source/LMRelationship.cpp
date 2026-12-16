@@ -291,11 +291,6 @@ AWDataWidget *LMRelationship::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = LMLine::getObjectWidget( pWidgetParent );
 
-    // replace DLineWidget with LMLineWidget
-    p->removeByClass( "DLineWidget" );
-    p->insertTab( 1, new LMLineWidget( this, p ), tr("Line") );
-    p->insertTab( 1, new LMNotesWidget( this, p ), tr("Notes") );
-    p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
     p->insertTab( 1, new LMRelationshipWidget( this, Qt::Horizontal, p ), tr("Relationship") );
 
     p->setCurrentIndex( 0 );
@@ -482,9 +477,7 @@ ADValidationDatabase LMRelationship::getValidationConfiguration( ADValidationDat
 */    
 QDomElement LMRelationship::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
-    QDomElement domElemThis = DLine::doSave( pdomDoc, pdomElemParent );
-
-    doSaveLMObject( pdomDoc, &domElemThis );
+    QDomElement domElemThis = LMLine::doSave( pdomDoc, pdomElemParent );
 
     domElemThis.setAttribute( "Generate", QString::number( isGenerate() ) );
     domElemThis.setAttribute( "Dominant", QString::number( nDominant ) );
@@ -511,9 +504,7 @@ QDomElement LMRelationship::doSave( QDomDocument *pdomDoc, QDomElement *pdomElem
 */    
 bool LMRelationship::doLoad( QDomElement *pdomElemThis )
 {
-    DLine::doLoad( pdomElemThis );
-
-    doLoadLMObject( pdomElemThis );
+    LMLine::doLoad( pdomElemThis );
 
     bGenerate               = pdomElemThis->attribute( "Generate", QString::number( bGenerate ) ).toInt();
 

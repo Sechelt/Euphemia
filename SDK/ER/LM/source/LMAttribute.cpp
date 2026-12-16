@@ -220,12 +220,13 @@ QPixmap LMAttribute::getIcon()
 
 AWDataWidget *LMAttribute::getObjectWidget( QWidget *pWidgetParent )
 {
-    // caller must delete and this is done nicely if used in a AWDataDialog with proper parent
-    AWDataWidget *p = new AWDataWidget( this, pWidgetParent );
+    AWDataWidget *p = AWObject::getObjectWidget( pWidgetParent );
     p->setWindowIcon( getIcon() );
     p->setWindowTitle( tr("Attribute...") );
-    // Name
-    p->addTab( new AWObjectNameWidget( this, p ), tr("Name") );
+
+    p->removeByName( tr("Factory") );
+    p->removeByName( tr("Children") );
+
     // Data type
     {
         LMDataTypeWidget *pWidget = new LMDataTypeWidget( p, this );
@@ -257,13 +258,22 @@ AWDataWidget *LMAttribute::getObjectWidget( QWidget *pWidgetParent )
     // notes
     p->addTab( new LMNotesWidget( this, p ), tr("Notes") );
     p->addTab( new LMRulesUsedWidget( this, p ), tr("Rules") );
-    p->addTab( new AWObjectUsesWidget( this, p ), tr("Uses") );
-    p->addTab( new AWObjectUsedByWidget( this, p ), tr("Used By") );
-    p->addTab( new AWObjectChildrenWidget( this, p ), tr("Children") );
 
     p->setCurrentIndex( 0 );
 
     return p;
+}
+
+AWPropWidget *LMAttribute::getPropWidget( QWidget *pWidgetParent )
+{
+    AWPropWidget *p = AWObject::getPropWidget( pWidgetParent );
+
+    p->addWidget( tr("Notes"), new LMNotesWidget( this, p ) );
+    // LMRulesUsedWidget does not handle its objects being disconnected and/or delete from elsewhere
+    // p->addWidget( tr("Rules"), new LMRulesUsedWidget( this, p ) );
+
+    return p;
+
 }
 
 LMEntityBase *LMAttribute::getEntity()

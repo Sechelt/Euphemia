@@ -32,6 +32,8 @@
  * Start by looking at QStyledItemDelegate::createEditor(). See StarDelegate in Qt docs for details. 
  *  
  * \note The 1st column (column 0) is reserved for holding a pointer to the object represented on the given row.                                                                                                    
+ * \note This class does not catch when an object listed is disconnected and/or deleted from elsewhere. Caller needs to avoid this possability.
+ *       Perhaps just use this in a dialog to disable rest of UI while we are active. 
  *  
  * \author pharvey (12/11/19)
  */

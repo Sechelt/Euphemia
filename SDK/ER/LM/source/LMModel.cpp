@@ -7,6 +7,7 @@
 #include <AWObjectUsedByWidget.h>
 #include <AWObjectChildrenWidget.h>
 #include <AWValidationWidget.h>
+#include <AWDataDialog.h>
 
 #include <DGraphicsSceneProxy.h>
 #include <DCallOut.h>
@@ -532,13 +533,7 @@ AWDataWidget *LMModel::getObjectWidget( QWidget *pWidgetParent )
     }
 
     p->insertTab( 1, new LMDiagramDisplayWidget( this, p ), tr("Display") );
-
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 2, pWidget, tr("Notes") );
-    }
+    p->insertTab( 2, new LMNotesWidget( this, p ), tr("Notes") );
 
     p->setCurrentIndex( 0 );
 
@@ -550,11 +545,23 @@ QMenu *LMModel::getContextMenu( QWidget *pParent )
     QMenu *     pMenu = DDiagram::getContextMenu( pParent );
     QAction *   pAction;
 
-    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    QMenu *pMenuCreate = new QMenu( tr( "New" ) );
     pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
 
-    pAction = new QAction( QPixmap( ":W/PhysicalModel48x48" ), tr("Physical Model From This"), this );
+    pAction = new QAction( QPixmap( ":PM/PhysicalModel" ), tr("Physical Model From This"), this );
     connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreatePhysicalModel()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/Rule16x16" ), tr("Rule..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateRule()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/LMDomain16x16" ), tr("Domain..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDomain()) );
+    pMenuCreate->addAction( pAction );
+
+    pAction = new QAction( QPixmap( ":LM/DataItem16x16" ), tr("Data Item..."), this );
+    connect( pAction, SIGNAL(triggered()), this, SLOT(slotCreateDataItem()) );
     pMenuCreate->addAction( pAction );
 
     return pMenu; // caller invokes and then deletes
@@ -742,6 +749,24 @@ void LMModel::slotCreatePhysicalModel()
     signalCreatePhysicalModel( this );
 }
 
+void LMModel::slotCreateDomain()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMDomain" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void LMModel::slotCreateDataItem()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMDataItem" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
+void LMModel::slotCreateRule()
+{
+    AWDataDialog dialog( (AWObject*)getObject( "LMRule" ), getEditorWidgetParent() );
+    dialog.exec();
+}
+
 /*!
     getModel
     
@@ -818,33 +843,4 @@ void LMModel::doGoToView( ADObjectPathList listObjectPathItems, uint nDepth )
     ADObject::doGoToView( listObjectPathItems, nDepth );
 }
 
-bool LMModel::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
-{
-    QString stringClass = stringList.first();
-
-    if ( !canDrop( stringClass, pointScene ) ) return false;
-
-    //
-    slotSelectNone();
-    ADObject *p = getObject( stringClass );
-    if ( !p ) return false;
-    if ( !p->inherits( "DObject" ) )
-    {
-        Q_ASSERT( p->inherits( "AWObject" ) );
-        // just created LMRule or similar
-        ((AWObject*)p)->slotObjectDialog();
-        return true;
-    }
-
-    DObject *pObject = (DObject*)p;
-
-    // common
-    if ( isSnapGrid() && pObject->inherits( "DRectangle" ) ) pObject->setPos( getGridCenter( pointScene ) );
-    else pObject->setPos( pointScene );
-
-    getSelectionManager()->setSelected( pObject );
-    doEnsurePages();
-
-   return true; 
-}
 

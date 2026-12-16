@@ -258,18 +258,26 @@ bool ORGDiagram::canInsert( const QString &stringClass )
  * 
  * \return bool 
  */
-bool ORGDiagram::canDrop( const QString &stringClassDropped, const QPointF &pointScene )
+bool ORGDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    return canInsert( stringClassDropped, pointScene );
+    // this for a drag from WIconWidget (used to present a pallette of class icons)
+    // contains text which is a class name (the user friendly version of a class name)
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
+    {
+        // verify we can instantiate the class
+        if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    }
+
+    return canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), pointScene );
 }
 
-bool ORGDiagram::doDragEnter( const QString &stringClass, const QPointF &pointScene )
+bool ORGDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( stringClass ) )
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) )
     {
-        doMessage( "ERROR", stringClass + tr( " can not be added this way." ) );
+        doMessage( "ERROR", pMime->text() + tr( " can not be added this way." ) );
         return false;
     }
     pSelectionManager->doSelectNone();
@@ -277,29 +285,27 @@ bool ORGDiagram::doDragEnter( const QString &stringClass, const QPointF &pointSc
     return true;
 }
 
-bool ORGDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene )
+bool ORGDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     pDragOver = (ORGPerson*)getRectangle( pointScene, "ORGPerson" );
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver );
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver );
 
     return true;
 }
 
-bool ORGDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
+bool ORGDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    QString stringClass = stringList.first();
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( pDragOver ) getSelectionManager()->setSelected( pDragOver, false );
 
-    if ( pDragOver ) pSelectionManager->setSelected( pDragOver, false );
-
-    return doInsert( stringClass, pointScene );
+    return doInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), pointScene );
 }
 
 /*!
@@ -318,9 +324,7 @@ bool ORGDiagram::canInsert( const QString &stringClass, const QPointF &pointPos 
 {
     Q_UNUSED(stringClass);
 
-    if ( !getRectangle( pointPos ) ) return false;
-
-    return true;
+    return  getRectangle( pointPos );
 }
 
 /*!

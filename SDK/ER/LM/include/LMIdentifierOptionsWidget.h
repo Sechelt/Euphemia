@@ -19,7 +19,7 @@ public:
     virtual ~LMIdentifierOptionsWidget();
 
 public slots:
-    virtual void slotPrimary( int n ) { pIdentifier->setPrimary( n ); }
+    virtual void slotPrimary( Qt::CheckState n ) { pIdentifier->setPrimary( n ); }
 
 protected:
     LMIdentifier *pIdentifier;

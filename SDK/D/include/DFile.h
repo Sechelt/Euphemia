@@ -32,7 +32,6 @@ public:
 
     virtual ADValidation::Strictness    getStrictness() { return nStrictness; }
     virtual ADObject *                  getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
-    virtual DStencilsWidget *           getStencilsWidget( QWidget *p );
     virtual QMenu *                     getContextMenu( QWidget * );
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent );

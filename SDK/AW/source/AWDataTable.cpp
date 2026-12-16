@@ -242,7 +242,7 @@ void AWDataTable::doInit()
     pActionUp->setVisible( false );
     pActionDown->setVisible( false );
 
-    // derived clas constructor should do the following...
+    // derived class constructor should do the following...
     // connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
     // doTableSet();
 }

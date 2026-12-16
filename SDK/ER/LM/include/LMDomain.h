@@ -39,6 +39,7 @@ public:
     virtual QPixmap         getIcon();
     virtual QString         getFriendlyClassName() { return tr( "Domain" ); }
     virtual AWDataWidget *  getObjectWidget( QWidget *pWidgetParent = nullptr );
+    virtual AWPropWidget *  getPropWidget( QWidget *pWidgetParent = nullptr ) override;
     virtual DATADataType    getDataTypeObject()     { return DataType;                  }
     virtual QString         getDataType()           { return DataType.stringDataType;            }
     virtual QString         getLength()             { return DataType.stringLength;              }

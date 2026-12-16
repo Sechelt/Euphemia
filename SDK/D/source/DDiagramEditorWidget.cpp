@@ -11,6 +11,11 @@
 
 #include "AWScratchWidget.h"
 
+#define PZOOM_MIN 10
+#define PZOOM_MAX 200
+#define PZOOM_PAGE 10
+#define PZOOM_INC 1
+
 DDiagramEditorWidget::DDiagramEditorWidget( DDiagram *pDiagram, QWidget *pParent )
     : AWEditorWidget( pDiagram, pParent )
 {
@@ -87,7 +92,7 @@ void DDiagramEditorWidget::setRuler( bool b )
     // add rulers?
     if ( b )
     {
-printf( "[PAH][%s][%s][%d] Cell W %d H %d\n", __FILE__, __FUNCTION__, __LINE__, getDiagram()->getCell().width(), getDiagram()->getCell().height() );
+// printf( "[PAH][%s][%s][%d] Cell W %d H %d\n", __FILE__, __FUNCTION__, __LINE__, getDiagram()->getCell().width(), getDiagram()->getCell().height() );
 
         pLayoutHTop         = new QHBoxLayout();
         pLayoutRulerLeft    = new QVBoxLayout();
@@ -503,7 +508,12 @@ void DDiagramEditorWidget::doInitStatusBar()
     pstatusbar->addPermanentWidget( plabelPixel, 1 );
 
     pZoom = new WZoomWidget( this );
-    // pZoom->setVisibleFit( false );
+    pZoom->setVisibleFit( true );
+    pZoom->setMin( PZOOM_MIN );
+    pZoom->setMax( PZOOM_MAX );
+    pZoom->setPage( PZOOM_PAGE );
+    pZoom->setInc( PZOOM_INC );
+    pZoom->setZoom( 100 );
     pstatusbar->addPermanentWidget( pZoom, 0 );
 
     connect( pDiagram, SIGNAL(signalCell(const QPoint &)),      plabelCell,         SLOT(slotCoord(const QPoint &)) ); 

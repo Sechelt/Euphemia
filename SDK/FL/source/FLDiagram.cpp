@@ -320,11 +320,9 @@ void FLDiagram::slotSelectionDelete()
  */
 FLFlow *FLDiagram::getFlow( const QPoint &pointCell )
 {
-   if ( getRectangle( pointCell ) ) return nullptr;
-
-    QList<QGraphicsItem *> l = getScene()->items( getCellRect( pointCell ) );
-    QGraphicsItem *p;
-    foreach( p, l )
+    QRectF rectCell = getCellRect( pointCell );
+    QList<QGraphicsItem *> l = getScene()->items( rectCell );
+    for ( QGraphicsItem *p : l )
     {
         // all of our items are QGraphicsObject based so...
         DGraphicsProxyItem *pProxy = getProxy( (QGraphicsObject*)p );
@@ -443,18 +441,26 @@ bool FLDiagram::canInsert( const QString &stringClass )
     return false;
 }
 
-bool FLDiagram::canDrop( const QString &stringClassDropped, const QPointF &pointScene )
+bool FLDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    return canInsert( stringClassDropped, mapSceneToCell( pointScene ) );
+    // this for a drag from WIconWidget (used to present a pallette of class icons)
+    // contains text which is a class name (the user friendly version of a class name)
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
+    {
+        // verify we can instantiate the class
+        if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    }
+
+    return canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), mapSceneToCell( pointScene ) );
 }
 
-bool FLDiagram::doDragEnter( const QString &stringClass, const QPointF &pointScene )
+bool FLDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
 
-    if ( !canInsert( stringClass ) )
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) )
     {
-        doMessage( "ERROR", stringClass + tr( " can not be added this way." ) );
+        doMessage( "ERROR", tr( " can not be added this way." ) );
         return false;
     }
     pSelectionManager->doSelectNone();
@@ -462,12 +468,12 @@ bool FLDiagram::doDragEnter( const QString &stringClass, const QPointF &pointSce
     return true;
 }
 
-bool FLDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene )
+bool FLDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     pFlowDragOver = getFlow( mapSceneToCell( pointScene ) );
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver );
@@ -475,16 +481,14 @@ bool FLDiagram::doDragMove( const QString &stringClass, const QPointF &pointScen
     return true;
 }
 
-bool FLDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
+bool FLDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    QString stringClass = stringList.first();
-
-    if ( !canInsert( stringClass ) ) return false;
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ) ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     if ( pFlowDragOver ) getSelectionManager()->setSelected( pFlowDragOver, false );
 
-    return doInsert( stringClass, mapSceneToCell( pointScene ) );
+    return doInsert( QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) ), mapSceneToCell( pointScene ) );
 }
 
 /*!
@@ -503,9 +507,7 @@ bool FLDiagram::canInsert( const QString &stringClass, const QPoint &pointCell )
 {
     Q_UNUSED(stringClass);
 
-    if ( !getFlow( pointCell ) ) return false;
-
-    return true;
+    return getFlow( pointCell );
 }
 
 /*!
@@ -524,7 +526,7 @@ bool FLDiagram::canInsert( const QString &stringClass, const QPoint &pointCell )
  */
 bool FLDiagram::doInsert( const QString &stringClass, const QPoint &pointCell )
 {
-    if ( getRectangle( pointCell ) ) return false;
+    // if ( getRectangle( pointCell ) ) return false;
     FLFlow *pFlow = getFlow( pointCell );
     if ( !pFlow ) return false;
 

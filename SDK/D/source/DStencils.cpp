@@ -65,6 +65,11 @@ ADObject *DStencils::getObject( const QString &s, ADObject * )
     return p;
 }
 
+void DStencils::doClear()
+{
+    AWFolder::doClear();
+}
+
 void DStencils::slotNew()
 {
     DStencil *p = (DStencil*)getObject( "DStencil" );

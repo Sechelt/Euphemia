@@ -95,7 +95,7 @@ public:
     virtual void doToBefore( ADObject *pObject );
     virtual void doToAfter( ADObject *pObject );
     virtual void doToIndex( int nIndex );
-    virtual void doReparent( ADObject *pObject );
+    virtual void doReparent( ADObject *pObject ) override;
     virtual void doGoTo( ADObjectPathList listObjectPathItems, uint nDepth );
     virtual void doGoToView( ADObjectPathList listObjectPathItems, uint nDepth );
     virtual void doGoTo();

@@ -697,7 +697,7 @@ QMenu *PMModel::getContextMenu( QWidget *pParent )
     QMenu *     pMenu = DDiagram::getContextMenu( pParent );
     QAction *   pAction;
 
-    QMenu *pMenuCreate = new QMenu( tr( "Create" ) );
+    QMenu *pMenuCreate = new QMenu( tr( "New" ) );
     pMenu->insertMenu( pMenu->actions().first(), pMenuCreate );
 
     pAction = new QAction( QPixmap( ":PM/DatabaseReverse" ), tr("Physical Model From A Database..."), this );
@@ -1723,36 +1723,6 @@ ADObject *PMModel::getObject( QDomElement *pdomElem )
 }                                                                                   
 */
 
-
-bool PMModel::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
-{
-    QString stringClass = stringList.first();
-
-    if ( !canDrop( stringClass, pointScene ) ) return false;
-
-    //
-    slotSelectNone();
-    ADObject *p = getObject( stringClass );
-    if ( !p ) return false;
-    if ( !p->inherits( "DObject" ) )
-    {
-        Q_ASSERT( p->inherits( "AWObject" ) );
-        // just created PMDomain or similar
-        ((AWObject*)p)->slotObjectDialog();
-        return true;
-    }
-
-    DObject *pObject = (DObject*)p;
-
-    // common
-    if ( isSnapGrid() && pObject->inherits( "DRectangle" ) ) pObject->setPos( getGridCenter( pointScene ) );
-    else pObject->setPos( pointScene );
-
-    getSelectionManager()->setSelected( pObject );
-    doEnsurePages();
-
-   return true; 
-}
 
 void PMModel::slotMessage( DATAMessage *p )
 {

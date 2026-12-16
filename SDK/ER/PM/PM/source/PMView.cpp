@@ -55,12 +55,8 @@ QPixmap PMView::getIcon()
 AWDataWidget *PMView::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = PMRectangle::getObjectWidget( pWidgetParent );
-    
-    p->insertTab( 1, new PMRulesUsedWidget( this, p ), tr("Rules") );
-    p->insertTab( 1, new PMNotesWidget( this, p ), tr("Notes") );
     p->insertTab( 1, new PMDDLWidget( this, getCreateAuto(), getDropAuto(), p ), tr("DDL") );
     p->insertTab( 1, new PMViewWidget( this, p ), tr("Definition") );
-
     p->setCurrentIndex( 0 );
 
     return p;
@@ -425,18 +421,14 @@ void PMView::doParse()
     else
         string = stringDef.mid( n1, n2-n1 );
 
-#if QT_VERSION < 0x060000
-    stringlist = string.split( ',', QString::SkipEmptyParts );
-#else
     stringlist = string.split( ',', Qt::SkipEmptyParts );
-#endif
     for ( QStringList::Iterator it = stringlist.begin(); it != stringlist.end(); ++it ) 
     {
         string = (*it).trimmed();
         if ( string.isEmpty() )
             continue;
 
-        pcolumn = (PMViewColumn*)getObject( "PMViewColumn" );
+        pcolumn = (PMViewColumn*)getObject( "Column" ); // use friendly name because derived classes will use diff class name for column ie SQL92ViewColumn
         pcolumn->setName( string );
     }
 
@@ -455,11 +447,7 @@ void PMView::doParse()
     else
         string = stringDef.mid( n1, n2-n1 );
 
-#if QT_VERSION < 0x060000
-    stringlist = string.split( ',', QString::SkipEmptyParts );
-#else
     stringlist = string.split( ',', Qt::SkipEmptyParts );
-#endif
     {
         for ( QStringList::Iterator it = stringlist.begin(); it != stringlist.end(); ++it ) 
         {

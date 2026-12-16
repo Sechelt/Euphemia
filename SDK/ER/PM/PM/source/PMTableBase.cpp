@@ -18,10 +18,6 @@
 #include "PMRule.h"
 
 #include "PMDDLWidget.h"
-#include "PMNotesWidget.h"
-#include "PMAdditionalChecksWidget.h"
-#include "PMColumnsWidget.h"
-
 
 PMTableBase::PMTableBase( PMModel *pmodel )
     : PMRectangle( pmodel ), PMDDLManager( this )
@@ -142,10 +138,21 @@ PMColumn * PMTableBase::getColumn( const QString &stringName )
     return (PMColumn *)listColumns.first();
 }
 
+AWDataWidget *PMTableBase::getObjectWidget( QWidget *pWidgetParent )
+{
+    AWDataWidget *p = PMRectangle::getObjectWidget( pWidgetParent );
+
+    p->insertTab( 1, new PMDDLWidget( this, getCreateAuto(), getDropAuto(), p ), tr("DDL") );
+
+    p->setCurrentIndex( 0 );
+
+    return p;
+}
+
 AWPropWidget *PMTableBase::getPropWidget( QWidget *pWidgetParent )
 {
     // skip the drawing stuff that DRectangle puts in...
-    AWPropWidget *pPropWidget = AWObject::getPropWidget( pWidgetParent );
+    AWPropWidget *pPropWidget = DRectangleBase::getPropWidget( pWidgetParent );
 
     // replace 'Text' added by DRectangle
     // - justify and alignment are not needed 

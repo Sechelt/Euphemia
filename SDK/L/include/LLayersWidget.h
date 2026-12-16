@@ -10,7 +10,7 @@
 #ifndef H_LLayersWidget
 #define H_LLayersWidget
 
-#include <AWTreeWidget.h>
+// #include <AWTreeWidget.h>
 
 #include "LFile.h"
 

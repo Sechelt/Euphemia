@@ -882,6 +882,21 @@ ADObject *ADObject::getObjectAnyParent( const QString &stringClass )
     return getObject( stringClass );
 }
 
+void ADObject::doReparent( ADObject *pObjectParentNew )
+{
+    QObject *p = parent();
+    Q_ASSERT( p );
+    Q_ASSERT( p->inherits( "ADObject" ) );
+    Q_ASSERT( pObjectParentNew );
+
+    // reparent self
+    ADObject *pObjectParent = (ADObject*)p;
+    pObjectParent->doChildRemove( this );
+    pObjectParentNew->doChildAdd( this );
+
+    setModified();
+}
+
 /*!
  * \brief Sets the parent to null. 
  *  

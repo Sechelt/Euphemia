@@ -55,14 +55,6 @@ AWDataWidget *LMEntityBase::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = LMRectangle::getObjectWidget( pWidgetParent );
     
-    p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 1, pWidget, tr("Notes") );
-    }
-
     p->insertTab( 1, new LMEntityOptionsWidget( this, p ), tr("Options") );
     p->insertTab( 1, new LMAttributesWidget( this, p ), tr("Attributes") );
 
@@ -73,32 +65,7 @@ AWDataWidget *LMEntityBase::getObjectWidget( QWidget *pWidgetParent )
 
 AWPropWidget *LMEntityBase::getPropWidget( QWidget *pWidgetParent )
 {
-    // skip the drawing stuff that DRectangle puts in...
-    AWPropWidget *pPropWidget = AWObject::getPropWidget( pWidgetParent );
-
-    // replace 'Text' added by DRectangle
-    // - justify and alignment are not needed 
-    pPropWidget->removeWidget( tr("Text") );                                                                                 
-    {
-        QWidget *pWidget = new QWidget( pPropWidget );
-        QVBoxLayout *pLayoutTop = new QVBoxLayout( pWidget );
-        QFormLayout *pLayout = new QFormLayout();
-
-        QComboBox *pDisplay = new QComboBox( pWidget );
-        pDisplay->addItem( "Name", (int)TextDisplayName );
-        pDisplay->addItem( "Code", (int)TextDisplayCode );
-        pDisplay->addItem( "Comment", (int)TextDisplayComment );
-        pDisplay->addItem( "None", (int)TextDisplayNone );
-        WSetComboBox( pDisplay, nTextDisplay );
-        pLayout->addRow( tr( "Display:" ), pDisplay );
-        connect( pDisplay, SIGNAL(currentIndexChanged(int)), SLOT(slotTextDisplay(int)) );
-
-        pLayoutTop->addLayout( pLayout );
-        pLayoutTop->addStretch( 10 );
-
-        pPropWidget->addWidget( tr("Text"), pWidget );
-    }
-
+    AWPropWidget *pPropWidget = LMRectangle::getPropWidget( pWidgetParent );
     return pPropWidget;
 
 }
@@ -183,7 +150,6 @@ ADObject *LMEntityBase::getObject( const QString &s, ADObject * )
 QDomElement LMEntityBase::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
     QDomElement domElemThis = DRectangle::doSave( pdomDoc, pdomElemParent );
-    doSaveLMObject( pdomDoc, &domElemThis );
 
     if ( getGenerate() ) domElemThis.setAttribute( "Generate", 1 );
     if ( !getRecords().isEmpty() ) domElemThis.setAttribute( "Records", getRecords() );
@@ -197,7 +163,6 @@ QDomElement LMEntityBase::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemPa
 bool LMEntityBase::doLoad( QDomElement *pdomElemThis )
 {
     DRectangle::doLoad( pdomElemThis );
-    LMObject::doLoadLMObject( pdomElemThis );
 
     bGenerate = pdomElemThis->attribute( "Generate", "0" ).toInt();
     stringRecords = pdomElemThis->attribute( "Records" );

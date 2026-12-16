@@ -33,6 +33,7 @@ public:
     virtual PMColumn *          getColumn( const QString &stringName );
     virtual bool                getGenerate()      { return bGenerate;}
     virtual QString             getRecords()       { return stringRecords;}
+    virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );
     virtual AWPropWidget *      getPropWidget( QWidget *pWidgetParent = nullptr );
     virtual QString             getCreateAuto() = 0;
     virtual QString             getDropAuto() = 0;
@@ -44,8 +45,6 @@ public:
     virtual void paint( QPainter *pPainter, const QStyleOptionGraphicsItem *nOption, QWidget *pWidget );
 
 public slots:
-    virtual void slotDescription( const QString &s )    { setDescription( s );  }
-    virtual void slotAnnotation( const QString &s )     { setAnnotation( s );   }    
     virtual void slotDelete();
 
 protected:

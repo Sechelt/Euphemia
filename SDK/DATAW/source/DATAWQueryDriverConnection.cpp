@@ -56,21 +56,35 @@ QString DATAWDriverOtherWidget::getConnectString()
 DATAWDriverSQLiteWidget::DATAWDriverSQLiteWidget( QWidget *pParent )
     : DATAWDriverConnectWidget( pParent )
 {
-    pFile = new QLineEdit( this );
 
-    pFile->setToolTip( tr("database file") );
+    QHBoxLayout *pLayout = new QHBoxLayout( this );
 
-    QFormLayout *pLayout = new QFormLayout( this );
-    pLayout->addRow( tr("Database"), pFile );
+    pLineEditConnection = new QLineEdit( this );
+    pLineEditConnection->setToolTip( tr("Connection string. Use key=value;\nExample keys...\nDatabase\nPWD\nTimeout\nLongnames\nShortnames\nFKSupport") );
+    pLayout->addWidget( new QLabel( tr("Connection String:"), this ) );
+    pLayout->addWidget( pLineEditConnection, 10 );
+
+    pButtonFileSelect = new QToolButton( this );
+    pButtonFileSelect->setIcon( QIcon( ":DATAW/Open" ) );
+    pButtonFileSelect->setToolTip( tr("select a new or existing database file") );
+    connect( pButtonFileSelect, SIGNAL(clicked()), SLOT(slotSelectFile()) );
+    pLayout->addWidget( pButtonFileSelect );
 }
 
 QString DATAWDriverSQLiteWidget::getConnectString()
 {
-    return pFile->text();
+    return pLineEditConnection->text();
 }
 
 void DATAWDriverSQLiteWidget::slotSelectFile()
 {
+    QFileDialog dialog(this);
+    dialog.setFileMode(QFileDialog::AnyFile);
+    dialog.setNameFilter(tr("SQLite (*.db);;All Files (*)"));
+    if (dialog.exec() == QDialog::Accepted) 
+    {
+        pLineEditConnection->setText( "Database=" + dialog.selectedFiles().constFirst() + ";" + pLineEditConnection->text() );
+    }
 }
 
 //
@@ -94,11 +108,7 @@ DATAWDriverMariaWidget::DATAWDriverMariaWidget( QWidget *pParent )
     pPassword->setEchoMode( QLineEdit::Password );
     pShowPassword->setChecked( false );
 
-#if (QT_VERSION >= QT_VERSION_CHECK(6, 7, 0))
     connect( pShowPassword, SIGNAL(checkStateChanged(Qt::CheckState)), SLOT(slotShowPassword(Qt::CheckState)) );
-#else
-    connect( pShowPassword, SIGNAL(stateChanged(int)), SLOT(slotShowPassword(int)) );
-#endif
     QFormLayout *pLayout = new QFormLayout( this );
     pLayout->addRow( tr("Server"), pServer );
     pLayout->addRow( tr("User"), pUser );
@@ -134,7 +144,6 @@ DATAWDriverConnectDialog::DATAWDriverConnectDialog( DATAConnection *p, const QSt
     : QDialog( pWidgetParent )
 {
     Q_ASSERT(p);
-printf( "[%s][%s][%d] %s\n", __FILE__, __FUNCTION__, __LINE__, s.toUtf8().constData() );
 
     pConnection = p;
     stringDriver = s;
@@ -147,12 +156,12 @@ printf( "[%s][%s][%d] %s\n", __FILE__, __FUNCTION__, __LINE__, s.toUtf8().constD
 
     QVBoxLayout *pLayoutTop = new QVBoxLayout;
     // top bit (widget)
-    if ( stringDriver == "SQLITE3" )
+    if ( stringDriver.contains( "SQLITE3", Qt::CaseInsensitive ) )
     {
         pWidget = new DATAWDriverSQLiteWidget( this );
         pLayoutTop->addWidget( pWidget );
     }
-    else if ( stringDriver == "MariaDB" )
+    else if ( stringDriver.contains( "MariaDB", Qt::CaseInsensitive ) )
     {
         pWidget = new DATAWDriverMariaWidget( this );
         pLayoutTop->addWidget( pWidget );

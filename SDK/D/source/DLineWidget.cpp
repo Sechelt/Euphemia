@@ -84,48 +84,43 @@ void DLineConnectorWidget::slotModified()
 DLineWidget::DLineWidget( DLine *pLine, QWidget *pParent )
     : QWidget( pParent )
 {
-    QHBoxLayout *pLayout = new QHBoxLayout( this );
-    QGroupBox *pGroup01 = new QGroupBox( tr("Text"), this );
-    QGroupBox *pGroup02 = new QGroupBox( tr("Connector"), this );
-    QGroupBox *pGroup03 = new QGroupBox( tr("Font"), this );
-    QGroupBox *pGroup04 = new QGroupBox( tr("Brush"), this );
-    QGroupBox *pGroup05 = new QGroupBox( tr("Pen"), this );
+    QHBoxLayout *pLayoutTop = new QHBoxLayout( this );
 
-    pLayout->addWidget( pGroup01 );
-    pLayout->addWidget( pGroup02 );
-    pLayout->addWidget( pGroup03 );
-    pLayout->addWidget( pGroup04 );
-    pLayout->addWidget( pGroup05 );
+    // text
+    {
+        QGroupBox *     pGroup  = new QGroupBox( tr("Text"), this );
+        QHBoxLayout *   pLayout = new QHBoxLayout( pGroup );
+        pLayout->addWidget( new DLineTextWidget( pLine, pGroup ) );
+        pLayoutTop->addWidget( pGroup );
+    }
 
-    QHBoxLayout *pLayout01 = new QHBoxLayout( pGroup01 );
-    QHBoxLayout *pLayout02 = new QHBoxLayout( pGroup02 );
-    QHBoxLayout *pLayout03 = new QHBoxLayout( pGroup03 );
-    QHBoxLayout *pLayout04 = new QHBoxLayout( pGroup04 );
-    QHBoxLayout *pLayout05 = new QHBoxLayout( pGroup05 );
-
-    pLayout01->addWidget( new DLineTextWidget( pLine, pGroup01 ) );
-    pLayout02->addWidget( new DLineConnectorWidget( pLine, pGroup02 ) );
+    // connector
+    {
+        QGroupBox *     pGroup  = new QGroupBox( tr("Connector"), this );
+        QHBoxLayout *   pLayout = new QHBoxLayout( pGroup );
+        pLayout->addWidget( new DLineConnectorWidget( pLine, pGroup ) );
+        pLayoutTop->addWidget( pGroup );
+    }
 
     // font
     {
-        WTextPanel *pTextPanel = new WTextPanel( pLine->getText(), pGroup03 );
+        QGroupBox *     pGroup      = new QGroupBox( tr("Font"), this );
+        QHBoxLayout *   pLayout     = new QHBoxLayout( pGroup );
+        WTextPanel *    pTextPanel  = new WTextPanel( pLine->getText(), pGroup );
         connect( pTextPanel, SIGNAL(signalChanged(const CBD::CBDText &)), pLine, SLOT(slotText(const CBD::CBDText &)) );
         connect( pLine, SIGNAL(signalChanged(const CBD::CBDText &)), pTextPanel, SLOT(slotRefresh(const CBD::CBDText &)) );
-        pLayout03->addWidget( pTextPanel );
-    }
-    // brush
-    {
-        WBrushPanel *pBrushPanel = new WBrushPanel( pLine->getBrush(), pGroup04 );
-        connect( pBrushPanel, SIGNAL(signalChanged(const QBrush &)), pLine, SLOT(slotBrush(const QBrush &)) );
-        connect( pLine, SIGNAL(signalChanged(const QBrush &)), pBrushPanel, SLOT(slotRefresh(const QBrush &)) );
-        pLayout04->addWidget( pBrushPanel );
+        pLayout->addWidget( pTextPanel );
+        pLayoutTop->addWidget( pGroup );
     }
     // pen
     {
-        WPenPanel *pPenPanel = new WPenPanel( pLine->getPen(), pGroup05 );
+        QGroupBox *     pGroup      = new QGroupBox( tr("Pen"), this );
+        QHBoxLayout *   pLayout     = new QHBoxLayout( pGroup );
+        WPenPanel *     pPenPanel   = new WPenPanel( pLine->getPen(), pGroup );
         connect( pPenPanel, SIGNAL(signalChanged(const QPen &)), pLine, SLOT(slotPen(const QPen &)) );
         connect( pLine, SIGNAL(signalChanged(const QPen &)), pPenPanel, SLOT(slotRefresh(const QPen &)) );
-        pLayout05->addWidget( pPenPanel );
+        pLayout->addWidget( pPenPanel );
+        pLayoutTop->addWidget( pGroup );
     }
 }
 

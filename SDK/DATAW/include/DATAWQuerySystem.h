@@ -14,10 +14,12 @@
  * 
  * Children it can produce are; 
  *  
- * 1  \sa DATAWQueryDrivers 
- * 1  \sa DATAWQueryDataSources (User)
- * 1  \sa DATAWQueryDataSources (System) 
- *  
+ * \sa DATAWQueryDrivers 
+ * \sa DATAWQueryDataSources (User)
+ * \sa DATAWQueryDataSources (System) 
+ * 
+ * Alternatively; use \sa DATAWConnection when you want to do more than browse.
+ * 
  * \note The doClear() does not delete children - it calls doClear() in them.
  *  
  * \author pharvey (6/17/20)

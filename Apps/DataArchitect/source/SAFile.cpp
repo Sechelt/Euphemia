@@ -244,6 +244,56 @@ QMenu *SAFile::getContextMenu( QWidget *pParent )
     return pMenu; // caller invokes and then deletes
 }
 
+bool SAFile::canAdopt( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+bool SAFile::canAdoptCopy( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+void SAFile::doAdopt( ADObject *pObjectChild )
+{
+    // \todo    Children will come with but need to handle references for all when references become broken. 
+    //          For now; caller must restrict processing to avoid this.
+
+    // only call here when canAdopt EQ true
+    pObjectChild->doReparent( this );
+}
+
+void SAFile::doAdoptCopy( ADObject *pObjectChild )
+{
+    // \todo    Copy data. This will copy/duplicate children but will not handle scenario where references become broken.
+    //          For now; caller must restrict processing to avoid this.
+
+    // only call here when canAdoptCopy EQ true
+    ADObject *pObjectNew = getObject( pObjectChild->metaObject()->className() );
+    Q_ASSERT( pObjectNew );
+
+    // copy using using xml via doSave and doLoad
+
+    // create xml doc
+    QDomDocument domDoc( pObjectChild->metaObject()->className() );
+    QDomElement domElementRoot = domDoc.createElement( pObjectChild->metaObject()->className() );
+    domDoc.appendChild( domElementRoot );
+
+    // save to xml doc
+    g_Transaction->initSave( pObjectChild );
+    QDomElement domElemThis = pObjectChild->doSave( &domDoc, &domElementRoot );
+    g_Transaction->fini();
+
+    // load from xml doc
+    g_Transaction->initLoad( pObjectNew );
+    pObjectNew->doLoad( &domElemThis );
+    pObjectNew->doPostLoad();
+    g_Transaction->fini();
+}
+
+
 // just so we can unprotect method
 void SAFile::doClear()
 {

@@ -46,20 +46,16 @@ void WIconWidget::mousePressEvent( QMouseEvent *pMouseEvent )
     {
         // so someone could call our setSelected() if they want...
         emit signalClicked( this );
+
         // initiate drag...
-        QDrag *drag = new QDrag( this );
-        QMimeData *mimeData = new QMimeData;
-
-        mimeData->setText( pLabelText->text() );
-        drag->setMimeData( mimeData );
-// #if QT_VERSION < 0x060000
-//        drag->setPixmap( *(pLabelIcon->pixmap()) );
-// #else
-        drag->setPixmap( pLabelIcon->pixmap( (Qt::ReturnByValueConstant)0 ) );
-// #endif
-
-
-        /* Qt::DropAction dropAction = */ drag->exec();
+        // create mime - we default here to Class (as in class name)
+        QMimeData *pMime = new QMimeData();
+        pMime->setData( "application/vnd.CBD.Class", pLabelText->text().toUtf8() );        
+        // create drag
+        QDrag *pDrag = new QDrag( this );
+        pDrag->setPixmap( pLabelIcon->pixmap( (Qt::ReturnByValueConstant)0 ) );
+        pDrag->setMimeData( pMime );
+        pDrag->exec( Qt::CopyAction, Qt::CopyAction );
         return;
     }
 

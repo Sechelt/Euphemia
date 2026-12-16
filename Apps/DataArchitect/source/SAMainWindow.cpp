@@ -276,10 +276,9 @@ void SAMainWindow::doInitDockBrowser()
     pDockBrowser->setObjectName( "Objects" );
 
     pTreeWidgetBrowser = new AWTreeWidget( pDockBrowser );
-
     pDockBrowser->setWidget( pTreeWidgetBrowser );
-    addDockWidget( Qt::LeftDockWidgetArea, pDockBrowser );
 
+    addDockWidget( Qt::LeftDockWidgetArea, pDockBrowser );
     pMenuWindow->addAction( pDockBrowser->toggleViewAction() );
 }
 
@@ -287,8 +286,10 @@ void SAMainWindow::doInitDockClasses()
 {
     pDockClasses = new QDockWidget( tr( "Classes" ), this );
     pDockClasses->setObjectName( "Classes" );
+
     pWidgetStackClasses = new QStackedWidget( pDockClasses );
     pDockClasses->setWidget( pWidgetStackClasses );
+
     addDockWidget( Qt::LeftDockWidgetArea, pDockClasses );
     pMenuWindow->addAction( pDockClasses->toggleViewAction() );
 }
@@ -297,8 +298,11 @@ void SAMainWindow::doInitDockStencils()
 {
     pDockStencils = new QDockWidget( tr("Stencils"), this );
     pDockStencils->setObjectName( "Stencils" );
-    addDockWidget( Qt::LeftDockWidgetArea, pDockStencils );
 
+    pWidgetStencils = new DStencilsWidget( pDockStencils );
+    pDockStencils->setWidget( pWidgetStencils );
+
+    addDockWidget( Qt::LeftDockWidgetArea, pDockStencils );
     pMenuWindow->addAction( pDockStencils->toggleViewAction() );
 }
 
@@ -377,9 +381,6 @@ bool SAMainWindow::doNew()
     pFile = new SAFile();
     g_Root = pFile;
     pFile->setEditorWidgetParent( this );
-    pTreeWidgetBrowser->setRoot( pFile );
-
-//    pComboStackStencils->addWidget( tr( "Stencils" ), pFile->getStencilsWidget( pComboStackStencils ) );
 
     connect( pFile, SIGNAL(signalChangedFileName()), this, SLOT(slotAppTitle()) );
     connect( pFile, SIGNAL(signalEditorOpened(AWObject*,AWEditorWidget*)), this, SLOT(slotEditorOpened(AWObject*,AWEditorWidget*)) );
@@ -428,7 +429,8 @@ bool SAMainWindow::doDelete()
 
     doClear();
 
-    // 
+    //
+    pWidgetStencils->setRoot( nullptr );
     pTreeWidgetBrowser->setRoot( nullptr );
     g_Root = nullptr;
     delete pFile;
@@ -678,6 +680,8 @@ bool SAMainWindow::slotNew()
 {
     if ( pFile && !slotClose() ) return false;
     doNew();
+    pWidgetStencils->setRoot( pFile );
+    pTreeWidgetBrowser->setRoot( pFile );
     pFile->slotObjectDialog( this );
 
     return true;
@@ -696,10 +700,10 @@ bool SAMainWindow::slotOpen()
     doNew();
     if ( pFile->slotOpen() ) 
     {
-        doAddRecentFile( pFile->getFileName() );
-        // slotAppTitle();
-//        QGuiApplication::processEvents();
+        pWidgetStencils->setRoot( pFile );
+        pTreeWidgetBrowser->setRoot( pFile );
         pTreeWidgetBrowser->collapseAll();
+        doAddRecentFile( pFile->getFileName() );
         return true;
     }
     doDelete();
@@ -778,6 +782,8 @@ bool SAMainWindow::slotRecent( QAction *p )
 
     if ( pFile->doOpen( s ) ) 
     {
+        pWidgetStencils->setRoot( pFile );
+        pTreeWidgetBrowser->setRoot( pFile );
         pTreeWidgetBrowser->collapseAll();
         // remove all from menu
         QAction *p;

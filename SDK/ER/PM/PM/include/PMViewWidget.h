@@ -17,7 +17,7 @@ protected:
     DATASqlWidget * pEditor;
 
 protected slots:
-    void slotTextChanged();
+    void slotApply();
 };
 
 #endif

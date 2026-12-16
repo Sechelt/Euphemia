@@ -5,6 +5,16 @@
 
 #include "DATAWQueryConnection.h"
 
+/*!
+ * \brief Connect via driver.
+ * 
+ * This is to query the data source schema etc not for running SQL etc. so not all connection options are supported here.
+ * This is not persisted.
+ * 
+ * Alternatively; use \sa DATAWConnection when you want to do more than browse.
+ * 
+ * \author pharvey (2026-12-11)
+ */
 class DATAWQueryDriverConnection : public DATAWQueryConnection
 {
     Q_OBJECT
@@ -36,6 +46,8 @@ public:
 /*!
  * \brief Helps create a connection string for connecting to an unknown data source.
  * 
+ * Prompts are minimal on purpose.
+ * 
  * \author pharvey (1/8/25)
  */
 class DATAWDriverOtherWidget : public DATAWDriverConnectWidget
@@ -53,6 +65,11 @@ protected:
 /*!
  * \brief Helps create a connection string for connecting to a SQLite data source.
  * 
+ * This is a connection string but we provide a way to select a file
+ * to assist in creating the connection string.
+ * 
+ * Prompts are minimal on purpose.
+ * 
  * \author pharvey (1/8/25)
  */
 class DATAWDriverSQLiteWidget : public DATAWDriverConnectWidget
@@ -64,8 +81,8 @@ public:
     virtual QString getConnectString();
 
 protected:
-    QLineEdit *     pFile;
-    QToolButton *   pSelectFile;
+    QLineEdit *     pLineEditConnection;
+    QToolButton *   pButtonFileSelect;
 
 protected slots:
     virtual void slotSelectFile();
@@ -73,6 +90,8 @@ protected slots:
 
 /*!
  * \brief Helps create a connection string for connecting to a MariaDB data source.
+ * 
+ * Prompts are minimal on purpose.
  * 
  * \author pharvey (1/8/25)
  */

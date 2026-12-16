@@ -13,9 +13,6 @@
 
 #include "PMKeysWidget.h"
 #include "PMIndexesWidget.h"
-#include "PMDDLWidget.h"
-#include "PMRulesUsedWidget.h"
-#include "PMNotesWidget.h"
 #include "PMColumnsWidget.h"
 
 PMTableNormal::PMTableNormal( PMModel *pParent )
@@ -73,10 +70,6 @@ AWDataWidget *PMTableNormal::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = PMTableBase::getObjectWidget( pWidgetParent );
     
-    p->insertTab( 1, new PMRulesUsedWidget( this, p ), tr( "Rules" ));
-    p->insertTab( 1, new PMNotesWidget( this, p ), tr("Notes") );
-    p->insertTab( 1, new PMDDLWidget( this, getCreateAuto(), getDropAuto(), p ), tr("DDL") );
-    // p->insertTab( 1, new PMAdditionalChecksWidget( this, p, getClientCheck(), getServerCheck() ), tr("Additional Checks") );
     if ( !getClass( "Index" ).isEmpty() ) p->insertTab( 1, new PMIndexesWidget( this, p ), tr("Indexs") );
     if ( !getClass( "Key" ).isEmpty() ) p->insertTab( 1, new PMKeysWidget( this, p ), tr("Keys") );
     p->insertTab( 1, new PMColumnsWidget( this, p ), tr("Columns") );

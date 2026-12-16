@@ -107,13 +107,6 @@ AWDataWidget *LMInheritance::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = LMRectangle::getObjectWidget( pWidgetParent );
 
-    p->insertTab( 1, new LMRulesUsedWidget( this, p ), tr("Rules") );
-    {
-        LMNotesWidget *pWidget = new LMNotesWidget( p, getDescription(), getAnnotation() );
-        connect( pWidget, SIGNAL(signalDescriptionChanged(const QString&)), SLOT(slotDescription(const QString &)) );
-        connect( pWidget, SIGNAL(signalAnnotationChanged(const QString&)), SLOT(slotAnnotation(const QString &)) );
-        p->insertTab( 1, pWidget, tr("Notes") );
-    }
     p->insertTab( 1, new LMInheritanceWidget( this, p ), tr("Inheritance") );
 
     p->setCurrentIndex( 0 );
@@ -344,8 +337,7 @@ QVector<LMInheritanceLink*> LMInheritance::getLinks()
 */    
 QDomElement LMInheritance::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
-    QDomElement domElemThis = DRectangle::doSave( pdomDoc, pdomElemParent );
-    doSaveLMObject( pdomDoc, &domElemThis );
+    QDomElement domElemThis = LMRectangle::doSave( pdomDoc, pdomElemParent );
 
     domElemThis.setAttribute( "MutuallyExclusive", QString::number( isMutuallyExclusive() ) );
     domElemThis.setAttribute( "Complete", QString::number( isComplete() ) );
@@ -358,8 +350,7 @@ QDomElement LMInheritance::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemP
 */    
 bool LMInheritance::doLoad( QDomElement *pdomElemThis )
 {
-    DRectangle::doLoad( pdomElemThis );
-    LMObject::doLoadLMObject( pdomElemThis );
+    LMRectangle::doLoad( pdomElemThis );
 
     bMutuallyExclusive  = pdomElemThis->attribute( "MutuallyExclusive", QString::number( bMutuallyExclusive ) ).toInt();
     bComplete           = pdomElemThis->attribute( "Complete", QString::number( bComplete ) ).toInt();

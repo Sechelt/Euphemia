@@ -7,17 +7,14 @@ class LMNotesWidget : public QTabWidget
 {
     Q_OBJECT
 public:
-    explicit LMNotesWidget( QWidget *pParent, const QString &stringDescription, const QString &stringAnnotation );
-
-signals:
-    void signalDescriptionChanged( const QString &s );
-    void signalAnnotationChanged( const QString &s );
+    explicit LMNotesWidget( LMObject *pObject, QWidget *pParent );
 
 protected slots:
     void slotDescription();
     void slotAnnotation();
 
 protected:
+    LMObject *pObject;
     QTextEdit * pTextEditDescription;
     QTextEdit * pTextEditAnnotation;
 };

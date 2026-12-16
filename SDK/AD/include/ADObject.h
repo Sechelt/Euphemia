@@ -222,7 +222,7 @@ public:
     virtual void setOIDSource( ADObject *pobjectOIDSource ) { this->pobjectOIDSource = pobjectOIDSource; } // only call when no children yet
     virtual void setName( const QString &sringName );
     virtual void setCode( const QString &sringCode );
-    virtual void setComment( const QString &srgetValidationSeverityingComment );
+    virtual void setComment( const QString &stringComment );
     virtual void setSelected( bool b = true );                 // select/unselect this
     virtual void setModified( bool b = true );
     virtual void setState( int n = 0 );
@@ -263,12 +263,17 @@ public:
     virtual QString                     getClass( const QString &stringName );
     virtual ADObject *                  getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
     virtual ADObject *                  getObjectAnyParent( const QString &stringClass );
+    virtual int                         getState() { return nState; }
     virtual bool                        hasChildren() { return children().count(); }
     virtual bool                        isSelected() { return bSelected; }
     virtual bool                        isModified() { return bModified; }
-    virtual int                         getState() { return nState; }
+    virtual bool                        canAdopt( ADObject * ) { return false; }
+    virtual bool                        canAdoptCopy( ADObject * ) { return false; }
 
     // DO'rs
+    virtual void doAdopt( ADObject *pObjectChild )      { Q_UNUSED(pObjectChild); }
+    virtual void doAdoptCopy( ADObject *pObjectChild )  { Q_UNUSED(pObjectChild); }
+    virtual void doReparent( ADObject *pObjectParentNew );     // does remove/add
     virtual void doChildRemove( ADObject *p );      // reparenting
     virtual void doChildAdd( ADObject *p );         // reparenting
 

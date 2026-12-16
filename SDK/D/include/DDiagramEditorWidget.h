@@ -20,6 +20,18 @@ class DGraphicsView;
 class DDiagram;
 class DObject;
 
+/*!
+ * \brief An editor for a diagram or diagram based object.
+ * 
+ * This editor has its own; graphics view, tool bar (cut,copy,paste etc), status bar (zoom, etc).
+ * The diagram provides the scene.
+ * File open/close, any panner, property editors, object browser etc is outside of this editor. So it does not contain all UI.
+ * 
+ * This prevents clutter in the main app UI as different classes of editors come-and-go.
+ * It also makes changing focus from one editor class to another more simplistic within the main app code.
+ * 
+ * \author pharvey (2026-12-15)
+ */
 class DDiagramEditorWidget : public AWEditorWidget
 {
     Q_OBJECT

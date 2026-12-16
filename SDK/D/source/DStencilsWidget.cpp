@@ -1,13 +1,14 @@
 #include "LibInfo.h"
 #include "DStencilsWidget.h"
 
+#include "DFile.h"
 #include "DStencils.h"
 #include "DStencil.h"
 #include "DStencilItem.h"
 
-//
-//
-//
+/**********************************************************************************
+ * DStencilItemWidget
+ **********************************************************************************/
 DStencilItemWidget::DStencilItemWidget( QWidget *pWidget, DStencilItem *p )
 : WIconWidget( p->getName(), p->getIcon().scaled( QSize( 48, 48 ) ), pWidget )
 {
@@ -30,28 +31,46 @@ void DStencilItemWidget::mousePressEvent( QMouseEvent *pMouseEvent )
     if ( pMouseEvent->button() == Qt::LeftButton )
     {
         // initiate drag...
-        QDrag *     drag    = new QDrag( this );
-        QMimeData * pMime   = new QMimeData();
+        if ( pStencilItem->inherits( "DStencilItemBitmap" ) )
+        {
+            DStencilItemBitmap *p = (DStencilItemBitmap*)pStencilItem;
+            // create png mime
+            QByteArray  byteArray;
+            QBuffer     buffer( &byteArray );
+            buffer.open( QIODevice::WriteOnly );
+            p->getPixmap().save( &buffer, "PNG" );
 
-        pMime->setText( QString( pStencilItem->metaObject()->className() ) + "," + QString::number( (qulonglong)pStencilItem ) );        
+            QMimeData *pMime = new QMimeData();
+            pMime->setData( "image/png", byteArray );        
+            // create drag
+            QDrag *pDrag = new QDrag( this );
+            pDrag->setPixmap( p->getPixmap() );
+            pDrag->setMimeData( pMime );
+            pDrag->exec( Qt::CopyAction, Qt::CopyAction );
+            return;
+        }
 
-        drag->setPixmap( pStencilItem->getIcon() );
-        drag->setMimeData( pMime );
-        drag->exec( Qt::CopyAction, Qt::CopyAction );
-
-        // delete drag;
-        // delete pMime;
-
-        return;
+        if ( pStencilItem->inherits( "DStencilItemSvg" ) )
+        {
+            DStencilItemSvg *p = (DStencilItemSvg*)pStencilItem;
+            // create svg mime
+            QMimeData *pMime = new QMimeData();
+            pMime->setData( "image/svg+xml", p->getVector() );        
+            // create drag
+            QDrag *pDrag = new QDrag( this );
+            pDrag->setPixmap( p->getIcon() );
+            pDrag->setMimeData( pMime );
+            pDrag->exec( Qt::CopyAction, Qt::CopyAction );
+            return;
+        }
     }
 
     QWidget::mousePressEvent( pMouseEvent );
 }
 
-
-//
-//
-//
+/**********************************************************************************
+ * DStencilWidget
+ **********************************************************************************/
 DStencilWidget::DStencilWidget( QWidget *pWidget, DStencil *p )
 : QWidget( pWidget )
 {
@@ -62,11 +81,6 @@ DStencilWidget::DStencilWidget( QWidget *pWidget, DStencil *p )
 
     pStencil = nullptr;
     doLoad( p );
-}
-
-DStencilWidget::~DStencilWidget()
-{
-    // Qt clean up does what we need
 }
 
 void DStencilWidget::slotChildCreated( ADObject *p )
@@ -87,6 +101,28 @@ void DStencilWidget::slotChildDeleted( ADObject *p )
             return;
         }
     }
+}
+
+void DStencilWidget::doConnect( DStencil *pObject )
+{
+    connect( pObject, SIGNAL(signalModified()), this, SLOT(slotModified()) );
+    // create/delete DStencil
+    connect( pObject, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotChildDeleted(ADObject*)) );
+    connect( pObject, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotChildCreated(ADObject*)) );
+    // reparenting DStencil
+    connect( pObject, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotChildCreated(ADObject*)) );
+    connect( pObject, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotChildDeleted(ADObject*)) );
+}
+
+void DStencilWidget::doDisconnect( DStencil *pObject )
+{
+    disconnect( pObject, SIGNAL(signalModified()), this, SLOT(slotModified()) );
+    //
+    disconnect( pObject, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotChildDeleted(ADObject*)) );
+    disconnect( pObject, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotChildCreated(ADObject*)) );
+    //
+    disconnect( pObject, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotChildCreated(ADObject*)) );
+    disconnect( pObject, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotChildDeleted(ADObject*)) );
 }
 
 void DStencilWidget::doLoad( DStencil *p )
@@ -116,56 +152,43 @@ void DStencilWidget::doClear()
     pStencil = nullptr;
 }
 
-//
-//
-//
-DStencilsWidget::DStencilsWidget( QWidget *pWidget, DStencils *p )
-: WStackedWidget( pWidget )
+/**********************************************************************************
+ * DStencilsWidget
+ **********************************************************************************/
+DStencilsWidget::DStencilsWidget( QWidget *pWidget )
+    : WStackedWidget( pWidget )
 {
-    pStencils = nullptr;
-    if ( p ) doLoad( p );
 }
 
-DStencilsWidget::~DStencilsWidget()
+void DStencilsWidget::setRoot( DFile *p )
 {
-    // Qt clean up does what we need
+    if ( pRoot ) doClear();
+    if ( !p ) return;
+    doLoad( p );
 }
 
-void DStencilsWidget::slotCreated( ADObject *p )
+void DStencilsWidget::slotCreatedStencils( ADObject *p )
 {
-    if ( !p->inherits( "DStencils" ) ) return;
-    doLoad( (DStencils*)p );
+    if ( p->inherits( "DStencils" ) ) return doCreatedStencils( p );
 }
 
-void DStencilsWidget::slotDeleted( ADObject *p )
+void DStencilsWidget::slotDeletedStencils( ADObject *p )
 {
-    if ( p != pStencils ) return;
-    doClear();
+    if ( p->inherits( "DStencils" ) ) return doDeletedStencils( p );
 }
 
-void DStencilsWidget::slotChildCreated( ADObject *p )
+void DStencilsWidget::slotCreatedStencil( ADObject *p )
 {
-    if ( !p->inherits( "DStencil" ) ) return;
-    DStencil*pStencil = (DStencil*)p;
-    addWidget( pStencil->getName(), new DStencilWidget( this, pStencil ) );
+    if ( p->inherits( "DStencil" ) ) return doCreatedStencil( p );
 }
 
-void DStencilsWidget::slotChildDeleted( ADObject *p )
+void DStencilsWidget::slotDeletedStencil( ADObject *p )
 {
-    for ( int n = 0; n < count(); n++ )
-    {
-        DStencilWidget *pWidget = (DStencilWidget*)widget( n );
-        if ( pWidget->getStencil() == p )
-        { 
-            removeWidget( pWidget );
-            delete pWidget;
-            return;
-        }
-    }
+    if ( p->inherits( "DStencil" ) ) return doDeletedStencil( p );
 }
 
 /*!
- * \brief Update stencil name when DStencil is modified.
+ * \brief Update stencil name in combo box when DStencil is modified.
  *  
  * We maintain a combobox with the stencil names. 
  * Update name when stencil is modified.
@@ -174,55 +197,160 @@ void DStencilsWidget::slotChildDeleted( ADObject *p )
  * 
  * \param p 
  */
-void DStencilsWidget::slotModified( ADObject *p )
+void DStencilsWidget::slotModifiedStencil( ADObject *p )
 {
-    Q_ASSERT( p );
+    Q_ASSERT( pRoot );
+    Q_ASSERT( pStencils );
+
     if ( !p->inherits( "DStencil" ) ) return;
 
-    for ( int n = 0; n < count(); n++ )
+    int nIndex = indexOf( p );
+    if ( nIndex < 0 ) return;
+
+    setName( nIndex, p->getName() );
+}
+
+void DStencilsWidget::doConnectRoot( DFile *pObject )
+{
+    // create/delete DStencils
+    connect( pObject, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotCreatedStencils(ADObject*)) );
+    connect( pObject, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotDeletedStencils(ADObject*)) );
+    // reparenting DStencils
+    connect( pObject, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotCreatedStencils(ADObject*)) );
+    connect( pObject, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotDeletedStencils(ADObject*)) );
+    //
+    pRoot = pObject;
+}
+
+void DStencilsWidget::doDisconnectRoot()
+{
+    //
+    disconnect( pRoot, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotCreatedStencils(ADObject*)) );
+    disconnect( pRoot, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotDeletedStencils(ADObject*)) );
+    //
+    disconnect( pRoot, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotDeletedStencils(ADObject*)) );
+    disconnect( pRoot, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotDeletedStencils(ADObject*)) );
+    //
+    pRoot = nullptr;
+}
+
+void DStencilsWidget::doConnectStencils( DStencils *pObject )
+{
+    connect( pObject, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModifiedStencil(ADObject*)) );
+    // create/delete DStencil
+    connect( pObject, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotCreatedStencil(ADObject*)) );
+    connect( pObject, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotDeletedStencil(ADObject*)) );
+    // reparenting DStencil
+    connect( pObject, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotCreatedStencil(ADObject*)) );
+    connect( pObject, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotDeletedStencil(ADObject*)) );
+    //
+    pStencils = pObject;
+}
+
+void DStencilsWidget::doDisconnectStencils()
+{
+    disconnect( pStencils, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModifiedStencil(ADObject*)) );
+    //
+    disconnect( pStencils, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotCreatedStencil(ADObject*)) );
+    disconnect( pStencils, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotDeletedStencil(ADObject*)) );
+    //
+    disconnect( pStencils, SIGNAL(signalChildAdded(ADObject*)), this, SLOT(slotCreatedStencil(ADObject*)) );
+    disconnect( pStencils, SIGNAL(signalChildRemoved(ADObject*)), this, SLOT(slotDeletedStencil(ADObject*)) );
+
+    pStencils = nullptr;
+}
+
+void DStencilsWidget::doLoad( DFile *p )
+{
+    Q_ASSERT( !pRoot );
+    Q_ASSERT( p );
+
+    doConnectRoot( p );
+
+    // scan root looking for 0-1 DStencils
+    QList<ADObject*> listChildren = p->getObjects();
+    for ( ADObject *pChild : listChildren )
     {
-        DStencilWidget *pStencilWidget = (DStencilWidget*)widget( n );
-        if ( pStencilWidget->getStencil() == p )
-        { 
-            setName( n, p->getName() );
-            return;
+        if ( pChild->inherits( "DStencils" ) )
+        {
+            doConnectStencils( (DStencils*)pChild );
+            break;
+        }
+    }
+
+    if ( !pStencils ) return;
+
+    // scan stencils looking for 0-n DStencil
+    listChildren = pStencils->getObjects();
+    for ( ADObject *pChild : listChildren )
+    {
+        if ( pChild->inherits( "DStencil" ) )
+        {
+            doCreatedStencil( pChild );
         }
     }
 }
 
-void DStencilsWidget::doLoad( DStencils *p )
-{
-    if ( pStencils ) doClear();
-    if ( !p ) return;
-    pStencils = p;
-
-    QList<ADObject*> listStencils = pStencils->getObjects( QString(), QString(), "DStencil" );
-    ADObject *pObject;
-    foreach( pObject, listStencils )
-    {
-        DStencil *pStencil = (DStencil*)pObject;
-        addWidget( pStencil->getName(), new DStencilWidget( this, pStencil ) );
-    }
-
-    // we want to know when a DStencil is created/delete
-    connect( pStencils, SIGNAL(signalCreated(ADObject*)), this, SLOT(slotChildCreated(ADObject*)) );
-    connect( pStencils, SIGNAL(signalDeleted(ADObject*)), this, SLOT(slotChildDeleted(ADObject*)) );
-    connect( pStencils, SIGNAL(signalModified(ADObject*)), this, SLOT(slotModified(ADObject*)) );
-}
-
 void DStencilsWidget::doClear()
 {
-    if ( !pStencils ) return;
-    while ( count() )
-    {
-        QWidget *p = widget( 0 );
-        Q_ASSERT( p );
-        removeWidget( p );
-        delete p;
-    }
-    pStencils = nullptr;
+    Q_ASSERT( pRoot );
+    if ( pRoot ) doDisconnectRoot();
+    if ( pStencils ) doDisconnectStencils();
+    WStackedWidget::doClear();
 }
 
+void DStencilsWidget::doCreatedStencils( ADObject *p )
+{
+    // sanity checks
+    Q_ASSERT( pRoot );
+    Q_ASSERT( !pStencils ); // we only allow 0-1
 
+    //
+    doConnectStencils( (DStencils*)p );
+}
 
+void DStencilsWidget::doDeletedStencils( ADObject *p )
+{
+    // sanity checks
+    Q_ASSERT( pRoot );
+    Q_ASSERT( pStencils );  // we only allow 0-1
+    Q_ASSERT( p == pStencils );
+//    Q_ASSERT( !count() );
+
+    // get rid of all DStencil widgets
+    // leave pRoot alone
+    doDisconnectStencils();
+    WStackedWidget::doClear();
+}
+
+void DStencilsWidget::doCreatedStencil( ADObject *p )
+{
+    // sanity checks
+    Q_ASSERT( pRoot );
+    Q_ASSERT( pStencils );
+
+    addWidget( p->getName(), new DStencilWidget( this, (DStencil*)p ) );
+}
+
+void DStencilsWidget::doDeletedStencil( ADObject *p )
+{
+    // sanity checks
+    Q_ASSERT( pRoot );
+    Q_ASSERT( pStencils );
+
+    int nIndex = indexOf( p );
+    Q_ASSERT( nIndex >= 0 );
+
+    removeWidget( nIndex );
+}
+
+int DStencilsWidget::indexOf( ADObject *p )
+{
+    for ( int n = 0; n < count(); n++ )
+    {
+        DStencilWidget *pWidget = (DStencilWidget*)widget( n );
+        if ( pWidget->getStencil() == p ) return n;
+    }
+    return -1;
+}
 

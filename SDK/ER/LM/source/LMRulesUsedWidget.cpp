@@ -19,15 +19,16 @@ LMRulesUsedWidget::LMRulesUsedWidget( AWObject *pObject, QWidget *pParent )
     listHeaders << tr("ID") << tr("Name") << tr("Type");
     ptable->setHorizontalHeaderLabels( listHeaders );
 
-//    QAction *pActionNewRule = new QAction( QIcon( ":RowNewPlus16x16" ), tr("New Rule"), this );
-//    connect( pActionNewRule, SIGNAL(triggered()), this, SLOT(slotNewRule()) );
-//    ptoolbar->addAction( pActionNewRule );
+    QAction *pActionNewRule = new QAction( QIcon( ":RowNewPlus16x16" ), tr("New Rule"), this );
+    connect( pActionNewRule, SIGNAL(triggered()), this, SLOT(slotNewRule()) );
+    ptoolbar->addAction( pActionNewRule );
     setNew();
-//    setEdit();
+    setEdit();
     setDelete();
 
     // Load
     doTableSet();
+    connect( ptable, SIGNAL(cellChanged(int,int)), this, SLOT(slotValueChanged(int,int)) );
 }
 
 LMRulesUsedWidget::~LMRulesUsedWidget()

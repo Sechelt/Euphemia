@@ -45,15 +45,35 @@ void WStackedWidget::addWidget( const QString &stringName, QWidget *pWidget )
     pComboBox->addItem( stringName );
 }
 
+// AWPropWidget's are manipulated using this
 void WStackedWidget::removeWidget( const QString &stringName )
 {
     int nIndex = pComboBox->findText( stringName );
     if ( nIndex < 0 ) return;
     disconnect( pComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(slotIndex(int)) );
 
+    QWidget *pWidget = pStackedWidget->widget( nIndex );
     pComboBox->removeItem( nIndex );
     vectorWidgets.remove( nIndex );
-    pStackedWidget->removeWidget( pStackedWidget->widget( nIndex ) );
+    pStackedWidget->removeWidget( pWidget );
+    delete pWidget;
+
+    connect( pComboBox, SIGNAL(currentIndexChanged(int)), SLOT(slotIndex(int)) );
+}
+
+void WStackedWidget::removeWidget( int nIndex )
+{
+    // sanity check
+    Q_ASSERT( nIndex >= 0 );
+    Q_ASSERT( nIndex < count() );
+
+    disconnect( pComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(slotIndex(int)) );
+
+    QWidget *pWidget = pStackedWidget->widget( nIndex );
+    pComboBox->removeItem( nIndex );
+    vectorWidgets.remove( nIndex );
+    pStackedWidget->removeWidget( pWidget );
+    delete pWidget;
 
     connect( pComboBox, SIGNAL(currentIndexChanged(int)), SLOT(slotIndex(int)) );
 }
@@ -62,15 +82,18 @@ void WStackedWidget::removeWidget( QWidget *pWidget )
 {
     int nIndex = vectorWidgets.indexOf( pWidget );
     if ( nIndex < 0 ) return;
+
     disconnect( pComboBox, SIGNAL(currentIndexChanged(int)), this, SLOT(slotIndex(int)) );
 
     pComboBox->removeItem( nIndex );
     vectorWidgets.remove( nIndex );
     pStackedWidget->removeWidget( pWidget );
+    delete pWidget;
 
     connect( pComboBox, SIGNAL(currentIndexChanged(int)), SLOT(slotIndex(int)) );
 }
 
+// AWPropWidget's are manipulated using this
 void WStackedWidget::setCurrent( const QString &stringName )
 {
     pComboBox->setCurrentIndex( pComboBox->findText( stringName ) );
@@ -78,12 +101,12 @@ void WStackedWidget::setCurrent( const QString &stringName )
 
 void WStackedWidget::setCurrent( QWidget *pWidget )
 {
-    pComboBox->setCurrentIndex( vectorWidgets.indexOf( pWidget ) );
+    pComboBox->setCurrentIndex( pStackedWidget->indexOf( pWidget ) );
 }
 
 int WStackedWidget::count() 
 { 
-    return vectorWidgets.count(); 
+    return pStackedWidget->count(); 
 }
 
 QWidget *WStackedWidget::widget( int nIndex ) 
@@ -91,6 +114,15 @@ QWidget *WStackedWidget::widget( int nIndex )
     Q_ASSERT( nIndex >= 0 );
     Q_ASSERT( nIndex < vectorWidgets.count() ); 
     return vectorWidgets.at( nIndex ); 
+}
+
+void WStackedWidget::doClear()
+{
+    for ( int n = vectorWidgets.count() - 1; n >= 0; n-- )
+    {
+        removeWidget( vectorWidgets.at( n ) );
+    }
+    Q_ASSERT( vectorWidgets.count() == 0 );
 }
 
 void WStackedWidget::slotIndex( int nIndex )

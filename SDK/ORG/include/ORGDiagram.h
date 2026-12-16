@@ -57,10 +57,10 @@ protected:
     ORGPerson *pDragOver;   // flow when drag/drop is over it
     ORGPerson *pPasteTo;    // paste target
 
-    virtual bool canDrop( const QString &stringClassDropped, const QPointF &pointScene );
-    virtual bool doDragEnter( const QString &stringClass, const QPointF &pointScene );
-    virtual bool doDragMove( const QString &stringClass, const QPointF &pointScene );
-    virtual bool doDragDrop( const QStringList &stringList, const QPointF &pointScene );
+    virtual bool canDrop( const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragEnter( const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragMove( const QMimeData *, const QPointF &pointScene ) override;
+    virtual bool doDragDrop( const QMimeData *, const QPointF &pointScene ) override;
 
     virtual bool canInsert( const QString &stringClass );
     virtual bool canInsert( const QString &stringClass, const QPointF &pointPos );

@@ -201,6 +201,11 @@ AWDataWidget *DRectangle::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = DRectangleBase::getObjectWidget( pWidgetParent );
 
+    // the following are included in DRectangleWidget
+    p->removeByName( tr("Pen") );                                              
+    p->removeByName( tr("Brush") );                                              
+    p->removeByName( tr("Font") );                                              
+
     p->insertTab( 1, new DSinksWidget( this, p ), tr("Sinks") );
     p->insertTab( 1, new DRectangleWidget( this, p ), tr("Rectangle") );
 
@@ -551,6 +556,7 @@ QDomElement DRectangle::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemPare
 
 bool DRectangle::doLoad( QDomElement *pdomElemObject )
 {
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
     DRectangleBase::doLoad( pdomElemObject );
 
     QString stringAttribute;

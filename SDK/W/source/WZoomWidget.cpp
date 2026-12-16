@@ -14,7 +14,7 @@ WZoomWidget::WZoomWidget( QWidget *pParent, int n )
     : QWidget( pParent )
 {
     nMin    = 10;
-    nMax    = 6000;
+    nMax    = 200;
     nInc    = 1;        // need 1 so we can get back to exactly 100 after zoomed for Fit
     nZoom   = n;
 

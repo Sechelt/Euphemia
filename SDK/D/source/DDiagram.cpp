@@ -369,9 +369,8 @@ DRectangle *DDiagram::getRectangle( const QPoint &pointCell, const QString &stri
 
 DRectangle *DDiagram::getRectangle( const QPointF &pointPos, const QString &stringInherits )
 {
-    QList<QGraphicsItem *> l = getScene()->items( pointPos );
-    QGraphicsItem *pItem;
-    foreach( pItem, l )
+    QList<QGraphicsItem *> l = getScene()->items( pointPos, Qt::IntersectsItemBoundingRect );
+    for ( QGraphicsItem *pItem : l )
     {
         // all of our items are QGraphicsObject based so...
         DGraphicsProxyItem *pProxy = getProxy( (QGraphicsObject*)pItem );
@@ -1155,24 +1154,18 @@ void DDiagram::dragEnterEvent( QGraphicsSceneDragDropEvent *pEvent )
     // calling pEvent->ignore() does not seem to stop the drop event 
     // so just do a minimal check here and be more thorough in the 
     // drop event
-    if ( !pEvent->mimeData()->hasText() ) { pEvent->ignore(); return; }
-
-    QStringList listStrings = pEvent->mimeData()->text().split( ',' );
-    if ( listStrings.count() < 1 ) { pEvent->ignore(); return; }
-
-    if ( doDragEnter( listStrings.first(), pEvent->scenePos() ) ) pEvent->accept();
-    else pEvent->ignore();
+    if ( doDragEnter( pEvent->mimeData(), pEvent->scenePos() ) ) 
+        pEvent->accept();
+    else 
+        pEvent->ignore();
 }
 
 void DDiagram::dragMoveEvent( QGraphicsSceneDragDropEvent *pEvent )
 {
-    if ( !pEvent->mimeData()->hasText() ) { pEvent->ignore(); return; }
-
-    QStringList listStrings = pEvent->mimeData()->text().split( ',' );
-    if ( listStrings.count() < 1 ) { pEvent->ignore(); return; }
-
-    if ( doDragMove( listStrings.first(), pEvent->scenePos() ) ) pEvent->accept();
-    else pEvent->ignore();
+    if ( doDragMove( pEvent->mimeData(), pEvent->scenePos() ) ) 
+        pEvent->accept();
+    else 
+        pEvent->ignore();
 }
 
 /*!
@@ -1186,14 +1179,10 @@ void DDiagram::dragMoveEvent( QGraphicsSceneDragDropEvent *pEvent )
  */
 void DDiagram::dropEvent( QGraphicsSceneDragDropEvent *pEvent )
 {
-    if ( !pEvent->mimeData()->hasText() ) { pEvent->ignore(); return; }
-
-    QStringList listStrings = pEvent->mimeData()->text().split( ',' );
-    if ( listStrings.count() < 1 ) { pEvent->ignore(); return; }
-
-    if ( doDragDrop( listStrings, pEvent->scenePos() ) ) pEvent->accept();
-    else pEvent->ignore();
-    // pEvent->acceptProposedAction();
+    if ( doDragDrop( pEvent->mimeData(), pEvent->scenePos() ) ) 
+        pEvent->accept();
+    else 
+        pEvent->ignore();
 }
 
 void DDiagram::contextMenuEvent( QGraphicsSceneContextMenuEvent *pEvent )
@@ -3057,6 +3046,18 @@ QPointF DDiagram::getGridCenter( const QPointF &pointScene )
     return mapCellToScene( mapSceneToCell( pointScene ) );
 }
 
+bool DDiagram::canAdopt( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
+bool DDiagram::canAdoptCopy( ADObject *p )
+{
+    Q_ASSERT( p );
+    return mapMeta.contains( p->metaObject()->className() );
+}
+
 bool DDiagram::isSnapGrid() 
 { 
     return ( !pGrid->getSnap() == S::GridSnapNone );
@@ -3126,31 +3127,84 @@ bool DDiagram::hasProxy( QGraphicsObject *p )
  * 
  * \return bool 
  */
-bool DDiagram::canDrop( const QString &stringClass, const QPointF &pointScene )
+bool DDiagram::canDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
-    if ( stringClass != "DStencilItemSvg" && 
-         stringClass != "DStencilItemBitmap" && 
-         stringClass != "DStencilItemDiagram" && 
-         !getClasses( true ).contains( stringClass ) ) return false;
-    return true;
+
+    // this for a drag from WIconWidget (used to present a pallette of class icons)
+    // contains text which is a class name (the user friendly version of a class name)
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
+    {
+        QString stringClass = QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) );
+        // verify we can instantiate the class
+        if ( getClasses( true ).contains( stringClass ) ) return true;
+        return false;
+    }
+
+    // text containing "ClassName,ObjectPointer" where ObjectPointer is in format of a number
+    if ( pMime->hasFormat( "application/vnd.CBD.ClassPointer" ) )
+    {
+        QString stringData = QString::fromUtf8( pMime->data( "application/vnd.CBD.ClassPointer" ) );
+        QStringList listStrings = stringData.split( ',', Qt::KeepEmptyParts ); // keep empty parts so we can better validate
+        if ( listStrings.count() != 2 )
+        {
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has %lld elements and expected 2.\n", __FILE__, __FUNCTION__, __LINE__, listStrings.count() );
+            printf( "[PAH][%s][%s][%d] Mime value [%s]\n", __FILE__, __FUNCTION__, __LINE__, pMime->text().toUtf8().constData() );
+            return false;
+        }
+        QString stringClass     = listStrings.first();
+        QString stringPointer   = listStrings.last();
+        if ( stringClass.isEmpty() )
+        {
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has an empty class.\n", __FILE__, __FUNCTION__, __LINE__ );
+            return false;
+        }
+        if ( stringPointer.isEmpty() )
+        {
+            printf( "[PAH][%s][%s][%d] Mime 'application/vnd.CBD.ClassPointer' has an empty pointer.\n", __FILE__, __FUNCTION__, __LINE__ );
+            return false;
+        }
+        // is it a class we can create (ie so we can Adopt/AdoptCopy)?
+        return getClasses( true ).contains( stringClass );
+    }
+
+    // drag from the object browser
+    if ( pMime->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
+    {
+        // unpack mime data
+        QByteArray ba = pMime->data( "application/vnd.CBD.AWTreeWidgetObject" );
+        AWTreeWidgetObject *pItem = nullptr;
+        if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem)) ) 
+        {
+            std::memcpy( &pItem, ba.constData(), sizeof(pItem) );
+        }
+        Q_ASSERT( pItem );
+
+        AWObject *pObject = pItem->getObject();
+        Q_ASSERT( pObject );
+
+        return getClasses( false ).contains( pObject->metaObject()->className() );
+    }
+
+    // we can accept a png or svg from anywhere so we use standard mime types
+    // but this is mostly for a drag from DStencilItemWidget
+    if ( pMime->hasFormat( "image/png" ) && getClasses().contains( "DBitmap" ) ) return true;
+    if ( pMime->hasFormat( "image/svg+xml" ) && getClasses().contains( "DVector" ) ) return true;
+
+    return false;
 }
 
-bool DDiagram::doDragEnter( const QString &stringClass, const QPointF &pointScene )
+bool DDiagram::doDragEnter( const QMimeData *pMime, const QPointF &pointScene )
 {
     Q_UNUSED(pointScene);
-
-    if ( stringClass != "DStencilItemSvg" && 
-         stringClass != "DStencilItemBitmap" && 
-         stringClass != "DStencilItemDiagram" && 
-         !getClasses( true ).contains( stringClass ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
     slotSelectNone();
     return true;
 }
 
-bool DDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene )
+bool DDiagram::doDragMove( const QMimeData *pMime, const QPointF &pointScene )
 {
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    if ( !canDrop( pMime, pointScene ) ) return false;
     return true;
 }
 
@@ -3168,46 +3222,62 @@ bool DDiagram::doDragMove( const QString &stringClass, const QPointF &pointScene
  * 
  * \return bool 
  */
-bool DDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointScene )
+bool DDiagram::doDragDrop( const QMimeData *pMime, const QPointF &pointScene )
 {
-    QString stringClass = stringList.first();
-
-    if ( !canDrop( stringClass, pointScene ) ) return false;
+    // validate
+    if ( !canDrop( pMime, pointScene ) ) return false;
 
     ADObject *p = nullptr;
-    if ( stringClass == "DStencilItemSvg" )
+
+    if ( pMime->hasFormat( "application/vnd.CBD.Class" ) )
     {
-        // package is a pointer to a DStencilItemSvg 
-        DVector *pVector;
-        p = pVector = (DVector *)getObject( "DVector" );
-        if ( stringList.count() > 1 )
-        {
-            QString stringPointer = stringList.at( 1 );
-            DStencilItemSvg *pStencilItem = (DStencilItemSvg *)stringPointer.toULongLong();
-            if ( pStencilItem )
-            {
-                pVector->slotVector( pStencilItem->getVector() );
-            }
-        }
-    }
-    else if ( stringClass == "DStencilItemBitmap" )
-    {
-        // package is a pointer to a DStencilItemBitmap 
-        DBitmap *pBitmap;
-        p = pBitmap = (DBitmap *)getObject( "DBitmap" );
-        if ( stringList.count() > 1 )
-        {
-            QString stringPointer = stringList.at( 1 );
-            DStencilItemBitmap *pStencilItem = (DStencilItemBitmap *)stringPointer.toULongLong();
-            if ( pStencilItem )
-            {
-                pBitmap->slotPixmap( pStencilItem->getPixmap() );
-            }
-        }
-    }
-    else
-    {
+        QString stringClass = QString::fromUtf8( pMime->data( "application/vnd.CBD.Class" ) );
         p = getObject( stringClass );
+    }
+    else if ( pMime->hasFormat( "application/vnd.CBD.ClassPointer" ) )
+    {
+        QString stringData = QString::fromUtf8( pMime->data( "application/vnd.CBD.ClassPointer" ) );
+        QStringList listStrings = stringData.split( ',', Qt::KeepEmptyParts );
+        QString stringClass     = listStrings.first();
+        QString stringPointer   = listStrings.last();
+        // is it a class we can create (ie so we can Adopt/AdoptCopy)?
+printf( "[PAH][%s][%s][%d] ToDo: Adopt/AdoptCopy. Creating an empty object of specified class.\n", __FILE__, __FUNCTION__, __LINE__ );
+        p = getObject( stringClass );
+    }
+    else if ( pMime->hasFormat( "application/vnd.CBD.AWTreeWidgetObject" ) )
+    {
+        // unpack mime data
+        QByteArray ba = pMime->data( "application/vnd.CBD.AWTreeWidgetObject" );
+        AWTreeWidgetObject *pItem = nullptr;
+        if ( ba.size() >= static_cast<qsizetype>(sizeof(pItem)) ) 
+        {
+            std::memcpy( &pItem, ba.constData(), sizeof(pItem) );
+        }
+        Q_ASSERT( pItem );
+
+        AWObject *pObject = pItem->getObject();
+        Q_ASSERT( pObject );
+
+printf( "[PAH][%s][%s][%d] ToDo: Adopt/AdoptCopy. Creating an empty object of specified class.\n", __FILE__, __FUNCTION__, __LINE__ );
+        p = getObject( pItem->getObject()->metaObject()->className() );
+    }
+    else if ( pMime->hasFormat( "image/png" ) )
+    {
+        p = getObject( "DBitmap" ); Q_ASSERT( p );
+        DBitmap *   pBitmap = (DBitmap*)p;
+        QByteArray  ba = pMime->data( "image/png" );
+        QPixmap pixmap;
+        if ( pixmap.loadFromData( ba ) )
+            pBitmap->slotPixmap( pixmap );
+        else
+            printf( "[PAH][%s][%s][%d] Mime 'image/png' could not be loaded.\n", __FILE__, __FUNCTION__, __LINE__ );
+    }
+    else if ( pMime->hasFormat( "image/svg+xml" ) )
+    {
+        p = getObject( "DVector" ); Q_ASSERT( p );
+        DVector *   pVector = (DVector*)p;
+        QByteArray  ba = pMime->data( "image/svg+xml" );
+        pVector->slotVector( ba );
     }
 
     //
@@ -3215,7 +3285,13 @@ bool DDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointSc
 
     //
     if ( !p ) return false;
-    if ( !p->inherits( "DObject" ) ) return false;
+    if ( !p->inherits( "DObject" ) )
+    {
+        Q_ASSERT( p->inherits( "AWObject" ) );
+        // just created LMRule or similar
+        ((AWObject*)p)->slotObjectDialog();
+        return true;
+    }
 
     DObject *pObject = (DObject*)p;
 
@@ -3223,7 +3299,7 @@ bool DDiagram::doDragDrop( const QStringList &stringList, const QPointF &pointSc
     if ( isSnapGrid() && pObject->inherits( "DRectangle" ) ) pObject->setPos( getGridCenter( pointScene ) );
     else pObject->setPos( pointScene );
 
-    pSelectionManager->setSelected( pObject );
+    getSelectionManager()->setSelected( pObject );
     doEnsurePages();
 
    return true; 

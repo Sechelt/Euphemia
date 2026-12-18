@@ -13,6 +13,20 @@ public:
     virtual ~FRFormPalWidget();
 };
 
+/*****************************************************************************************************
+ *
+ ******************************************************************************************************/
+class FRForm2PalWidget: public AWPalWidget
+{
+    Q_OBJECT
+public:
+    FRForm2PalWidget( AWEditorWidget *pEditor, QWidget *pParent = nullptr );
+    virtual ~FRForm2PalWidget();
+
+protected:
+    WStackedWidget *pStackedWidget;
+};
+
 #endif
 
 

@@ -44,6 +44,24 @@ protected slots:
     virtual void slotModified();
 };
 
+/***********************************************************************************
+ *
+ ***********************************************************************************/
+class FRObject2Label : public FRObject2Widget
+{
+    Q_OBJECT
+public:
+
+    explicit FRObject2Label( FRForm2 *pForm, const QString &stringName = QString() );
+    virtual ~FRObject2Label();
+
+    virtual void setName( const QString &sringName ) override;      
+
+    virtual QPixmap getIcon() override;
+    virtual QString getFriendlyClassName() override { return tr( "Label" ); }
+
+    virtual void doCreateObject( FRForm2EditorCanvas *pParent ) override;
+};
 
 #endif
 

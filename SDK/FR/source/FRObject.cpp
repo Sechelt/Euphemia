@@ -279,4 +279,103 @@ FRObjectWidget::~FRObjectWidget()
 {
 }
 
+/***************************************************************************************
+ *
+ ***************************************************************************************/
+
+//
+FRObject2::FRObject2( FRForm2 *pForm, const QString &stringName )
+    : AWObject( pForm, stringName )
+{
+    this->pForm = pForm;
+    bSelectable = true;
+}
+
+FRObject2::~FRObject2()
+{
+}
+
+AWDataWidget *FRObject2::getObjectWidget( QWidget *pWidgetParent )
+{
+    AWDataWidget *p = AWObject::getObjectWidget( pWidgetParent );
+    return p;
+}
+
+AWPropWidget *FRObject2::getPropWidget( QWidget *pWidgetParent )
+{
+    AWPropWidget *pPropWidget = AWObject::getPropWidget( pWidgetParent );
+    return pPropWidget;
+}
+
+//
+FRObject2Canvas::FRObject2Canvas( FRForm2 *pForm, const QString &stringName )
+    : FRObject2( pForm, stringName )
+{
+    r = QRect( 0, 0, 32, 32 ); // value better than none
+}
+
+FRObject2Canvas::~FRObject2Canvas()
+{
+    if ( pObject )
+    {
+        delete pObject;
+        pObject = nullptr;
+    }
+}
+
+AWDataWidget *FRObject2Canvas::getObjectWidget( QWidget *pWidgetParent )
+{
+    AWDataWidget *p = FRObject2::getObjectWidget( pWidgetParent );
+    return p;
+}
+
+AWPropWidget *FRObject2Canvas::getPropWidget( QWidget *pWidgetParent )
+{
+    AWPropWidget *pPropWidget = FRObject2::getPropWidget( pWidgetParent );
+    return pPropWidget;
+}
+
+void FRObject2Canvas::doDeleteObject()
+{
+    delete pObject;
+    pObject = nullptr;
+}
+
+//
+FRObject2Widget::FRObject2Widget( FRForm2 *pForm, const QString &stringName )
+    : FRObject2Canvas( pForm, stringName )
+{
+}
+
+FRObject2Widget::~FRObject2Widget()
+{
+}
+
+void FRObject2Widget::setPos( const QPoint &point )
+{
+   r.moveTopLeft( point );
+   if ( !pObject ) return;
+   QWidget *pWidget = (QWidget*)pObject;
+   pWidget->setGeometry( r );
+}
+
+void FRObject2Widget::setGeometry( const QRect &rect )
+{
+   r = rect;
+   if ( !pObject ) return;
+   QWidget *pWidget = (QWidget*)pObject;
+   pWidget->setGeometry( r );
+}
+
+void FRObject2Widget::setVisible( bool b )
+{
+   if ( !pObject ) return;
+   ((QWidget *)pObject)->setVisible( b );
+}
+
+void FRObject2Widget::doCreateObject( FRForm2EditorCanvas *pParent )
+{
+//    pObject = new QWidget( pParent );
+}
+
 

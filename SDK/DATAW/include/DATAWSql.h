@@ -9,7 +9,7 @@ class DATAWConnection;
 /*!
  * \brief An SQL file. 
  *  
- * This is saved to a text file which only contains the SQL text. So no connection information. 
+ * This is only contains the SQL text. So no connection information. 
  * This produces no children. 
  * The connection information is determined as follows... 
  *  

@@ -4,6 +4,7 @@
 #include <FRGraphicsProxyObject.h>
 
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRLabel::FRLabel( FRForm *pForm, const QString &stringName )
     : FRObject( pForm, stringName )
@@ -101,4 +102,42 @@ void FRLabelPropWidget::slotModified()
     // pAlign->setValue( pLabel->getTextVAlign() );
 }
 
+/***************************************************************************
+ *
+ ***************************************************************************/
+FRObject2Label::FRObject2Label( FRForm2 *pForm, const QString &stringName )
+    : FRObject2Widget( pForm, stringName )
+{
+}
+
+FRObject2Label::~FRObject2Label()
+{
+}
+
+void FRObject2Label::setName( const QString &s )                   
+{
+    FRObject2Widget::setName( s );  
+    if ( !pObject ) return;
+
+    QLabel *pLabel = (QLabel*)pObject;
+    pLabel->setText( s );
+}                                                              
+
+QPixmap FRObject2Label::getIcon()
+{
+    return QPixmap( ":FR/Label" );
+}
+
+void FRObject2Label::doCreateObject( FRForm2EditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QLabel *pLabel = new QLabel( pParent );
+    pObject = pLabel;
+    pLabel->setText( getName() );
+//    pLabel->setPixmap( getIcon() );
+    pLabel->setGeometry( getGeometry() );
+    pLabel->setVisible( true );
+    // overlay needs to be on top
+    pParent->getOverlay()->raise();
+}
 

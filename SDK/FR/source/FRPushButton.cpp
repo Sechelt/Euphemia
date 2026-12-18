@@ -38,7 +38,6 @@ void FRPushButton::setProxy( DGraphicsProxyItem *p )
 {
     Q_ASSERT( p ); 
 
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
     FRObject::setProxy( p );
     QPushButton *pButton = new QPushButton();
     pButton->setText( getName() );

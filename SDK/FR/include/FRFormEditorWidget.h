@@ -15,18 +15,24 @@ public:
     FRFormEditorWidget( FRForm *pForm, QWidget *pParent );
     virtual ~FRFormEditorWidget();
 
-    FRFormEditorCanvas *       getCanvas();
-    FRFormEditorOverlay *      getOverlay();
-    AWPalWidget *               getPalWidget() override;
-    AWPanWidget *               getPanWidget() override;
+    QRect                   getGeometryWin();
+    FRFormEditorCanvas *    getCanvas();
+    FRFormEditorOverlay *   getOverlay();
+    AWPalWidget *           getPalWidget() override;
+    AWPanWidget *           getPanWidget() override;
+
+    void setGeometryWin( const QRect &r );
 
 protected:
+    FRForm *                pForm;
     QMdiArea *              pMdiArea;
     QMdiSubWindow *         pMdiSubWindow;
-    FRFormEditorCanvas *   pCanvas;
+    FRFormEditorCanvas *    pCanvas;
 
     void doSaveState();
     void doLoadState();
+
+    bool eventFilter( QObject *pObject, QEvent *pEvent ) override;
 };
 
 //

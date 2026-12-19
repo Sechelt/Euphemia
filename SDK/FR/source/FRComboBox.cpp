@@ -23,9 +23,7 @@ void FRComboBox::doCreateObject( FRFormEditorCanvas *pParent )
     Q_ASSERT( !pObject );
     QWidget *pWidget = new QComboBox( pParent );
     pObject = pWidget;
-    pWidget->setGeometry( getGeometry() );
-    pWidget->setVisible( true );
-    pParent->getOverlay()->raise();
+    doPostCreateObject( pParent );
 }
 
 

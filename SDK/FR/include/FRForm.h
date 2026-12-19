@@ -25,11 +25,14 @@ public:
     explicit FRForm( ADObject *pParent, const QString &stringName = QString() );
     virtual ~FRForm();
 
+    virtual void setGeometry( const QRect &r );
+
     virtual QPixmap                     getIcon() override;
     virtual QString                     getFriendlyClassName() override { return tr( "Form" ); }
     virtual ADObjectSelectionManager *  getSelectionManager() { return pSelectionManager; }
     virtual ADObject *                  getObject( const QString &s, ADObject *pObjectParent = nullptr ) override;
     virtual QMenu *                     getContextMenu( QWidget * ) override;
+    virtual QRect                       getGeometry() { return rectEditor; }
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
     virtual bool doLoad( QDomElement *pdomElem ) override;
@@ -48,6 +51,7 @@ public slots:
     virtual bool slotCloseEditor() override;
     virtual void slotSelectAll();
     virtual void slotSelectNone();
+    virtual void slotGeometry( const QRect &r );
 
 protected:
     States                      nState  = StateWaiting;
@@ -55,6 +59,7 @@ protected:
     QPoint                      pointPress;
     FRCanvas *                  pObject = nullptr;                              // object clicked
     ADObjectSelectionManager *  pSelectionManager;
+    QRect                       rectEditor = QRect( 10, 10, 100, 100 );
 
     virtual bool canDrop( const QMimeData *, const QPoint & );
 

@@ -44,10 +44,7 @@ void FRLabel::doCreateObject( FRFormEditorCanvas *pParent )
     pObject = pLabel;
     pLabel->setText( getName() );
 //    pLabel->setPixmap( getIcon() );
-    pLabel->setGeometry( getGeometry() );
-    pLabel->setVisible( true );
-    // overlay needs to be on top
-    pParent->getOverlay()->raise();
+    doPostCreateObject( pParent );
 }
 
 //

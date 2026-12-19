@@ -23,8 +23,6 @@ void FRProgressBar::doCreateObject( FRFormEditorCanvas *pParent )
     Q_ASSERT( !pObject );
     QWidget *pWidget = new QProgressBar( pParent );
     pObject = pWidget;
-    pWidget->setGeometry( getGeometry() );
-    pWidget->setVisible( true );
-    pParent->getOverlay()->raise();
+    doPostCreateObject( pParent );
 }
 

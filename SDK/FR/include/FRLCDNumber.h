@@ -19,7 +19,6 @@ public:
     virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
-
 #endif
 
 

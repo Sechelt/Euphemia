@@ -13,6 +13,8 @@ FRFormEditorWidget::FRFormEditorWidget( FRForm *pForm, QWidget *pParent )
     Q_ASSERT( pForm );
     setObjectName( metaObject()->className() );
 
+    this->pForm = pForm;
+
     pMdiArea = new QMdiArea( this );
     pMdiArea->setHorizontalScrollBarPolicy( Qt::ScrollBarAsNeeded );
     pMdiArea->setVerticalScrollBarPolicy( Qt::ScrollBarAsNeeded );
@@ -21,9 +23,11 @@ FRFormEditorWidget::FRFormEditorWidget( FRForm *pForm, QWidget *pParent )
     // we have one sub window
     pCanvas = new FRFormEditorCanvas( pForm, this );
     pMdiSubWindow = pMdiArea->addSubWindow( pCanvas, Qt::SubWindow | Qt::CustomizeWindowHint | Qt::WindowTitleHint );
-    pMdiSubWindow->setGeometry( 0, 0, 200, 200 );
+    pMdiSubWindow->setGeometry( pForm->getGeometry() );
     pMdiSubWindow->setWindowTitle( tr("Widget") ); // name is in the tab so no need for it here - just use Widget, Dialog, MainWindow or nothing
     pMdiSubWindow->show();
+
+    pMdiSubWindow->installEventFilter( this ); // to catch geometry change
 
     doLoadState();
 }
@@ -31,6 +35,11 @@ FRFormEditorWidget::FRFormEditorWidget( FRForm *pForm, QWidget *pParent )
 FRFormEditorWidget::~FRFormEditorWidget()
 {
     doSaveState();
+}
+
+QRect FRFormEditorWidget::getGeometryWin()
+{
+    return pMdiSubWindow->geometry();
 }
 
 FRFormEditorCanvas *FRFormEditorWidget::getCanvas()     
@@ -57,18 +66,44 @@ AWPanWidget *FRFormEditorWidget::getPanWidget()
     return pPanWidget;
 }
 
+void FRFormEditorWidget::setGeometryWin( const QRect &r )
+{
+    pMdiSubWindow->setGeometry( r );
+}
+
 void FRFormEditorWidget::doSaveState()
 {
     QSettings settings;
     QString stringClass = metaObject()->className();
-//    settings.setValue( stringClass + "/SplitterSizes", pSplitter->saveState() );
 }
 
 void FRFormEditorWidget::doLoadState()
 {
     QSettings settings;
     QString stringClass = metaObject()->className();
-//    pSplitter->restoreState( settings.value( stringClass + "/SplitterSizes").toByteArray() );
+}
+
+bool FRFormEditorWidget::eventFilter( QObject *pObject, QEvent *pEvent )
+{
+    bool bReturn = false;
+
+    if ( QMdiSubWindow *pSubWindow = qobject_cast<QMdiSubWindow *>( pObject ) )
+    {
+        if ( pEvent->type() == QEvent::Move ) 
+        {
+            bReturn = AWEditorWidget::eventFilter( pObject, pEvent );
+            pForm->slotGeometry( pSubWindow->geometry() );
+        } 
+        else if ( pEvent->type() == QEvent::Resize ) 
+        {
+            bReturn = AWEditorWidget::eventFilter( pObject, pEvent );
+            pForm->slotGeometry( pSubWindow->geometry() );
+        }
+        else
+            bReturn = AWEditorWidget::eventFilter( pObject, pEvent );
+    }
+
+    return bReturn;
 }
 
 //

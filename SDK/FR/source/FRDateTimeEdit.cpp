@@ -23,8 +23,6 @@ void FRDateTimeEdit::doCreateObject( FRFormEditorCanvas *pParent )
     Q_ASSERT( !pObject );
     QWidget *pWidget = new QDateTimeEdit( pParent );
     pObject = pWidget;
-    pWidget->setGeometry( getGeometry() );
-    pWidget->setVisible( true );
-    pParent->getOverlay()->raise();
+    doPostCreateObject( pParent );
 }
 

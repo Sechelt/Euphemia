@@ -38,11 +38,15 @@ HEADERS += \
         include/FRFormEditorWidget.h \
         include/FRFormPalWidget.h \
         include/FRFrame.h \
-        include/FRGraphicsProxyObject.h \
         include/FRGroupBox.h \
         include/FRHorizontalScrollBar.h \
         include/FRHorizontalSlider.h \
         include/FRLabel.h \
+#        include/FRLayout.h \
+#        include/FRLayoutGrid.h \
+#        include/FRLayoutHorizontal.h \
+#        include/FRLayoutLinear.h \
+#        include/FRLayoutVertical.h \
         include/FRLCDNumber.h \
         include/FRLineEdit.h \
         include/FRListWidget.h \
@@ -53,6 +57,9 @@ HEADERS += \
         include/FRPushButton.h \
         include/FRRadioButton.h \
         include/FRScrollArea.h \
+#        include/FRSpacer.h \
+#        include/FRSpacerHorizontal.h \
+#        include/FRSpacerVertical.h \
         include/FRSpinBox.h \
         include/FRStackedWidget.h \
         include/FRTableWidget.h \
@@ -79,11 +86,15 @@ SOURCES += \
         source/FRFormEditorWidget.cpp \
         source/FRFormPalWidget.cpp \
         source/FRFrame.cpp \
-        source/FRGraphicsProxyObject.cpp \
         source/FRGroupBox.cpp \
         source/FRHorizontalScrollBar.cpp \
         source/FRHorizontalSlider.cpp \
         source/FRLabel.cpp \
+#        source/FRLayout.cpp \
+#        source/FRLayoutGrid.cpp \
+#        source/FRLayoutHorizontal.cpp \
+#        source/FRLayoutLinear.cpp \
+#        source/FRLayoutVertical.cpp \
         source/FRLCDNumber.cpp \
         source/FRLineEdit.cpp \
         source/FRListWidget.cpp \
@@ -94,6 +105,9 @@ SOURCES += \
         source/FRPushButton.cpp \
         source/FRRadioButton.cpp \
         source/FRScrollArea.cpp \
+#        source/FRSpacer.cpp \
+#        source/FRSpacerHorizontal.cpp \
+#        source/FRSpacerVertical.cpp \
         source/FRSpinBox.cpp \
         source/FRStackedWidget.cpp \
         source/FRTableWidget.cpp \

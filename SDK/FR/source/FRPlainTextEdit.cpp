@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRPlainTextEdit.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRPlainTextEdit::FRPlainTextEdit( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRPlainTextEdit::~FRPlainTextEdit()
 {
 }
 
-void FRPlainTextEdit::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QPlainTextEdit();
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRPlainTextEdit::getIcon()
 {
     return QPixmap( ":FR/PlainTextEdit" );
+}
+
+void FRPlainTextEdit::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QPlainTextEdit( pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

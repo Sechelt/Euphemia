@@ -5,18 +5,7 @@
 
 class FRForm;
 
-
-/* 
- 
-    DESIGNABLE 
- 
-    QObject::property()
-    QObject::setProperty()
- 
- 
- 
-*/
-class FRCalendarWidget : public FRObject
+class FRCalendarWidget : public FRWidget
 {
     Q_OBJECT
 public:
@@ -24,9 +13,10 @@ public:
     explicit FRCalendarWidget( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRCalendarWidget();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Calendar Widget" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

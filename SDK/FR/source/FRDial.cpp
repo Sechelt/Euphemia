@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRDial.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRDial::FRDial( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRDial::~FRDial()
 {
 }
 
-void FRDial::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QDial();
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRDial::getIcon()
 {
     return QPixmap( ":FR/Dial" );
+}
+
+void FRDial::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QDial( pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

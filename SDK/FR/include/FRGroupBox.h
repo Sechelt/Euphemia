@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRGroupBox : public FRObject
+class FRGroupBox : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRGroupBox( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRGroupBox();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Group Box" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

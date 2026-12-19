@@ -7,7 +7,7 @@
 
 class FRForm;
 
-class FROpenGLWidget : public FRObject
+class FROpenGLWidget : public FRWidget
 {
     Q_OBJECT
 public:
@@ -15,9 +15,10 @@ public:
     explicit FROpenGLWidget( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FROpenGLWidget();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Open GL Widget" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

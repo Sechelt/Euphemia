@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRLCDNumber : public FRObject
+class FRLCDNumber : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRLCDNumber( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRLCDNumber();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "LCD Number" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

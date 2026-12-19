@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRHorizontalScrollBar : public FRObject
+class FRHorizontalScrollBar : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRHorizontalScrollBar( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRHorizontalScrollBar();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Horizontal Scroll Bar" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

@@ -47,8 +47,6 @@ SAFile::SAFile( const QString &stringName )
     mapMeta.insert( "ODBCDrvModel", ADMeta( QIcon(), "ODBCDrvModel", "ER: ODBC Driver" ) );
     mapMeta.insert( "MSAModel", ADMeta( QIcon(), "MSAModel", "ER: MS Access" ) );
     mapMeta.insert( "SLModel", ADMeta( QIcon(), "SLModel", "ER: SQLite" ) );
-
-    mapMeta.insert( "FRForm2", ADMeta( QIcon(), "FRForm2", "Form2" ) );
 }
 
 SAFile::~SAFile()
@@ -142,15 +140,7 @@ ADObject *SAFile::getObject( const QString &s, ADObject * )
     }
     else if ( stringClass == "FRForm" )
     {
-        FRForm *pDiagram;
-        p = pDiagram = new FRForm( this );
-        pDiagram->getValidationConfiguration();
-        pDiagram->setScene( new DGraphicsSceneProxy( pDiagram, QRectF( 0, 0, 1000, 1000 ) ) );
-    }
-    else if ( stringClass == "FRForm2" )
-    {
-        FRForm2 *pForm;
-        p = pForm = new FRForm2( this );
+        p = new FRForm( this );
     }
     else if ( stringClass == "LMModel" )
     {

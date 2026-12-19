@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRSpinBox.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRSpinBox::FRSpinBox( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRSpinBox::~FRSpinBox()
 {
 }
 
-void FRSpinBox::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QSpinBox();
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRSpinBox::getIcon()
 {
     return QPixmap( ":FR/SpinBox" );
+}
+
+void FRSpinBox::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QSpinBox( pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

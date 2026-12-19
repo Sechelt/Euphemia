@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRDateEdit.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRDateEdit::FRDateEdit( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRDateEdit::~FRDateEdit()
 {
 }
 
-void FRDateEdit::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QDateEdit();
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRDateEdit::getIcon()
 {
     return QPixmap( ":FR/DateEdit" );
+}
+
+void FRDateEdit::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QDateEdit( pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

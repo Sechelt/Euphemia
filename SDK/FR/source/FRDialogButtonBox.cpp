@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRDialogButtonBox.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRDialogButtonBox::FRDialogButtonBox( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRDialogButtonBox::~FRDialogButtonBox()
 {
 }
 
-void FRDialogButtonBox::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QDialogButtonBox();
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRDialogButtonBox::getIcon()
 {
     return QPixmap( ":FR/DialogButtonBox" );
+}
+
+void FRDialogButtonBox::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QDialogButtonBox( pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

@@ -1,46 +1,47 @@
 #ifndef H_FRForm
 #define H_FRForm
 
-#include <DDiagram.h>
+#include <AWObject.h>
 
-class FRForm : public DDiagram
+class FRCanvas;
+class FRFormEditorOverlay;
+
+class FRForm : public AWObject
 {
     Q_OBJECT
 public:
+    enum States
+    {
+        StateWaiting,
+        StatePressObject,
+        StatePressHandleTopLeft,
+        StatePressHandleBottomRight,
+        StatePressHandleMove,
+        StateMoveHandleTopLeft,
+        StateMoveHandleBottomRight,
+        StateMoveHandleMove
+    };
+
     explicit FRForm( ADObject *pParent, const QString &stringName = QString() );
     virtual ~FRForm();
 
-    virtual QPixmap         getIcon();
-    virtual QString         getFriendlyClassName() { return tr( "Form" ); }
-    virtual ADObject *      getObject( const QString &stringClass, ADObject *pObjectParent = nullptr );
+    virtual QPixmap                     getIcon() override;
+    virtual QString                     getFriendlyClassName() override { return tr( "Form" ); }
+    virtual ADObjectSelectionManager *  getSelectionManager() { return pSelectionManager; }
+    virtual ADObject *                  getObject( const QString &s, ADObject *pObjectParent = nullptr ) override;
+    virtual QMenu *                     getContextMenu( QWidget * ) override;
 
-public slots:
-    virtual bool slotOpenEditor();
+    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
+    virtual bool doLoad( QDomElement *pdomElem ) override;
 
-protected:
-    virtual DGraphicsProxyItem *getProxy( QGraphicsObject *p );
-};
-
-/*************************************************************************************************
- *
- *************************************************************************************************/
-class FRForm2 : public AWObject
-{
-    Q_OBJECT
-public:
-    explicit FRForm2( ADObject *pParent, const QString &stringName = QString() );
-    virtual ~FRForm2();
-
-    virtual QPixmap         getIcon() override;
-    virtual QString         getFriendlyClassName() override { return tr( "Form2" ); }
-    virtual ADObjectSelectionManager *getSelectionManager() { return pSelectionManager; }
-    virtual ADObject *      getObject( const QString &s, ADObject *pObjectParent = nullptr ) override;
-    virtual QMenu *         getContextMenu( QWidget * ) override;
+    virtual bool doMousePress( QMouseEvent *pEvent );
+    virtual bool doMouseMove( QMouseEvent *pEvent );
+    virtual bool doMouseRelease( QMouseEvent *pEvent );
 
     virtual bool doDragEnter( QDragEnterEvent *pEvent );
     virtual bool doDragMove( QDragMoveEvent *pEvent );
     virtual bool doDrop( QDropEvent *pEvent );
-    virtual void doPaintOverlay( QPainter *pPainter );
+    virtual void doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter );
 
 public slots:
     virtual bool slotOpenEditor() override;
@@ -49,6 +50,10 @@ public slots:
     virtual void slotSelectNone();
 
 protected:
+    States                      nState  = StateWaiting;
+    Qt::MouseButton             nButton = Qt::NoButton;
+    QPoint                      pointPress;
+    FRCanvas *                  pObject = nullptr;                              // object clicked
     ADObjectSelectionManager *  pSelectionManager;
 
     virtual bool canDrop( const QMimeData *, const QPoint & );

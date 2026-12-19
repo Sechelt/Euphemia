@@ -9,7 +9,7 @@
 
 class FRForm;
 
-class FRLabel : public FRObject
+class FRLabel : public FRWidget
 {
     Q_OBJECT
 public:
@@ -17,11 +17,14 @@ public:
     explicit FRLabel( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRLabel();
 
-    virtual void setName( const QString &sringName );      
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual void setName( const QString &sringName ) override;      
 
-    virtual QPixmap         getIcon();
-    virtual AWPropWidget *  getPropWidget( QWidget *pWidgetParent = nullptr );
+    virtual QPixmap         getIcon() override;
+//    virtual AWDataWidget *  getObjectWidget( QWidget *pWidgetParent = nullptr ) override;
+    virtual AWPropWidget *  getPropWidget( QWidget *pWidgetParent = nullptr ) override;
+    virtual QString         getFriendlyClassName() override { return tr( "Label" ); }
+
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 class FRLabelPropWidget : public QWidget
@@ -42,25 +45,6 @@ protected:
 
 protected slots:
     virtual void slotModified();
-};
-
-/***********************************************************************************
- *
- ***********************************************************************************/
-class FRObject2Label : public FRObject2Widget
-{
-    Q_OBJECT
-public:
-
-    explicit FRObject2Label( FRForm2 *pForm, const QString &stringName = QString() );
-    virtual ~FRObject2Label();
-
-    virtual void setName( const QString &sringName ) override;      
-
-    virtual QPixmap getIcon() override;
-    virtual QString getFriendlyClassName() override { return tr( "Label" ); }
-
-    virtual void doCreateObject( FRForm2EditorCanvas *pParent ) override;
 };
 
 #endif

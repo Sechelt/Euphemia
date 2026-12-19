@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRComboBox : public FRObject
+class FRComboBox : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRComboBox( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRComboBox();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Combo Box" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

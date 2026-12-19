@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRToolButton : public FRObject
+class FRToolButton : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRToolButton( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRToolButton();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Tool Button" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

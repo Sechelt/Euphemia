@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRHorizontalSlider : public FRObject
+class FRHorizontalSlider : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRHorizontalSlider( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRHorizontalSlider();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Horizontal Slider" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

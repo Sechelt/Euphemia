@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRTextBrowser : public FRObject
+class FRTextBrowser : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRTextBrowser( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRTextBrowser();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Text Browser" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

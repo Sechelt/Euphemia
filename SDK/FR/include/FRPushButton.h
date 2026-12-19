@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRPushButton : public FRObject
+class FRPushButton : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,12 +13,10 @@ public:
     explicit FRPushButton( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRPushButton();
 
-    virtual void setName( const QString &stringName ) override;
-    virtual void setCode( const QString &stringCode ) override;
-    virtual void setComment( const QString &stringComment ) override;
-    virtual void setProxy( DGraphicsProxyItem *p ) override;
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Push Button" ); }
 
-    virtual QPixmap getIcon() override;
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

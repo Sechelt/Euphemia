@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRTreeWidget : public FRObject
+class FRTreeWidget : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRTreeWidget( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRTreeWidget();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Tree Widget" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

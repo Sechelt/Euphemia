@@ -74,10 +74,7 @@ ADObject *SAConnection::getObject( const QString &s, ADObject * )
     }
     else if ( stringClass == "FRForm" )
     {
-        FRForm *pModel;
-        p = pModel = new FRForm( this );
-        pModel->getValidationConfiguration();
-        pModel->setScene( new DGraphicsSceneProxy( pModel, QRectF( 0, 0, 1000, 1000 ) ) );
+        p = new FRForm( this );
     }
     else if ( stringClass == "LMModel" )
     {

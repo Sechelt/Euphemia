@@ -1,12 +1,11 @@
 #include "LibInfo.h"
 #include "FRHorizontalSlider.h"
 
-#include <FRGraphicsProxyObject.h>
-
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRHorizontalSlider::FRHorizontalSlider( FRForm *pForm, const QString &stringName )
-    : FRObject( pForm, stringName )
+    : FRWidget( pForm, stringName )
 {
 }
 
@@ -14,20 +13,18 @@ FRHorizontalSlider::~FRHorizontalSlider()
 {
 }
 
-void FRHorizontalSlider::setProxy( DGraphicsProxyItem *p )
-{
-    Q_ASSERT( p ); 
-
-    FRObject::setProxy( p );
-    QWidget *pWidget = new QSlider( Qt::Horizontal );
-    pWidget->setEnabled( false );
-    ((FRGraphicsProxyObject*)p)->setWidget( pWidget );
-    rect = p->getItem()->boundingRect();
-    doSinksSync();
-}
-
 QPixmap FRHorizontalSlider::getIcon()
 {
     return QPixmap( ":FR/HorizontalSlider" );
+}
+
+void FRHorizontalSlider::doCreateObject( FRFormEditorCanvas *pParent )
+{
+    Q_ASSERT( !pObject );
+    QWidget *pWidget = new QSlider( Qt::Horizontal, pParent );
+    pObject = pWidget;
+    pWidget->setGeometry( getGeometry() );
+    pWidget->setVisible( true );
+    pParent->getOverlay()->raise();
 }
 

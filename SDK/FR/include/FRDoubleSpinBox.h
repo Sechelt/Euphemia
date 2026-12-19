@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRDoubleSpinBox : public FRObject
+class FRDoubleSpinBox : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRDoubleSpinBox( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRDoubleSpinBox();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Double Spin Box" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

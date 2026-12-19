@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRTableWidget : public FRObject
+class FRTableWidget : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRTableWidget( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRTableWidget();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Table Widget" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

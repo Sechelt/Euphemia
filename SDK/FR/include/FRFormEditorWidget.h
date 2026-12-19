@@ -1,93 +1,93 @@
 #ifndef H_FRFormEditorWidget
 #define H_FRFormEditorWidget
 
-#include <DDiagramEditorWidget.h>
+#include <AWEditorWidget.h>
 
 class FRForm;
+class FRFormEditorCanvas;
+class FRFormEditorOverlay;
 
-class FRFormEditorWidget : public DDiagramEditorWidget
+// the main window of the editor - contains toolbar, status bar, etc as needed and is an MDI with a single sub-window
+class FRFormEditorWidget : public AWEditorWidget
 {
     Q_OBJECT
 public:
-    FRFormEditorWidget( FRForm *pForm, QWidget *pParent = nullptr );
+    FRFormEditorWidget( FRForm *pForm, QWidget *pParent );
     virtual ~FRFormEditorWidget();
 
-    virtual AWPalWidget *getPalWidget();
-};
-
-/*************************************************************************************************
- *
- *************************************************************************************************/
-class FRForm2;
-class FRForm2EditorScrollArea;
-class FRForm2EditorCanvas;
-class FRForm2EditorOverlay;
-
-class FRForm2EditorWidget : public AWEditorWidget
-{
-    Q_OBJECT
-public:
-    FRForm2EditorWidget( FRForm2 *pForm, QWidget *pParent );
-    virtual ~FRForm2EditorWidget();
-
-    FRForm2EditorScrollArea *   getScrollArea();
-    FRForm2EditorCanvas *       getCanvas();
-    FRForm2EditorOverlay *      getOverlay();
+    FRFormEditorCanvas *       getCanvas();
+    FRFormEditorOverlay *      getOverlay();
     AWPalWidget *               getPalWidget() override;
     AWPanWidget *               getPanWidget() override;
 
 protected:
-    FRForm2EditorScrollArea *pEditorScrollArea = nullptr;
+    QMdiArea *              pMdiArea;
+    QMdiSubWindow *         pMdiSubWindow;
+    FRFormEditorCanvas *   pCanvas;
 
     void doSaveState();
     void doLoadState();
 };
 
-class FRForm2EditorScrollArea : public QWidget
+//
+class FRFormEditorCanvas : public QWidget
 {
     Q_OBJECT
 public:
-    FRForm2EditorScrollArea( FRForm2 *pForm, QWidget *pParent );
-    virtual ~FRForm2EditorScrollArea();
+    FRFormEditorCanvas( FRForm *pForm, QWidget *pParent );
+    virtual ~FRFormEditorCanvas();
 
-    FRForm2EditorCanvas *   getCanvas();
-    FRForm2EditorOverlay *  getOverlay();
-
-protected:
-    FRForm2EditorCanvas *pCanvas = nullptr;
-};
-
-class FRForm2EditorCanvas : public QWidget
-{
-    Q_OBJECT
-public:
-    FRForm2EditorCanvas( FRForm2 *pForm, QWidget *pParent );
-    virtual ~FRForm2EditorCanvas();
-
-    FRForm2EditorOverlay *getOverlay();
+    FRFormEditorOverlay *getOverlay();
 
 protected:
-    FRForm2 *pForm;
-    FRForm2EditorOverlay *pOverlay;
+    FRForm *pForm;
+    FRFormEditorOverlay *pOverlay;
 
+    //
+    void mousePressEvent( QMouseEvent *pEvent ) override;
+    void mouseMoveEvent( QMouseEvent *pEvent ) override;
+    void mouseReleaseEvent( QMouseEvent *pEvent ) override;
+    //
     void dragEnterEvent( QDragEnterEvent *pEvent ) override;
     void dragMoveEvent( QDragMoveEvent *pEvent ) override;
     void dropEvent( QDropEvent *pEvent ) override;
+    //
     void resizeEvent( QResizeEvent *pEvent ) override;
 };
 
-class FRForm2EditorOverlay : public QWidget
+// the foreground - we paint handles, selection indicator(s) and drop target indicator here 
+class FRFormEditorOverlay : public QWidget
 {
     Q_OBJECT
 public:
-    FRForm2EditorOverlay( FRForm2 *pForm, QWidget *pParent );
-    virtual ~FRForm2EditorOverlay();
+    enum HandleTypes
+    {
+        HandleTypeNone,             // used to indicate no handle
+        HandleTypeTopLeft,
+        HandleTypeBottomRight,
+        HandleTypeMove
+    };
+
+    enum IndicatorTypes
+    {
+        IndicatorTypeLayoutTargetPos,
+        IndicatorTypeRect
+    };
+
+    FRFormEditorOverlay( FRForm *pForm, QWidget *pParent );
+    virtual ~FRFormEditorOverlay();
+
+    QRect getRect( const QPoint &point, FRFormEditorOverlay::HandleTypes nType );
+
+    void doPaintHandle( QPainter *pPainter, const QPoint &point, HandleTypes nType );
+    void doPaintIndicator( QPainter *pPainter, const QRect &rect, IndicatorTypes nType );
 
 protected:
-    FRForm2 *pForm;
+    FRForm *pForm;
 
     void paintEvent( QPaintEvent * ) override;
 };
+
 
 #endif
 

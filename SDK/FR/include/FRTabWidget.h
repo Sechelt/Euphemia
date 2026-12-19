@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRTabWidget : public FRObject
+class FRTabWidget : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRTabWidget( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRTabWidget();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Tab Widget" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

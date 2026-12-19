@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRDateEdit : public FRObject
+class FRDateEdit : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRDateEdit( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRDateEdit();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Date Edit" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

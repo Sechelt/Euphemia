@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRLineEdit : public FRObject
+class FRLineEdit : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRLineEdit( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRLineEdit();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Line Edit" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

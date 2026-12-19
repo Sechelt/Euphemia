@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRCheckBox : public FRObject
+class FRCheckBox : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRCheckBox( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRCheckBox();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Check Box" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

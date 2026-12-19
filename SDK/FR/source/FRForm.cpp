@@ -1,13 +1,11 @@
 #include "LibInfo.h"
 #include "FRForm.h"
 
+#include <ADObjectSelectionManager.h>
+
 #include <AWPanWidget.h>
 #include <AWPalWidget.h>
 #include <AWTreeWidget.h>
-
-#include <DGraphicsSceneProxy.h>
-
-#include "FRGraphicsProxyObject.h"
 
 #include "FRFormEditorWidget.h"
 #include "FRFormPalWidget.h"
@@ -48,9 +46,12 @@
 #include "FRVerticalSlider.h"
 
 FRForm::FRForm( ADObject *pParent, const QString &stringName )
-    : DDiagram( pParent, stringName )
+    : AWObject( pParent, stringName )
 {
-    // widgets
+    bCanCreateEditor = true; // is this being used?
+
+    // meta for object factory (getObject())
+    mapMeta.clear();
     mapMeta.insert( "FRCalendarWidget", ADMeta( QIcon(":FR/CalendarWidget"), "FRCalendarWidget", "Calendar Widget" ) );
     mapMeta.insert( "FRCheckBox", ADMeta( QIcon(":FR/CheckBox"), "FRCheckBox", "Check Box" ) );
     mapMeta.insert( "FRComboBox", ADMeta( QIcon(":FR/ComboBox"), "FRComboBox", "Combo Box" ) );
@@ -85,10 +86,15 @@ FRForm::FRForm( ADObject *pParent, const QString &stringName )
     mapMeta.insert( "FRTreeWidget", ADMeta( QIcon(":FR/TreeWidget"), "FRTreeWidget", "Tree Widget" ) );
     mapMeta.insert( "FRVerticalScrollBar", ADMeta( QIcon(":FR/VerticalScrollBar"), "FRVerticalScrollBar", "Vertical Scroll Bar" ) );
     mapMeta.insert( "FRVerticalSlider", ADMeta( QIcon(":FR/VerticalSlider"), "FRVerticalSlider", "Vertical Slider" ) );
-
-    pen = QPen();
-    pen.setWidth( 0 );
-    brush = QBrush();
+/*
+    mapMeta.insert( "FRLayoutHorizontal", ADMeta( QIcon(":D/LayoutHorizontal"), "FRLayoutHorizontal", "Layout Horizontal" ) );
+    mapMeta.insert( "FRLayoutVertical", ADMeta( QIcon(":D/LayoutVertical"), "FRLayoutVertical", "Layout Vertical" ) );
+    mapMeta.insert( "FRLayoutGrid", ADMeta( QIcon(":D/LayoutGrid"), "FRLayoutGrid", "Layout Grid" ) );
+    mapMeta.insert( "FRSpacerHorizontal", ADMeta( QIcon(":D/HSpacer"), "FRSpacerHorizontal", "Spacer Horizontal" ) );
+    mapMeta.insert( "FRSpacerVertical", ADMeta( QIcon(":D/VSpacer"), "FRSpacerVertical", "Spacer Vertical" ) );
+*/
+    pSelectionManager = new ADObjectSelectionManager( this );
+    connect( pSelectionManager, SIGNAL(signalChangedSelection()), SLOT(slotChangedSelection()) );
 }
 
 FRForm::~FRForm()
@@ -106,8 +112,6 @@ ADObject *FRForm::getObject( const QString &s, ADObject * )
 
     // translate any alias
     QString stringClass = getClass( s );
-
-    DGraphicsProxyItem *pProxy = nullptr;
 
     if ( stringClass == "FRCalendarWidget" )
     {
@@ -245,106 +249,35 @@ ADObject *FRForm::getObject( const QString &s, ADObject * )
     {
         p = new FRVerticalSlider( this );
     }
-    
-    if ( !p ) return DDiagram::getObject( stringClass );
-
-    // provide a two-way interface to the scene via a proxy
-    pProxy = new FRGraphicsProxyObject( p );
-    pProxy->doCreateGraphicsObject();
-    pProxy->setScene( pScene );
-    p->setProxy( pProxy );
-    p->setPos( QPointF( pScene->width() / 2, pScene->height() / 2 ) ); // to pos when created by AWFactoryWidget
-
-    // announce the birth of a new child
-    emit signalCreated( p );    
-    emit signalCreated( this, p );
-    // set parent modified by default (can be set back if this is a load)           
-    setModified();              
-
-    // the caller should doConnect to a model ASAP
-    return (ADObject*)p;
-}
-
-bool FRForm::slotOpenEditor()
-{
-    if ( pEditorWidget ) return true;
-
-    // create view
-    FRFormEditorWidget *p;
-    pEditorWidget = p = new FRFormEditorWidget( this, getEditorWidgetParent() );
-
-    if ( isCrossHairs() ) doCreateCrossHairs();
-
-    emit signalEditorOpened( pEditorWidget );
-    emit signalEditorOpened( this, pEditorWidget );
-
-    return true;
-}
-
-/*!
- * \brief Return the proxy item. 
- *  
- * We override DDiagram::getProxy() because we need to account for FRGraphicsObject. 
- * 
- * \author pharvey (11/27/20)
- * 
- * \param p 
- * 
- * \return DGraphicsProxyItem* 
- */
-DGraphicsProxyItem *FRForm::getProxy( QGraphicsObject *p )
-{
-    if ( !p ) return nullptr;
-    if ( p->inherits( "DGraphicsObject" ) ) return ((DGraphicsObject*)p)->getProxy();
-    if ( p->inherits( "FRGraphicsObject" ) ) return ((FRGraphicsObject*)p)->getProxy();
-
-    return nullptr;
-}
-
-/*************************************************************************************************
- *
- *************************************************************************************************/
-FRForm2::FRForm2( ADObject *pParent, const QString &stringName )
-    : AWObject( pParent, stringName )
-{
-    bCanCreateEditor = true; // is this being used?
-
-    // meta for object factory (getObject())
-    mapMeta.clear();
-    mapMeta.insert( "FRLabel", ADMeta( QIcon(":FR/Label"), "FRLabel", "Label" ) );
-
-    pSelectionManager = new ADObjectSelectionManager( this );
-    connect( pSelectionManager, SIGNAL(signalChangedSelection()), SLOT(slotChangedSelection()) );
-}
-
-FRForm2::~FRForm2()
-{
-}
-
-QPixmap FRForm2::getIcon()
-{
-    return QPixmap( ":FR/Form" );
-}
-
-ADObject *FRForm2::getObject( const QString &s, ADObject * )
-{
-    FRObject2 *p = nullptr;
-
-    // translate any alias
-    QString stringClass = getClass( s );
-
-    if ( stringClass == "FRLabel" )
+/*
+    else if ( stringClass == "FRLayoutHorizontal" )
     {
-        p = new FRObject2Label( this, tr("Label:") );
+        p = new FRLayoutHorizontal( pObjectParent );
     }
-
+    else if ( stringClass == "FRLayoutVertical" )
+    {
+        p = new FRLayoutVertical( pObjectParent );
+    }
+    else if ( stringClass == "FRLayoutGrid" )
+    {
+        p = new FRLayoutGrid( pObjectParent );
+    }
+    else if ( stringClass == "FRSpacerHorizontal" )
+    {
+        p = new FRSpacerHorizontal( pObjectParent );
+    }
+    else if ( stringClass == "FRSpacerVertical" )
+    {
+        p = new FRSpacerVertical( pObjectParent );
+    }
+*/
     if ( !p ) return nullptr;
 
-    if ( p->inherits( "FRObject2Canvas" ) && isEditor() )
+    if ( p->inherits( "FRCanvas" ) && isEditor() )
     {
-        FRForm2EditorWidget *pEditor = (FRForm2EditorWidget*)getEditorWidget();
-        FRForm2EditorCanvas *pCanvas = pEditor->getCanvas();
-        ((FRObject2Canvas*)p)->doCreateObject( pCanvas );
+        FRFormEditorWidget *pEditor = (FRFormEditorWidget*)getEditorWidget();
+        FRFormEditorCanvas *pCanvas = pEditor->getCanvas();
+        ((FRCanvas*)p)->doCreateObject( pCanvas );
     }
 
     // announce the birth of a new child
@@ -354,7 +287,7 @@ ADObject *FRForm2::getObject( const QString &s, ADObject * )
     return p;
 }
 
-QMenu *FRForm2::getContextMenu( QWidget *pParent )
+QMenu *FRForm::getContextMenu( QWidget *pParent )
 {
     QMenu *     pMenu   = AWObject::getContextMenu( pParent );
     QAction *   pAction;
@@ -378,7 +311,211 @@ QMenu *FRForm2::getContextMenu( QWidget *pParent )
     return pMenu; // caller invokes and then deletes
 }
 
-bool FRForm2::doDragEnter( QDragEnterEvent *pEvent )
+QDomElement FRForm::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )   
+{                                                                                    
+    QDomElement domElemThis = AWObject::doSave( pdomDoc, pdomElemParent );           
+    return domElemThis;                                                              
+}                                                                                    
+                                                                                     
+bool FRForm::doLoad( QDomElement *pdomElemThis )                                   
+{                                                                                    
+   AWObject::doLoad( pdomElemThis );                                                
+
+   return true;                                                                     
+}                                                                                    
+
+bool FRForm::doMousePress( QMouseEvent *pEvent )
+{
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+    // we only care about the left mouse button
+    if ( pEvent->button() != Qt::LeftButton ) return false;
+    nButton = Qt::LeftButton;
+
+    Q_ASSERT( nState == StateWaiting );
+    Q_ASSERT( !pObject );
+    Q_ASSERT( pointPress.isNull() );
+
+    pointPress = pEvent->pos();
+
+    // on a handle?
+    {
+        FRFormEditorWidget *pEditor = (FRFormEditorWidget*)pEditorWidget;
+        FRFormEditorOverlay *pOverlay = pEditor->getOverlay();
+
+        QList<ADObject*> l = getSelectionManager()->getSelected();
+        for ( ADObject *p : l )
+        {
+            if ( p->inherits( "FRCanvas" ) )
+            {
+                FRCanvas *pObject = (FRCanvas*)p;
+                if ( pOverlay->getRect( pObject->getGeometry().topLeft(), FRFormEditorOverlay::HandleTypeTopLeft ).contains( pointPress ) )
+                {
+                    this->pObject = pObject;
+                    nState = StatePressHandleTopLeft;
+                    return true;
+                }
+                else if ( pOverlay->getRect( pObject->getGeometry().bottomRight(), FRFormEditorOverlay::HandleTypeBottomRight ).contains( pointPress ) )
+                {
+                    this->pObject = pObject;
+                    nState = StatePressHandleBottomRight;
+                    return true;
+                }
+                else if ( pOverlay->getRect( pObject->getGeometry().center(), FRFormEditorOverlay::HandleTypeMove ).contains( pointPress ) )
+                {
+                    this->pObject = pObject;
+                    nState = StatePressHandleMove;
+                    return true;
+                }
+            }
+        }
+    }
+
+    // on a selected object?
+    // we pri a selected object even when behind an unselected object
+    {
+        QList<ADObject*> l = getSelectionManager()->getSelected();
+        for ( ADObject *p : l )
+        {
+            if ( p->inherits( "FRCanvas" ) )
+            {
+                FRCanvas *pObject = (FRCanvas*)p;
+                if ( pObject->getGeometry().contains( pointPress ) )
+                {
+                    // cycle selection at point
+                    // do nothing - for now
+                    // move and release will do nothing
+                    this->pObject = pObject;
+                    nState = StatePressObject;
+                    return true;
+                }
+            }
+        }
+    }
+
+    // on an unselected object?
+    {
+        QList<ADObject*> l = getObjects( QString(), QString(), "FRCanvas" );
+        for ( ADObject *p : l )
+        {
+            FRCanvas *pObject = (FRCanvas*)p;
+            if ( pObject->getGeometry().contains( pointPress ) )
+            {
+                this->pObject = pObject;
+                nState = StatePressObject;
+                return true;
+            }
+        }
+    }
+
+    // select none
+    slotSelectNone();
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+
+    return false;
+}
+
+bool FRForm::doMouseMove( QMouseEvent *pEvent )
+{
+    if ( nButton != Qt::LeftButton ) return false;
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+
+    QPoint pointMove = pEvent->pos();
+    FRFormEditorWidget *pEditor = (FRFormEditorWidget*)pEditorWidget;
+    FRFormEditorOverlay *pOverlay = pEditor->getOverlay();
+
+    switch ( nState )
+    {
+        case StateWaiting:
+        case StatePressObject:
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+            return false;
+        case StatePressHandleTopLeft:
+            nState = StateMoveHandleTopLeft;
+            [[fallthrough]];
+        case StateMoveHandleTopLeft:
+            {
+                QRect r = pObject->getGeometry();
+                r.setTopLeft( pointMove );
+                pObject->setGeometry( r );
+                pOverlay->update();
+            }
+            return true;
+        case StatePressHandleBottomRight:
+            nState = StateMoveHandleBottomRight;
+            [[fallthrough]];
+        case StateMoveHandleBottomRight:
+            {
+                QRect r = pObject->getGeometry();
+                r.setBottomRight( pointMove );
+                pObject->setGeometry( r );
+                pOverlay->update();
+            }
+            return true;
+        case StatePressHandleMove:
+            nState = StateMoveHandleMove;
+            [[fallthrough]];
+        case StateMoveHandleMove:
+            {
+                QRect r = pObject->getGeometry();
+                r.moveCenter( pointMove );
+                pObject->setGeometry( r );
+                pOverlay->update();
+            }
+            return true;
+    }
+printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+    return false;
+}
+
+bool FRForm::doMouseRelease( QMouseEvent *pEvent )
+{
+    if ( nButton != Qt::LeftButton ) return false;
+
+    bool bReturn = false;
+
+    switch ( nState )
+    {
+        case StateWaiting:
+            break;
+        case StatePressObject:
+            if ( pObject->isSelected() )
+            {
+                // cycle selection to allow layout(s) to be selected
+            }
+            else
+            {
+                slotSelectNone();
+                getSelectionManager()->setSelected( pObject );
+            }
+            break;
+        case StatePressHandleTopLeft:
+            bReturn = true;
+            break;
+        case StateMoveHandleTopLeft:
+            bReturn = true;
+            break;
+        case StatePressHandleBottomRight:
+            bReturn = true;
+            break;
+        case StateMoveHandleBottomRight:
+            bReturn = true;
+            break;
+        case StatePressHandleMove:
+            bReturn = true;
+            break;
+        case StateMoveHandleMove:
+            bReturn = true;
+            break;
+    }
+
+    nButton = Qt::NoButton;
+    pObject = nullptr;
+    pointPress = QPoint();
+    nState = StateWaiting;
+    return bReturn;
+}
+
+bool FRForm::doDragEnter( QDragEnterEvent *pEvent )
 {
     const QMimeData *pMime = pEvent->mimeData();
     QPoint point = pEvent->position().toPoint();
@@ -394,7 +531,7 @@ bool FRForm2::doDragEnter( QDragEnterEvent *pEvent )
     return false;
 }
 
-bool FRForm2::doDragMove( QDragMoveEvent *pEvent )
+bool FRForm::doDragMove( QDragMoveEvent *pEvent )
 {
     const QMimeData *pMime = pEvent->mimeData();
     QPoint point = pEvent->position().toPoint();
@@ -408,7 +545,7 @@ bool FRForm2::doDragMove( QDragMoveEvent *pEvent )
     return true;
 }
 
-bool FRForm2::doDrop( QDropEvent *pEvent )
+bool FRForm::doDrop( QDropEvent *pEvent )
 {
     const QMimeData *pMime = pEvent->mimeData();
     QPoint point = pEvent->position().toPoint();
@@ -480,9 +617,9 @@ return false;
     //
     slotSelectNone();
     if ( !p ) return false;
-    if ( p->inherits( "FRObject2Canvas" ) )
+    if ( p->inherits( "FRCanvas" ) )
     {
-        FRObject2Canvas *pObjectCanvas = (FRObject2Canvas*)p;
+        FRCanvas *pObjectCanvas = (FRCanvas*)p;
         pObjectCanvas->setPos( point );
         pObjectCanvas->setVisible( true );
     }
@@ -491,7 +628,7 @@ return false;
     return true;
 }
 
-void FRForm2::doPaintOverlay( QPainter *pPainter )
+void FRForm::doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter )
 {
     QPen pen( Qt::magenta );
     pPainter->setPen( pen );
@@ -499,30 +636,33 @@ void FRForm2::doPaintOverlay( QPainter *pPainter )
     QList<ADObject*> l = getSelectionManager()->getSelected();
     for ( ADObject *p : l )
     {
-        if ( p->inherits( "FRObject2Canvas" ) )
+        if ( p->inherits( "FRCanvas" ) )
         {
-            FRObject2Canvas *pObject = (FRObject2Canvas*)p;
-            pPainter->drawRect( pObject->getGeometry() ); 
+            FRCanvas *pObject = (FRCanvas*)p;
+            pOverlay->doPaintIndicator( pPainter, pObject->getGeometry(), FRFormEditorOverlay::IndicatorTypeRect );
+            pOverlay->doPaintHandle( pPainter, pObject->getGeometry().topLeft(), FRFormEditorOverlay::HandleTypeTopLeft );
+            pOverlay->doPaintHandle( pPainter, pObject->getGeometry().bottomRight(), FRFormEditorOverlay::HandleTypeBottomRight );
+            pOverlay->doPaintHandle( pPainter, pObject->getGeometry().center(), FRFormEditorOverlay::HandleTypeMove );
         }
     }
 }
 
-bool FRForm2::slotOpenEditor()
+bool FRForm::slotOpenEditor()
 {
     if ( pEditorWidget ) return true;
 
     // create view
-    FRForm2EditorWidget *pEditor;
-    pEditorWidget = pEditor = new FRForm2EditorWidget( this, getEditorWidgetParent() );
+    FRFormEditorWidget *pEditor;
+    pEditorWidget = pEditor = new FRFormEditorWidget( this, getEditorWidgetParent() );
 
     // load the view
     // top level children works for all but nested layouts so FRLayout::doCreateObject() should do their children
     QList<ADObject*> listChildren = getObjects( QString(), QString(), QString() );                                            
     for ( ADObject *pChild : listChildren )
     {
-        if ( pChild->inherits( "FRObject2Canvas" ) )
+        if ( pChild->inherits( "FRCanvas" ) )
         {
-            ((FRObject2Canvas *)pChild)->doCreateObject( pEditor->getCanvas() );
+            ((FRCanvas *)pChild)->doCreateObject( pEditor->getCanvas() );
         }
     }                           
 
@@ -533,7 +673,7 @@ bool FRForm2::slotOpenEditor()
     return true;
 }
 
-bool FRForm2::slotCloseEditor()
+bool FRForm::slotCloseEditor()
 {
     // no editor? nothing to do here
     if ( !pEditorWidget ) return false;
@@ -547,9 +687,9 @@ bool FRForm2::slotCloseEditor()
     QList<ADObject*> listChildren = getObjects( QString(), QString(), QString() );                                            
     for ( ADObject *pChild : listChildren )
     {
-        if ( pChild->inherits( "FRObject2Canvas" ) )
+        if ( pChild->inherits( "FRCanvas" ) )
         {
-            ((FRObject2Canvas*)pChild)->doDeleteObject();                                                                                                                                  
+            ((FRCanvas*)pChild)->doDeleteObject();                                                                                                                                  
         }
     }                           
                                                                                                            
@@ -560,17 +700,17 @@ bool FRForm2::slotCloseEditor()
     return true;
 }
 
-void FRForm2::slotSelectAll()
+void FRForm::slotSelectAll()
 {
-    pSelectionManager->doSelectAll();
+    getSelectionManager()->doSelectAll();
 }
 
-void FRForm2::slotSelectNone()
+void FRForm::slotSelectNone()
 {
-    pSelectionManager->doSelectNone();
+    getSelectionManager()->doSelectNone();
 }
 
-bool FRForm2::canDrop( const QMimeData *pMime, const QPoint &point )
+bool FRForm::canDrop( const QMimeData *pMime, const QPoint &point )
 {
     Q_UNUSED(point);
 
@@ -637,8 +777,11 @@ bool FRForm2::canDrop( const QMimeData *pMime, const QPoint &point )
     return false;
 }
 
-void FRForm2::slotChangedSelection()
+void FRForm::slotChangedSelection()
 {
+    FRFormEditorWidget *pEditor = (FRFormEditorWidget*)pEditorWidget;
+    FRFormEditorOverlay *pOverlay = pEditor->getOverlay();
+    pOverlay->update();
 }
 
 

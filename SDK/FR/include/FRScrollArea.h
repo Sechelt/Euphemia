@@ -5,7 +5,7 @@
 
 class FRForm;
 
-class FRScrollArea : public FRObject
+class FRScrollArea : public FRWidget
 {
     Q_OBJECT
 public:
@@ -13,9 +13,10 @@ public:
     explicit FRScrollArea( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRScrollArea();
 
-    virtual void setProxy( DGraphicsProxyItem *p );
+    virtual QPixmap         getIcon() override;
+    virtual QString         getFriendlyClassName() override { return tr( "Scroll Area" ); }
 
-    virtual QPixmap getIcon();
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
 
 

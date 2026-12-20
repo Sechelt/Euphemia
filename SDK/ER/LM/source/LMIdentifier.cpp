@@ -23,6 +23,7 @@ LMIdentifier::LMIdentifier( LMEntityNormal *pentity )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
+    bSelectable         = true;
     bPrimary = false;
 
 #ifdef DEBUG_DESTRUCTORS
@@ -57,6 +58,14 @@ void LMIdentifier::setPrimary( bool b )
     if ( bPrimary == b ) return;
     bPrimary = b;
     setModified();
+}
+
+ADObjectSelectionManager *LMIdentifier::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

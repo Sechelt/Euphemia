@@ -45,6 +45,7 @@ public:
     virtual void setClientCheck( const QString &s ); 
 
     // GETTERS
+    virtual ADObjectSelectionManager *  getSelectionManager();
     virtual QPixmap             getIcon();
     virtual QString             getFriendlyClassName()          { return tr( "Data Item" );         }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );

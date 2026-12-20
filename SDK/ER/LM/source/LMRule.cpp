@@ -18,6 +18,7 @@ LMRule::LMRule( LMModel *pmodel )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
+    bSelectable         = true;
     nRuleType = nRuleTypeDefinition;
 
 #ifdef DEBUG_DESTRUCTORS
@@ -44,6 +45,14 @@ LMRule::~LMRule()
 void LMRule::setName( const QString &s )
 {
     ADObject::setName( s );
+}
+
+ADObjectSelectionManager *LMRule::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

@@ -56,6 +56,7 @@ public:
     virtual void setHidden( bool b );
 
     // GETTERS
+    virtual ADObjectSelectionManager *  getSelectionManager();
     virtual QPixmap             getIcon() override;
     virtual QString             getFriendlyClassName() { return tr( "Attribute" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );

@@ -22,6 +22,7 @@ public:
     virtual void setPrimary( bool b );
 
     // GETTERS
+    virtual ADObjectSelectionManager *  getSelectionManager();
     virtual QPixmap             getIcon();
     virtual QString             getFriendlyClassName() { return tr( "Identifier" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );

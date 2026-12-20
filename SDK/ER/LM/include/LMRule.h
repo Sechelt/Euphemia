@@ -31,6 +31,7 @@ public:
     virtual void setExpressionServer( const QString &s )    { stringExpressionServer = s;   }
 
     // GETTERS
+    virtual ADObjectSelectionManager *  getSelectionManager();
     virtual QPixmap              getIcon();
     virtual QString              getFriendlyClassName() { return tr( "Rule" ); }
     virtual AWDataWidget *       getObjectWidget( QWidget *pWidgetParent = nullptr );

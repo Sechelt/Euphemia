@@ -41,6 +41,7 @@ LMDataItem::LMDataItem( LMModel *pmodel )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
+    bSelectable         = true;
     bForceUpperCase     = false;
     bForceLowerCase     = false;
     bRestrictModify     = false;
@@ -230,6 +231,14 @@ void LMDataItem::setClientCheck( const QString &s )
     if ( stringClientCheck == s ) return;
     stringClientCheck = s;
     setModified();
+}
+
+ADObjectSelectionManager *LMDataItem::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

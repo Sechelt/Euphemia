@@ -30,6 +30,7 @@ LMAttribute::LMAttribute( LMEntityBase *pentity )
     // or it being set externally using setDataItem.
     pDataItem       = nullptr;
 
+    bSelectable         = true;
     bIdentifier     = false;
     bMandatory      = false;
     bHidden         = false;
@@ -208,6 +209,14 @@ void LMAttribute::setServerCheck( const QString &s )
 void LMAttribute::setClientCheck( const QString &s )
 {
     if ( pDataItem ) pDataItem->setClientCheck( s );           
+}
+
+ADObjectSelectionManager *LMAttribute::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

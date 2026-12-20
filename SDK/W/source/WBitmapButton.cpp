@@ -8,22 +8,29 @@
  */
 
 #include "LibInfo.h"
+
+#include <CBD.h>
+
 #include "WBitmapButton.h"
 
 WBitmapButton::WBitmapButton( const QPixmap &pm, QWidget *pParent )
     : QWidget( pParent )
 {
     pixmap = pm;
+
+    setMaximumSize( QSize( 48, 48 ) );
 }
 
 WBitmapButton::~WBitmapButton()
 {
 }
 
-void WBitmapButton::setPixmap( const QPixmap &pm  )
+void WBitmapButton::setPixmap( const QPixmap &t  )
 {
-    pixmap = pm;
+    if ( CBD::isPixmapEqual( t, pixmap ) ) return;
+    pixmap = t;
     update();
+    emit signalChanged( pixmap );
 }
 
 void WBitmapButton::paintEvent( QPaintEvent *pEvent )
@@ -31,14 +38,24 @@ void WBitmapButton::paintEvent( QPaintEvent *pEvent )
     Q_UNUSED(pEvent);
 
     QPainter painter( this );
-
-    if ( pixmap.isNull() ) painter.drawText( QPoint( width() / 2, height() / 2), tr("Double Click\nTo Select Image") );
-    else painter.drawPixmap( QPoint( 0, 0 ), pixmap.scaled( width(), height() ) );
+    if ( !pixmap.isNull() )
+        painter.drawPixmap( QPoint( 0, 0 ), pixmap.scaled( width(), height() ) );
+    painter.drawRoundedRect( QRect( 1, 1, width() - 1, height() - 1 ), 4, 4 );
 }
 
 void WBitmapButton::mouseDoubleClickEvent( QMouseEvent *pEvent )
 {
     Q_UNUSED(pEvent);
+
+    if ( !pixmap.isNull() )
+    {
+        QMessageBox::StandardButton nReply = QMessageBox::question( this, tr("Pixmap"), tr("Clear pixmap?"), QMessageBox::Yes | QMessageBox::No );
+        if ( nReply == QMessageBox::Yes ) 
+        {
+            setPixmap( QPixmap() );
+            return;
+        } 
+    }
 
     QFileDialog fileDialog( nullptr );
     fileDialog.setAcceptMode( QFileDialog::AcceptOpen );
@@ -53,7 +70,5 @@ void WBitmapButton::mouseDoubleClickEvent( QMouseEvent *pEvent )
     if ( !b ) return;
 
     setPixmap( pixmap );
-
-    emit signalChanged( pixmap );
 }
 

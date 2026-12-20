@@ -28,6 +28,7 @@ public:
 
     void setName( int nIndex, const QString &stringName );
     void addWidget( const QString &stringName, QWidget *pWidget );
+    void insertWidget( int nIndex, const QString &stringName, QWidget *pWidget );
     void removeWidget( const QString &stringName );
     void removeWidget( QWidget *pWidget );
     void removeWidget( int nIndex );

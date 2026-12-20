@@ -19,6 +19,9 @@ FRObject::~FRObject()
 AWDataWidget *FRObject::getObjectWidget( QWidget *pWidgetParent )
 {
     AWDataWidget *p = AWObject::getObjectWidget( pWidgetParent );
+
+    p->removeByClass( "AWFactoryWidget" );
+
     return p;
 }
 

@@ -12,8 +12,6 @@
 
 #include "W.h"
 
-#include "W.h"
-
 class WTextHAlignComboBox : public QComboBox
 {
     Q_OBJECT

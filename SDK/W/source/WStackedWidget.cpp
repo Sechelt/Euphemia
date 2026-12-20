@@ -45,6 +45,23 @@ void WStackedWidget::addWidget( const QString &stringName, QWidget *pWidget )
     pComboBox->addItem( stringName );
 }
 
+void WStackedWidget::insertWidget( int nIndex, const QString &stringName, QWidget *pWidget )
+{
+    // scroll bars may be needed so...
+    QScrollArea *pScroll = new QScrollArea();
+    pScroll->setWidgetResizable( true );
+    pScroll->setWidget( pWidget ); // auto reparented
+
+    // we use this to xref pWidget and pScroll... 
+    vectorWidgets.insert( nIndex, pWidget );
+
+    //
+    pStackedWidget->insertWidget( nIndex, pScroll ); // auto reparented
+
+    // will trigger a call to slotIndex
+    pComboBox->insertItem( nIndex, stringName );
+}
+
 // AWPropWidget's are manipulated using this
 void WStackedWidget::removeWidget( const QString &stringName )
 {

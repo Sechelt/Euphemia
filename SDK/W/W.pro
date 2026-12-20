@@ -74,6 +74,7 @@ HEADERS	+= \
         include/WSvgButton.h \
         include/WTabDialog.h \
         include/WText.h \
+        include/WTextAlignWidget.h \
         include/WTextVAlignComboBox.h \
         include/WTextHAlignComboBox.h \
         include/WValueListWidget.h \
@@ -130,6 +131,7 @@ SOURCES	+= \
         source/WSvgButton.cpp \
         source/WTabDialog.cpp \
         source/WText.cpp \
+        source/WTextAlignWidget.cpp \
         source/WTextVAlignComboBox.cpp \
         source/WTextHAlignComboBox.cpp \
         source/WValueListWidget.cpp \

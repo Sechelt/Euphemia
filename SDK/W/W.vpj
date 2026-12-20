@@ -105,6 +105,7 @@
             <F N="source/WSvgButton.cpp"/>
             <F N="source/WTabDialog.cpp"/>
             <F N="source/WText.cpp"/>
+            <F N="source/WTextAlignWidget.cpp"/>
             <F N="source/WTextHAlignComboBox.cpp"/>
             <F N="source/WTextVAlignComboBox.cpp"/>
             <F N="source/WValueListWidget.cpp"/>
@@ -165,6 +166,7 @@
             <F N="include/WSvgButton.h"/>
             <F N="include/WTabDialog.h"/>
             <F N="include/WText.h"/>
+            <F N="include/WTextAlignWidget.h"/>
             <F N="include/WTextHAlignComboBox.h"/>
             <F N="include/WTextVAlignComboBox.h"/>
             <F N="include/WValueListWidget.h"/>

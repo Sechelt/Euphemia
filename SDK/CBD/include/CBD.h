@@ -120,6 +120,13 @@ namespace CBD
         return (luminance > 0.5) ? QColor(Qt::black) : QColor(Qt::white);
     }
 
+    [[maybe_unused]]
+    static bool isPixmapEqual( const QPixmap &p1, const QPixmap &p2 )
+    {
+        if ( p1.cacheKey() == p2.cacheKey() ) return true;
+        if ( p1.size() != p2.size() || p1.devicePixelRatio() != p2.devicePixelRatio() ) return false;
+        return p1.toImage() == p2.toImage();
+    }
 };
 
 #endif

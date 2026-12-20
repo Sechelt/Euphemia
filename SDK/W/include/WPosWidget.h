@@ -41,5 +41,29 @@ protected slots:
     void slotChanged();
 };
 
+class WPosWidgetInt : public QWidget
+{
+    Q_OBJECT
+public:
+    WPosWidgetInt( const QPoint &pointPos, QWidget *pParent, bool bToolBar = false );
+
+    void setValue( const QPoint &pointPos );
+
+    QPoint getValue();
+
+signals:
+    void signalChanged( const QPoint &pointPos );
+
+public slots:
+    void slotValue( const QPoint &pointPos );
+
+protected:
+    QSpinBox *pSpinBoxX;
+    QSpinBox *pSpinBoxY;
+
+protected slots:
+    void slotChanged();
+};
+
 #endif 
 

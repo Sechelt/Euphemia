@@ -1,9 +1,7 @@
 #ifndef H_FRPushButton
 #define H_FRPushButton
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRPushButton : public FRWidget
 {

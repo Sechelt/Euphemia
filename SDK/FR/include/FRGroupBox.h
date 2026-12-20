@@ -1,9 +1,7 @@
 #ifndef H_FRGroupBox
 #define H_FRGroupBox
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRGroupBox : public FRWidget
 {

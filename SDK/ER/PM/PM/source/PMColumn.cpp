@@ -40,6 +40,7 @@ PMColumn::PMColumn( PMTableBase *pParent )
 
     vectorParams.resize( 10 ); // 3x more than needed should be enough
 
+    bSelectable         = true;
     bForceUpperCase     = false;
     bForceLowerCase     = false;
     bRestrictModify     = false;
@@ -233,6 +234,14 @@ void PMColumn::setClientCheck( const QString &s )
     if ( stringClientCheck == s ) return;
     stringClientCheck = s;
     setModified();
+}
+
+ADObjectSelectionManager *PMColumn::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

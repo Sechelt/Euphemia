@@ -1,9 +1,7 @@
 #ifndef H_FRTableWidget
 #define H_FRTableWidget
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRTableWidget : public FRWidget
 {

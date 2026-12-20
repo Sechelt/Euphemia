@@ -1,9 +1,7 @@
 #ifndef H_FRProgressBar
 #define H_FRProgressBar
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRProgressBar : public FRWidget
 {

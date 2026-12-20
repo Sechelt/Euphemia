@@ -1,9 +1,7 @@
 #ifndef H_FRLineEdit
 #define H_FRLineEdit
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRLineEdit : public FRWidget
 {

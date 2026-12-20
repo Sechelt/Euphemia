@@ -655,15 +655,12 @@ void FRForm::doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter )
 {
     QPen pen( Qt::magenta );
     pPainter->setPen( pen );
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );    
         
     QList<ADObject*> l = getSelectionManager()->getSelected();
     for ( ADObject *p : l )
     {
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
         if ( p->inherits( "FRCanvas" ) )
         {
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
             FRCanvas *pObject = (FRCanvas*)p;
             pOverlay->doPaintIndicator( pPainter, pObject->getGeometry(), FRFormEditorOverlay::IndicatorTypeRect );
             pOverlay->doPaintHandle( pPainter, pObject->getGeometry().topLeft(), FRFormEditorOverlay::HandleTypeTopLeft );

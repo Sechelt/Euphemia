@@ -1,9 +1,7 @@
 #ifndef H_FRHorizontalSlider
 #define H_FRHorizontalSlider
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRHorizontalSlider : public FRWidget
 {

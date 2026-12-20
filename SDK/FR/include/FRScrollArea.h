@@ -1,9 +1,7 @@
 #ifndef H_FRScrollArea
 #define H_FRScrollArea
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRScrollArea : public FRWidget
 {

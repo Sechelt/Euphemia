@@ -1,9 +1,7 @@
 #ifndef H_FRDialogButtonBox
 #define H_FRDialogButtonBox
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRDialogButtonBox : public FRWidget
 {

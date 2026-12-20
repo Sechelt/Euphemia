@@ -13,7 +13,9 @@
 #include "W.h"
 
 class WPosWidget;
+class WPosWidgetInt;
 class WSizeWidgetDouble;
+class WSizeWidgetInt;
 
 class WGeometryWidget : public QWidget
 {
@@ -38,6 +40,31 @@ public slots:
 protected:
     WPosWidget *  pPosWidget;
     WSizeWidgetDouble * pSizeWidget;
+};
+
+class WGeometryWidgetInt : public QWidget
+{
+    Q_OBJECT
+public:
+    WGeometryWidgetInt( const QRect &, QWidget *pParent, bool bToolBar = false );
+
+    void setGeometry( const QRect &r );
+
+    QRect getGeometry();
+
+signals:
+    void signalChangedGeometry( const QRect &r );
+
+public slots:
+    void slotGeometry( const QRect &r );
+
+protected:
+    WPosWidgetInt *     pPosWidget;
+    WSizeWidgetInt *    pSizeWidget;
+
+protected slots:
+    virtual void slotChangedPos( const QPoint &pointPos );
+    virtual void slotChangedSize( const QSize &size );
 };
 
 #endif 

@@ -16,6 +16,8 @@ class WSizeHintWidget;
 class WMarginsWidget;
 class WStretchWidget;
 class WSizeConstraintsWidget;
+class WSizeConstraintsWidgetInt;
+class WSizeIncrementWidgetInt;
 
 class WLayoutWidget : public QWidget
 {
@@ -51,6 +53,44 @@ protected:
     WMarginsWidget *        pMarginsWidget;
     WSizeConstraintsWidget *pSizeConstraintsWidget;
     WStretchWidget *        pStretchWidget;
+};
+
+class WLayoutWidgetInt : public QWidget
+{
+    Q_OBJECT
+public:
+    WLayoutWidgetInt( QWidget *pParent, bool bToolBar = false );
+
+    void setSizePolicy( const QSizePolicy & );
+    void setSizeConstraints( const QSize &sizeMinimum, const QSize &sizeMaximum );
+    void setSizeIncrement( const QSize &size );
+    void setMargins( const QMargins &m );
+
+    QSizePolicy getSizePolicy();
+    QSize       getSizeConstraintMinimum();
+    QSize       getSizeConstraintMaximum();
+    QSize       getSizeIncrement();
+    QMargins    getMargins();
+
+signals:
+    void signalChangedSizePolicy( const QSizePolicy & );
+    void signalChangedSizeConstraints( const QSize &sizeMinimum, const QSize &sizeMaximum );
+    void signalChangedSizeIncrement( const QSize &size );
+    void signalChangedMargins( const QMargins &m );
+
+public slots:
+    void slotSizePolicy( const QSizePolicy & );
+    void slotSizeConstraints( const QSize &sizeMinimum, const QSize &sizeMaximum );
+    void slotSizeIncrement( const QSize &size );
+    void slotMargins( const QMargins &m );
+
+protected:
+    // no editor for QSizePolicy at the moment
+    QSizePolicy sizePolicy;
+    //
+    WSizeConstraintsWidgetInt * pSizeConstraintsWidget;
+    WSizeIncrementWidgetInt *   pSizeIncrementWidget;
+    WMarginsWidget *            pMarginsWidget;
 };
 
 #endif 

@@ -1,9 +1,7 @@
 #ifndef H_FRTreeWidget
 #define H_FRTreeWidget
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRTreeWidget : public FRWidget
 {

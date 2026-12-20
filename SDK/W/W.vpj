@@ -97,6 +97,7 @@
             <F N="source/WSizeConstraintsWidget.cpp"/>
             <F N="source/WSizeDialog.cpp"/>
             <F N="source/WSizeHintWidget.cpp"/>
+            <F N="source/WSizeIncrementWidget.cpp"/>
             <F N="source/WSizeWidget.cpp"/>
             <F N="source/WSplash.cpp"/>
             <F N="source/WStackedWidget.cpp"/>
@@ -156,6 +157,7 @@
             <F N="include/WSizeConstraintsWidget.h"/>
             <F N="include/WSizeDialog.h"/>
             <F N="include/WSizeHintWidget.h"/>
+            <F N="include/WSizeIncrementWidget.h"/>
             <F N="include/WSizeWidget.h"/>
             <F N="include/WSplash.h"/>
             <F N="include/WStackedWidget.h"/>

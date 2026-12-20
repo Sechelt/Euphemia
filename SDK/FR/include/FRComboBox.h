@@ -1,9 +1,7 @@
 #ifndef H_FRComboBox
 #define H_FRComboBox
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRComboBox : public FRWidget
 {

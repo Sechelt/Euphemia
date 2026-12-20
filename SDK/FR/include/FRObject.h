@@ -79,58 +79,6 @@ protected:
     QObject *   pObject = nullptr;          /*!< the object on the canvas when editing ie QWidget or QLayout                                */
 };
 
-// base for objects which are widgets
-class FRWidget : public FRCanvas
-{
-    Q_OBJECT
-public:
-
-    explicit FRWidget( FRForm *pForm, const QString &stringName = QString() );
-    virtual ~FRWidget();
-
-    virtual void setVisible( bool ) override;
-    virtual void setGeometry( const QRect &r ) override;
-    virtual void setSizePolicy( const QSizePolicy &sizePolicy );
-    virtual void setSizeConstraints( const QSize &sizeMin, const QSize &sizeMax );
-    virtual void setSizeIncrement( const QSize & );
-    virtual void setMargins( const QMargins & );
-
-    virtual QString     getFriendlyClassName() override { return tr( "Widget" ); }
-    virtual QSizePolicy getSizePolicy()     { return sizePolicy;   }
-    virtual QSize       getSizeMinimum()    { return sizeMinimum;   }
-    virtual QSize       getSizeMaximum()    { return sizeMaximum;   }
-    virtual QSize       getSizeIncrement()  { return sizeIncrement; }
-    virtual QMargins    getMargins()        { return margins;       }
-
-    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
-    virtual bool doLoad( QDomElement *pdomElem ) override;
-
-signals:
-    void signalChangedGeometry( const QRect & );
-    void signalChangedSizePolicy( const QSizePolicy &sizePolicy );
-    void signalChangedSizeConstraints( const QSize &, const QSize & );
-    void signalChangedSizeIncrement( const QSize & );
-    void signalChangedMargins( const QMargins & );
-
-public slots:
-    virtual void slotGeometry( const QRect &r ) override;
-    virtual void slotSizePolicy( const QSizePolicy &sizePolicy );
-    virtual void slotSizeConstraints( const QSize &, const QSize & );
-    virtual void slotSizeIncrement( const QSize & );
-    virtual void slotMargins( const QMargins & );
-
-protected:
-    bool        bSizeConstraintsNull = true;    // we try to init with widget defaults when widget created
-    QSizePolicy sizePolicy;                     //
-    QSize       sizeMinimum;                    // minimum width/height 
-    QSize       sizeMaximum;                    // maximum width/height
-    QSize       sizeIncrement;                  // step size
-    QMargins    margins;                        // space around our content
-
-    virtual void doPostCreateObject( FRFormEditorCanvas *pParent );
-    virtual bool eventFilter( QObject *pObject, QEvent *pEvent ) override;
-};
-
 #endif
 
 

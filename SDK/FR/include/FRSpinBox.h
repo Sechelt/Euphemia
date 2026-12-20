@@ -1,9 +1,7 @@
 #ifndef H_FRSpinBox
 #define H_FRSpinBox
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRSpinBox : public FRWidget
 {

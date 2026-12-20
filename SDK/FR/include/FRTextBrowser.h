@@ -1,9 +1,7 @@
 #ifndef H_FRTextBrowser
 #define H_FRTextBrowser
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRTextBrowser : public FRWidget
 {

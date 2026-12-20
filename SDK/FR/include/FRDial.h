@@ -1,9 +1,7 @@
 #ifndef H_FRDial
 #define H_FRDial
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRDial : public FRWidget
 {

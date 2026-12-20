@@ -24,7 +24,8 @@ PMKey::PMKey( PMTableNormal *pParent )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, className(), this );
 #endif
 
-    bPrimary = false;
+    bSelectable = true;
+    bPrimary    = false;
 
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] CONSTRUCT END: %s %p", __FILE__, __LINE__, className(), this );
@@ -47,6 +48,14 @@ void PMKey::setPrimary( bool b )
     if ( b == bPrimary ) return;
     bPrimary = b;
     setModified();
+}
+
+ADObjectSelectionManager *PMKey::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 QPixmap PMKey::getIcon()

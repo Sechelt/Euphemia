@@ -15,7 +15,8 @@ PMIndex::PMIndex( PMTableBase *pParent )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, className(), this );
 #endif
 
-    bUnique = false;
+    bSelectable = true;
+    bUnique     = false;
 
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] CONSTRUCT END: %s %p", __FILE__, __LINE__, className(), this );
@@ -31,6 +32,14 @@ PMIndex::~PMIndex()
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] DESTRUCT END: %s %p", __FILE__, __LINE__, className(), this );
 #endif
+}
+
+ADObjectSelectionManager *PMIndex::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 QPixmap PMIndex::getIcon()

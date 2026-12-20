@@ -71,7 +71,8 @@ HEADERS += \
         include/FRToolButton.h \
         include/FRTreeWidget.h \
         include/FRVerticalScrollBar.h \
-        include/FRVerticalSlider.h
+        include/FRVerticalSlider.h \
+        include/FRWidget.h
 
 SOURCES += \
         source/FRCalendarWidget.cpp \
@@ -119,4 +120,6 @@ SOURCES += \
         source/FRToolButton.cpp \
         source/FRTreeWidget.cpp \
         source/FRVerticalScrollBar.cpp \
-        source/FRVerticalSlider.cpp
+        source/FRVerticalSlider.cpp \
+        source/FRWidget.cpp
+

@@ -66,6 +66,7 @@ HEADERS	+= \
         include/WSizeConstraintsWidget.h \
         include/WSizeDialog.h \
         include/WSizeHintWidget.h \
+        include/WSizeIncrementWidget.h \
         include/WSizeWidget.h \
         include/WSplash.h \
         include/WStackedWidget.h \
@@ -121,6 +122,7 @@ SOURCES	+= \
         source/WSizeConstraintsWidget.cpp \
         source/WSizeDialog.cpp \
         source/WSizeHintWidget.cpp \
+        source/WSizeIncrementWidget.cpp \
         source/WSizeWidget.cpp \
         source/WSplash.cpp \
         source/WStackedWidget.cpp \

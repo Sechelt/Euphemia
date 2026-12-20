@@ -18,7 +18,8 @@ PMRule::PMRule( PMModel *pParent )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
-    nRuleType = RuleTypeDefinition;
+    bSelectable = true;
+    nRuleType   = RuleTypeDefinition;
 
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] CONSTRUCT END: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
@@ -55,6 +56,14 @@ void PMRule::setExpressionServer( const QString &s )
     if ( s == stringExpressionServer ) return;
     stringExpressionServer = s;
     setModified();
+}
+
+ADObjectSelectionManager *PMRule::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 QPixmap PMRule::getIcon()

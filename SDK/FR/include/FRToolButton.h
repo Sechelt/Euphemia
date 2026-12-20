@@ -1,9 +1,7 @@
 #ifndef H_FRToolButton
 #define H_FRToolButton
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRToolButton : public FRWidget
 {

@@ -564,6 +564,8 @@ void SAMainWindow::doConnectEditorDiagram( AWEditorWidget *p )
     pWidgetStackClasses->setEnabled( true );
     pWidgetStackPanners->setEnabled( true );
 
+return;
+
     // connect any selected object
     if ( pDiagram->isSelected() )
     {
@@ -593,10 +595,6 @@ void SAMainWindow::doDisconnectEditorDiagram()
 {
     Q_ASSERT(pEditorWidget);
 
-    // disconnect any selected object
-    if ( pObject ) doDisconnectObject();
-    else doDisconnectProperties();
-
     //
     // DDiagram *pDiagram = (DDiagram *)pEditorWidget->getObject();
 
@@ -607,10 +605,15 @@ void SAMainWindow::doDisconnectEditorDiagram()
     pEditorWidget = nullptr;
 }
 
-void SAMainWindow::doConnectObject( DObject *p )
+void SAMainWindow::doConnectObject( AWObject *p )
 {
+    Q_ASSERT( !pObject );
     pObject = p;
-    doConnectProperties( pObject->getPropWidget() );
+    AWPropWidget *pPropWidget = pObject->getPropWidget();
+    if ( pPropWidget )
+    {
+        doConnectProperties( pPropWidget );
+    }
 }
 
 void SAMainWindow::doDisconnectObject()
@@ -1010,7 +1013,9 @@ void SAMainWindow::slotModified()
  * - connected to last selected object to get notification, from object, that the pen color was changed 
  *  
  * This is important as it allows multiple controls to change an object while keeping all synchronized.
- *  
+ * 
+ * \sa slotEditorFocused
+ * 
  * \note It is possible to do this just using signalModified but doing so will lead to a significant hit on efficiency. 
  *  
  * \author pharvey (2/6/20)
@@ -1022,21 +1027,11 @@ void SAMainWindow::slotSelected( ADObject *p, bool b )
 {
     Q_ASSERT( pFile );
 
-    // disconnect object (or diagram)
     if ( pObject ) doDisconnectObject();
-    else doDisconnectProperties();
-
-    // connect object (or diagram)
-    if ( b && p->inherits( "DObject" ) ) 
+    if ( !b ) return;
+    if ( p->inherits( "AWObject" ) ) 
     {
-        doConnectObject( (DObject*)p );
-    }
-    else
-    {
-        AWEditorWidget *pEditorWidget = (AWEditorWidget*)pCentralWidget->currentWidget();
-        if ( !pEditorWidget ) return;
-        AWObject *pObject = pEditorWidget->getObject();
-        doConnectProperties( pObject->getPropWidget() );
+        doConnectObject( (AWObject*)p );
     }
 }
 

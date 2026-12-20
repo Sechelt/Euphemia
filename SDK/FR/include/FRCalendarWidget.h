@@ -1,9 +1,7 @@
 #ifndef H_FRCalendarWidget
 #define H_FRCalendarWidget
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRCalendarWidget : public FRWidget
 {

@@ -1,9 +1,7 @@
 #ifndef H_FRRadioButton
 #define H_FRRadioButton
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRRadioButton : public FRWidget
 {

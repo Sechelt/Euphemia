@@ -19,6 +19,7 @@ public:
     virtual void setUnique( bool bUnique ) { this->bUnique = bUnique;  }
 
     // GETTERS
+    virtual ADObjectSelectionManager* getSelectionManager();
     virtual QPixmap             getIcon();
     virtual QString             getFriendlyClassName() { return tr( "Index" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );

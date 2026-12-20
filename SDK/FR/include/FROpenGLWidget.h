@@ -3,9 +3,7 @@
 
 #include <QOpenGLWidget>
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FROpenGLWidget : public FRWidget
 {

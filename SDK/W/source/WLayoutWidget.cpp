@@ -15,6 +15,7 @@
 #include "WMarginsWidget.h"
 #include "WSizeConstraintsWidget.h"
 #include "WStretchWidget.h"
+#include "WSizeIncrementWidget.h"
 
 WLayoutWidget::WLayoutWidget( QWidget *pParent, bool bToolBar )
     : QWidget( pParent )
@@ -127,5 +128,110 @@ void WLayoutWidget::slotStretch( const QSizeF &sizeStretch )
 {
     setStretch( sizeStretch );
 }
+
+/******************************************************************************************
+ *
+ ******************************************************************************************/
+WLayoutWidgetInt::WLayoutWidgetInt( QWidget *pParent, bool bToolBar )
+    : QWidget( pParent )
+{
+    QLayout *pLayoutTop;
+
+    if ( bToolBar )
+    { 
+        QHBoxLayout *p = new QHBoxLayout( this );
+        pLayoutTop = p;
+    }
+    else
+    {
+        QVBoxLayout *p = new QVBoxLayout( this );
+        pLayoutTop = p;
+    }
+printf( "[PAH][%s][%s][%d] TODO: Create edit widget for QSizePolicy\n", __FILE__, __FUNCTION__, __LINE__ );
+    // constraints
+    {
+        QGroupBox *     pGroupBox    = new QGroupBox( tr("Size Constraints"), this );
+        QVBoxLayout *   pLayout      = new QVBoxLayout( pGroupBox );
+
+        pSizeConstraintsWidget = new WSizeConstraintsWidgetInt( QSize(), QSize(), pGroupBox );
+        pLayout->addWidget( pSizeConstraintsWidget );
+
+        pLayoutTop->addWidget( pGroupBox );
+
+        connect( pSizeConstraintsWidget, SIGNAL(signalChanged(const QSize &,const QSize &)), SIGNAL(signalChangedSizeConstraints(const QSize &,const QSize &)) );
+    }
+    // increment
+    {
+        QGroupBox *     pGroupBox    = new QGroupBox( tr("Size Increment"), this );
+        QVBoxLayout *   pLayout      = new QVBoxLayout( pGroupBox );
+
+        pSizeIncrementWidget = new WSizeIncrementWidgetInt( QSize(), pGroupBox );
+        pLayout->addWidget( pSizeIncrementWidget );
+
+        pLayoutTop->addWidget( pGroupBox );
+
+        connect( pSizeIncrementWidget, SIGNAL(signalChanged(const QSize &)), SIGNAL(signalChangedSizeIncrement(const QSize &)) );
+    }
+    // margins
+    {
+        QGroupBox *     pGroupBox    = new QGroupBox( tr("Margins"), this );
+        QVBoxLayout *   pLayout      = new QVBoxLayout( pGroupBox );
+
+        pMarginsWidget = new WMarginsWidget( QMargins(), pGroupBox );
+        pLayout->addWidget( pMarginsWidget );
+
+        pLayoutTop->addWidget( pGroupBox );
+
+        connect( pMarginsWidget, SIGNAL(signalChanged(const QMargins &)), SIGNAL(signalChangedMargins(const QMargins &)) );
+    }
+}
+
+void WLayoutWidgetInt::setSizePolicy( const QSizePolicy &t )
+{
+    sizePolicy = t;
+}
+
+void WLayoutWidgetInt::setSizeConstraints( const QSize &sizeMinimum, const QSize &sizeMaximum )
+{
+    pSizeConstraintsWidget->setMinimum( sizeMinimum );
+    pSizeConstraintsWidget->setMaximum( sizeMaximum );
+}
+
+void WLayoutWidgetInt::setSizeIncrement( const QSize &size )
+{
+    pSizeIncrementWidget->setValue( size );
+}
+
+void WLayoutWidgetInt::setMargins( const QMargins &m )
+{
+    pMarginsWidget->setValue( m );
+}
+
+QSizePolicy WLayoutWidgetInt::getSizePolicy()             { return sizePolicy;            }
+QSize       WLayoutWidgetInt::getSizeConstraintMinimum()  { return pSizeConstraintsWidget->getMinimum();  }
+QSize       WLayoutWidgetInt::getSizeConstraintMaximum()  { return pSizeConstraintsWidget->getMaximum();  }
+QSize       WLayoutWidgetInt::getSizeIncrement()          { return pSizeIncrementWidget->getValue();      }
+QMargins    WLayoutWidgetInt::getMargins()                { return pMarginsWidget->getValue();            }
+
+void WLayoutWidgetInt::slotSizePolicy( const QSizePolicy &t )
+{
+    setSizePolicy( t );
+}
+
+void WLayoutWidgetInt::slotSizeConstraints( const QSize &sizeMinimum, const QSize &sizeMaximum )
+{
+    setSizeConstraints( sizeMinimum, sizeMaximum );
+}
+
+void WLayoutWidgetInt::slotSizeIncrement( const QSize &size )
+{
+    setSizeIncrement( size );
+}
+
+void WLayoutWidgetInt::slotMargins( const QMargins &m )
+{
+    setMargins( m );
+}
+
 
 

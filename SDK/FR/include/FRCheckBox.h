@@ -1,9 +1,7 @@
 #ifndef H_FRCheckBox
 #define H_FRCheckBox
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRCheckBox : public FRWidget
 {

@@ -1,9 +1,7 @@
 #ifndef H_FRStackedWidget
 #define H_FRStackedWidget
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRStackedWidget : public FRWidget
 {

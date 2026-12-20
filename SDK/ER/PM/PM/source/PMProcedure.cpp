@@ -21,6 +21,8 @@ PMProcedure::PMProcedure( PMModel *pmodel )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
+    bSelectable = true;
+
 #ifdef DEBUG_DESTRUCTORS
     qDebug( "[PAH][%s][%d] CONSTRUCT END: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
@@ -42,6 +44,14 @@ void PMProcedure::setDef( const QString &s )
     if ( s == stringDef ) return;
     stringDef = s;
     setModified();
+}
+
+ADObjectSelectionManager *PMProcedure::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 QPixmap PMProcedure::getIcon()

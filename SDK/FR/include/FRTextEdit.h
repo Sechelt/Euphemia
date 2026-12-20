@@ -1,9 +1,7 @@
 #ifndef H_FRTextEdit
 #define H_FRTextEdit
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRTextEdit : public FRWidget
 {

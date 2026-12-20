@@ -100,6 +100,7 @@
             <F N="include/FRTreeWidget.h"/>
             <F N="include/FRVerticalScrollBar.h"/>
             <F N="include/FRVerticalSlider.h"/>
+            <F N="include/FRWidget.h"/>
         </Folder>
         <Folder
             Name="Source Files"
@@ -151,6 +152,7 @@
             <F N="source/FRTreeWidget.cpp"/>
             <F N="source/FRVerticalScrollBar.cpp"/>
             <F N="source/FRVerticalSlider.cpp"/>
+            <F N="source/FRWidget.cpp"/>
             <F N="source/LibInfo.h"/>
         </Folder>
         <Folder

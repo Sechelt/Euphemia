@@ -58,6 +58,7 @@
 DDiagram::DDiagram( ADObject *pParent, const QString &stringName )
     : AWObject( pParent, stringName ), ADDocument( this )
 {
+    bSelectable = true;
     bCanCreateEditor = true;
 
     // meta for object factory (getObject())

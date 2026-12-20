@@ -1,9 +1,7 @@
 #ifndef H_FRHorizontalScrollBar
 #define H_FRHorizontalScrollBar
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRHorizontalScrollBar : public FRWidget
 {

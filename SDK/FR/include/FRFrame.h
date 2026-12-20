@@ -1,9 +1,7 @@
 #ifndef H_FRFrame
 #define H_FRFrame
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRFrame : public FRWidget
 {

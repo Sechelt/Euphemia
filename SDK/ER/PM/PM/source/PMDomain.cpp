@@ -26,6 +26,7 @@ PMDomain::PMDomain( PMModel *pmodel )
     qDebug( "[PAH][%s][%d] CONSTRUCT BEGIN: %s %p", __FILE__, __LINE__, metaObject()->className(), this );
 #endif
 
+    bSelectable         = true;
     bForceUpperCase     = false;
     bForceLowerCase     = false;
     bRestrictModify     = false;
@@ -194,6 +195,14 @@ void PMDomain::setClientCheck( const QString &s )
     if ( stringClientCheck == s ) return;
     stringClientCheck = s;
     setModified();
+}
+
+ADObjectSelectionManager *PMDomain::getSelectionManager()
+{
+    DDiagram *pDiagram = (DDiagram*)getParent( "DDiagram" );
+    Q_ASSERT( pDiagram );
+
+    return pDiagram->getSelectionManager();
 }
 
 /*!

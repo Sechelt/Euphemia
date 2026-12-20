@@ -1,9 +1,7 @@
 #ifndef H_FRDateTimeEdit
 #define H_FRDateTimeEdit
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRDateTimeEdit : public FRWidget
 {

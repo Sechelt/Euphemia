@@ -63,5 +63,35 @@ protected slots:
     void slotChanged();
 };
 
+class WSizeConstraintsWidgetInt : public QWidget
+{
+    Q_OBJECT
+public:
+    WSizeConstraintsWidgetInt( const QSize &sizeMinimum, const QSize &sizeMaximum, QWidget *pParent, bool bToolBar = false );
+
+    void setValue( const QSize &sizeMinimum, const QSize &sizeMaximum );
+    void setMinimum( const QSize &size );
+    void setMaximum( const QSize &size );
+
+    QSize getMinimum() { return QSize( pSpinBoxMinWidth->value(), pSpinBoxMinHeight->value() ); }
+    QSize getMaximum() { return QSize( pSpinBoxMaxWidth->value(), pSpinBoxMaxHeight->value() ); }
+
+signals:
+    void signalChanged( const QSize &sizeMinimum, const QSize &sizeMaximum );
+
+public slots:
+    void slotValue( const QSize &sizeMinimum, const QSize &sizeMaximum );
+
+protected:
+    QSpinBox *pSpinBoxMinWidth;
+    QSpinBox *pSpinBoxMinHeight;
+
+    QSpinBox *pSpinBoxMaxWidth;
+    QSpinBox *pSpinBoxMaxHeight;
+
+protected slots:
+    void slotChanged();
+};
+
 #endif 
 

@@ -1,9 +1,7 @@
 #ifndef H_FRTabWidget
 #define H_FRTabWidget
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRTabWidget : public FRWidget
 {

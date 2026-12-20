@@ -330,8 +330,8 @@ signals:
     void signalModified( ADObject *p );                         // signals parent that we were modified - parent may echo up - or not (ie in the case of \sa AWFile)
     void signalModified();                                      // signals that we have - changed used by \sa AWTreeWidget and others
     void signalState();                                         // signals that we have - changed used by \sa AWTreeWidget and others
-    void signalSelected( ADObject *, bool );                    // echo'd up the object hierarchy whenever a ADObject is selected or unselected
-    void signalSelected( bool );                                // same as above but NOT echo'd up the object hierarchy
+    void signalSelected( ADObject *, bool bSelected );          // echo'd up the object hierarchy whenever a ADObject is selected or unselected
+    void signalSelected( bool bSelected );                      // same as above but NOT echo'd up the object hierarchy
     void signalDeleted( ADObject *pParent, ADObject *pChild );  // echo'd up the object hierarchy whenever a pChild has been deleted (as in DO NOT dereference pChild)
     void signalDeleted( ADObject *pChild );                     // similar to above but NOT echo'd up and sent just *before* it is to be deleted
     void signalOutput( ADEventOutput *pEvent );                 // messages for an output window (some messages should be caught at root for proper nav back to source)

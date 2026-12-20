@@ -88,4 +88,76 @@ void WGeometryWidget::slotSize( const QSizeF &size )
     setSize( size );
 }
 
+/******************************************************************************************
+ *
+ ******************************************************************************************/
+WGeometryWidgetInt::WGeometryWidgetInt( const QRect &r, QWidget *pParent, bool bToolBar )
+    : QWidget( pParent )
+{
+    QLayout *pLayoutTop;
+
+    if ( bToolBar )
+    { 
+        QHBoxLayout *p = new QHBoxLayout( this );
+        pLayoutTop = p;
+    }
+    else
+    {
+        QVBoxLayout *p = new QVBoxLayout( this );
+        pLayoutTop = p;
+    }
+    // pos
+    {
+        QGroupBox *     pGroupBox    = new QGroupBox( tr("Position"), this );
+        QVBoxLayout *   pLayout      = new QVBoxLayout( pGroupBox );
+
+        pPosWidget = new WPosWidgetInt( r.topLeft(), pGroupBox );
+        pLayout->addWidget( pPosWidget );
+
+        pLayoutTop->addWidget( pGroupBox );
+
+        connect( pPosWidget, SIGNAL(signalChanged(const QPoint &)), SLOT(slotChangedPos(const QPoint &)) );
+    }
+    // size
+    {
+        QGroupBox *     pGroupBox    = new QGroupBox( tr("Size"), this );
+        QVBoxLayout *   pLayout      = new QVBoxLayout( pGroupBox );
+
+        pSizeWidget = new WSizeWidgetInt( r.size(), pGroupBox );
+        pLayout->addWidget( pSizeWidget );
+
+        pLayoutTop->addWidget( pGroupBox );
+
+        connect( pSizeWidget, SIGNAL(signalChanged(const QSize &)), SLOT(slotChangedSize(const QSize &)) );
+    }
+}
+
+void WGeometryWidgetInt::setGeometry( const QRect &r )
+{
+    pPosWidget->setValue( r.topLeft() );
+    pSizeWidget->setValue( r.size() );
+}
+
+QRect WGeometryWidgetInt::getGeometry()
+{ 
+    return QRect( pPosWidget->getValue(), pSizeWidget->getValue() );                
+}
+
+void WGeometryWidgetInt::slotGeometry( const QRect &r )
+{
+    setGeometry( r );
+}
+
+void WGeometryWidgetInt::slotChangedPos( const QPoint &pointPos )
+{
+    Q_UNUSED( pointPos );
+    emit signalChangedGeometry( getGeometry() );
+}
+
+void WGeometryWidgetInt::slotChangedSize( const QSize &size )
+{
+    Q_UNUSED( size );
+    emit signalChangedGeometry( getGeometry() );
+}
+
 

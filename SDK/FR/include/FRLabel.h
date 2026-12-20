@@ -5,9 +5,7 @@
 #include <WTextHAlignComboBox.h>
 #include <WTextVAlignComboBox.h>
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRLabel : public FRWidget
 {

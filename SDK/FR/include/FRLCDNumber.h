@@ -1,9 +1,7 @@
 #ifndef H_FRLCDNumber
 #define H_FRLCDNumber
 
-#include "FRObject.h"
-
-class FRForm;
+#include "FRWidget.h"
 
 class FRLCDNumber : public FRWidget
 {

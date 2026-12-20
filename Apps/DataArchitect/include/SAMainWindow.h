@@ -53,7 +53,7 @@ private:
     // - there may be more than one but we just use/store last
     // - some object controls are connected to this (others via the diagram)
     // - determined in slotSelected
-    DObject *pObject;        
+    AWObject *pObject;
 
     QToolBar *pToolBar;     // most menus, all toolbars, and all status bars are provided by editor \sa AWEditorWidget
 
@@ -151,7 +151,7 @@ private:
     void doDisconnectEditor();
     void doDisconnectEditorDiagram();
 
-    void doConnectObject( DObject *p );
+    void doConnectObject( AWObject *p );
     void doDisconnectObject();
     void doConnectProperties( AWPropWidget *pPropWidget );
     void doDisconnectProperties();

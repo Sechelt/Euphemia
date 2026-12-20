@@ -18,6 +18,7 @@ public:
     virtual void                setDef( const QString &s );
 
     // GETTERS
+    virtual ADObjectSelectionManager *  getSelectionManager();
     virtual QPixmap             getIcon();
     virtual QString             getFriendlyClassName() { return tr( "Procedure" ); }
     virtual AWDataWidget *      getObjectWidget( QWidget *pWidgetParent = nullptr );

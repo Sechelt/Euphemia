@@ -173,10 +173,14 @@ void ORGDiagram::slotSelectionCut()
  */
 void ORGDiagram::slotSelectionCopy()
 {
-printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-return;
+    if ( !canCopy() )
+    {
+        qDebug() << "[PAH]" << __FILE__ << __FUNCTION__ << __LINE__ << "Called for copy without checking if we can copy.";
+        return;
+    }
+
     // validate selection 
-    if ( !doSelectionValid() ) return;
+    if ( !isSelectionValid() ) return;
 
     // call default
     DDiagram::slotSelectionCopy();
@@ -184,8 +188,37 @@ return;
 
 void ORGDiagram::slotSelectionPaste()
 {
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-    return;
+    if ( !canPaste() )
+    {
+        qDebug() << "[PAH]" << __FILE__ << __FUNCTION__ << __LINE__ << "Called for paste without checking if we can paste.";
+        return;
+    }
+
+    // validate target
+    QList<ADObject *> l = pSelectionManager->getSelected();
+    if ( l.count() != 1 || l.last()->inherits("ORGPerson") == false )
+    {
+        doMessageBox( "INFO", LIB_NAME, tr("Must have a single Person selected (the target) and nothing else.") );
+        return;
+    }
+
+    pPasteTo = (ORGPerson*)l.last();                                                                                    
+
+    // get data from system clipboard
+    QString stringText = pClipboard->text();
+    if ( stringText.isEmpty() ) return;
+
+    QDomDocument    domDoc( metaObject()->className() );
+    QDomDocument::ParseResult result = domDoc.setContent( stringText );
+    if ( !result )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Invalid paste format.\n\n") );
+        doMessage( "ERROR", QString( "%1 Line: %2 Column: %3" ).arg( result.errorMessage ).arg( result.errorLine ).arg( result.errorColumn ) );
+        return;
+    }
+
+    QDomElement domElemDiagram = domDoc.documentElement();
+    doPaste( &domElemDiagram );
 }
 
 /*!
@@ -577,59 +610,12 @@ bool ORGDiagram::doSelectionValid()
 }
 
 /*!
- * \brief Is selection valid for a paste.
- * 
- * \author pharvey (4/16/20)
- * 
- * \return bool 
- */
-bool ORGDiagram::canPaste()
-{
-    if ( !DDiagram::canPaste() ) return false;
-
-    QList<ADObject*> l = pSelectionManager->getSelected();                                                                          
-                                                                                                                 
-    if ( l.count() < 1 )                                                                                         
-    {                                                                                                            
-        doMessageBox( "WARNING", tr("Paste"), tr("Please select a Person.") );                                     
-        return false;                                                                                            
-    }                                                                                                            
-                                                                                                                 
-    if ( l.count() > 1 )                                                                                         
-    {                                                                                                            
-        doMessageBox( "WARNING", tr("Paste"), tr("Too many targets. Please select exactly one Person.") );
-        return false;                                                                                            
-    }                                                                                                            
-                                                                                                                 
-    ADObject *p = l.last();                                                                                      
-    if ( !p->inherits( "ORGPerson" ) )                                                                              
-    {                                                                                                            
-        doMessageBox( "WARNING", tr("Paste"), tr("Please select exactly one Person.") );                           
-        return false;                                                                                            
-    }                                                                                                            
-                                                                                                                 
-     pPasteTo = (ORGPerson*)p;                                                                                    
-                                                                                                                 
-    return true;                                                                                                 
-}
-
-/*!
- * \brief Is selection valid for a delete.
- * 
- * \author pharvey (4/16/20)
- * 
- * \return bool 
- */
-bool ORGDiagram::canDelete()  
-{ 
-    printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-    return true;
-}
-
-/*!
  * \brief Check if selection is valid enough to enable cut/copy/delete. 
  * 
  * Cut/Copy/Delete may still fail due to other constraints.
+ * 
+ * Simple - for now - must have just one person selected and it can not be the root.
+ * All subordinates will be implicitly selected.
  * 
  * \author pharvey (4/1/20)
  * 
@@ -639,19 +625,21 @@ bool ORGDiagram::isSelectionValid()
 {
     if ( !pSelectionManager->hasSelection() ) return false;
 
-    ORGPerson *pSuperior = nullptr;
+    QList<ADObject *> l = pSelectionManager->getSelected();
+    if ( l.count() != 1 || l.last()->inherits("ORGPerson") == false )
+    {
+        doMessageBox( "INFO", LIB_NAME, tr("Must have a single Person selected (the source) and nothing else.") );
+        return false;
+    }
 
-    QList<ADObject*> l = pSelectionManager->getSelected();                                                                         
-    ADObject *p;                                                                                                
-    foreach( p, l )                                                                                             
-    {                                                                                                           
-        if ( p->inherits( "ORGPerson" ) )
-        {
-            ORGPerson *pSubordinate = (ORGPerson*)p;
-            if ( pSuperior && pSuperior != pSubordinate->getSuperior() ) return false;
-            else pSuperior = pSubordinate->getSuperior();
-        }
-    }                                                                                                           
+    ORGPerson*pPerson = (ORGPerson*)l.last();
+    if ( !pPerson->getSuperior() )
+    {
+        doMessageBox( "INFO", LIB_NAME, tr("Can not cut/copy/paste the root Person.") );
+        return false;
+    }
+     
+    pPasteTo = pPerson;                                                                                    
 
     return false;
 }

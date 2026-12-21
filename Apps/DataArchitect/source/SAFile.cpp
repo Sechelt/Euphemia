@@ -137,6 +137,7 @@ ADObject *SAFile::getObject( const QString &s, ADObject * )
         p = pDiagram = new ORGDiagram( this );
         pDiagram->getValidationConfiguration();
         pDiagram->setScene( new DGraphicsSceneProxy( pDiagram, QRectF( 0, 0, 1000, 1000 ) ) );
+        doMessageBox( "WARNING", tr("ORG Diagram"), tr("This diagram type is highly experimental.") ); 
     }
     else if ( stringClass == "FRForm" )
     {

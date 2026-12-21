@@ -551,8 +551,8 @@ void SAMainWindow::doConnectEditor( AWEditorWidget *p )
     Q_ASSERT(!pEditorWidget);
 
     if ( p->inherits( "DDiagramEditorWidget" ) ) return doConnectEditorDiagram( p );
+    if ( p->inherits( "FRFormEditorWidget" ) ) return doConnectEditorForm( p );
     pEditorWidget = p;
-
 }
 
 void SAMainWindow::doConnectEditorDiagram( AWEditorWidget *p )
@@ -581,10 +581,19 @@ return;
     }
 }
 
+void SAMainWindow::doConnectEditorForm( AWEditorWidget *p )
+{
+    pEditorWidget = p;
+
+    pWidgetStackClasses->setEnabled( true );
+    pWidgetStackPanners->setEnabled( true );
+}
+
 void SAMainWindow::doDisconnectEditor()
 {
     Q_ASSERT(pEditorWidget);
     if ( pEditorWidget->inherits( "DDiagramEditorWidget" ) ) return doDisconnectEditorDiagram();
+    if ( pEditorWidget->inherits( "FRFormEditorWidget" ) ) return doDisconnectEditorForm();
 
     if ( pEditorWidget->isFind() ) pEditorWidget->doCancelFind();
 
@@ -597,6 +606,17 @@ void SAMainWindow::doDisconnectEditorDiagram()
 
     //
     // DDiagram *pDiagram = (DDiagram *)pEditorWidget->getObject();
+
+    // disbale controls
+    pWidgetStackClasses->setEnabled( false );
+    pWidgetStackPanners->setEnabled( false );
+
+    pEditorWidget = nullptr;
+}
+
+void SAMainWindow::doDisconnectEditorForm()
+{
+    Q_ASSERT(pEditorWidget);
 
     // disbale controls
     pWidgetStackClasses->setEnabled( false );

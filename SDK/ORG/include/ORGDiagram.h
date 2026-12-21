@@ -70,11 +70,6 @@ protected:
     virtual void doClear();
     virtual bool doSelectionValid();
 
-    virtual bool canCut()       { return pSelectionManager->hasSelection(); }
-    virtual bool canCopy()      { return pSelectionManager->hasSelection(); }
-    virtual bool canPaste();
-    virtual bool canDelete();
-
     virtual bool isSelectionValid();
 };
 

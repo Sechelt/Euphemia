@@ -148,8 +148,10 @@ private:
 
     void doConnectEditor( AWEditorWidget *p );
     void doConnectEditorDiagram( AWEditorWidget *p );
+    void doConnectEditorForm( AWEditorWidget *p );
     void doDisconnectEditor();
     void doDisconnectEditorDiagram();
+    void doDisconnectEditorForm();
 
     void doConnectObject( AWObject *p );
     void doDisconnectObject();

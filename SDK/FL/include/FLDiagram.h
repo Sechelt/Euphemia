@@ -56,6 +56,7 @@ public:
 public slots:
     virtual bool slotOpenEditor();
     virtual void slotSelectionCopy();
+    virtual void slotSelectionPaste();
     virtual void slotSelectionDelete();
 
 protected:
@@ -87,10 +88,6 @@ protected:
     virtual bool doInsert( FLFlow *pFlow, FLRectangle *pFirst, FLRectangle *pLast );
 
     virtual void doClear();
-
-    virtual bool canPaste();
-    virtual bool canCopy() { return isSelectionValid(); }
-    virtual bool canDelete()  { return isSelectionValid(); }
 
     virtual bool isSelectionValid();
 };

@@ -227,11 +227,52 @@ bool FLDiagram::slotOpenEditor()
  */
 void FLDiagram::slotSelectionCopy()
 {
+    if ( !canCopy() )
+    {
+        qDebug() << "[PAH]" << __FILE__ << __FUNCTION__ << __LINE__ << "Called for copy without checking if we can copy.";
+        return;
+    }
+
     // validate selection 
-    if ( !canCopy() ) return;
+    if ( !isSelectionValid() ) return;
 
     // call default
     DDiagram::slotSelectionCopy();
+}
+
+void FLDiagram::slotSelectionPaste()
+{
+    if ( !canPaste() )
+    {
+        qDebug() << "[PAH]" << __FILE__ << __FUNCTION__ << __LINE__ << "Called for paste without checking if we can paste.";
+        return;
+    }
+
+    // validate target
+    QList<ADObject *> l = pSelectionManager->getSelected();
+    if ( l.count() != 1 || l.last()->inherits("FLFlow") == false )
+    {
+        doMessageBox( "INFO", LIB_NAME, tr("Must have a single flow selected (the target) and nothing else.") );
+        return;
+    }
+
+    pFlowPaste = (FLFlow*)l.last();
+
+    // get data from system clipboard
+    QString stringText = pClipboard->text();
+    if ( stringText.isEmpty() ) return;
+
+    QDomDocument    domDoc( metaObject()->className() );
+    QDomDocument::ParseResult result = domDoc.setContent( stringText );
+    if ( !result )
+    {
+        doMessageBox( "ERROR", LIB_NAME, tr("Invalid paste format.\n\n") );
+        doMessage( "ERROR", QString( "%1 Line: %2 Column: %3" ).arg( result.errorMessage ).arg( result.errorLine ).arg( result.errorColumn ) );
+        return;
+    }
+
+    QDomElement domElemDiagram = domDoc.documentElement();
+    doPaste( &domElemDiagram );
 }
 
 /*!
@@ -250,6 +291,7 @@ void FLDiagram::slotSelectionCopy()
 void FLDiagram::slotSelectionDelete()
 {
     if ( !canDelete() ) return;
+    if ( !isSelectionValid() ) return;
 
     FLRectangle *   pTop    = pSelectionStart->getPrevious();
     FLRectangle *   pBottom = pSelectionFinish->getNext();
@@ -948,36 +990,6 @@ void FLDiagram::doClear()
     DDiagram::doClear();
 }
 
-bool FLDiagram::canPaste()
-{
-    if ( !DDiagram::canPaste() ) return false;
-
-    QList<ADObject *> l = pSelectionManager->getSelected();
-
-    if ( l.count() < 1 )
-    { 
-        doMessageBox( "WARNING", tr("Paste"), tr("Please select a Flow.") ); 
-        return false;
-    }
-
-    if ( l.count() > 1 )
-    { 
-        doMessageBox( "WARNING", tr("Paste"), tr("Too many selected objects. Please select exactly one Flow.") ); 
-        return false;
-    }
-
-    ADObject *p = l.last();
-    if ( !p->inherits( "FLFlow" ) )
-    { 
-        doMessageBox( "WARNING", tr("Paste"), tr("Please select exactly one Flow.") ); 
-        return false;
-    }
-
-     pFlowPaste = (FLFlow*)p;
-
-    return true;
-}
-
 /*!
  * \brief Check if selection is valid (for cut/delete). 
  *  
@@ -1000,8 +1012,8 @@ bool FLDiagram::canPaste()
  */
 bool FLDiagram::isSelectionValid()
 {
-printf( "[PAH][%s][%s][%d] ToDo\n", __FILE__, __FUNCTION__, __LINE__ );
-return true;
+//    if ( !isEditor() ) return false;
+
     pSelectionStart = nullptr;
     pSelectionFinish= nullptr;
 
@@ -1009,7 +1021,7 @@ return true;
     // - unselect all FLFlow's because we want to focus on FLRectangle's
     QList<FLRectangle*> listSelection;
     {
-        QList<ADObject*> l = pSelectionManager->getSelected();
+        QList<ADObject*> l = getSelectionManager()->getSelected();
         ADObject *p;
         foreach( p, l )
         {

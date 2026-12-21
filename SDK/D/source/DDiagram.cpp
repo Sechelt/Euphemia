@@ -1506,7 +1506,9 @@ void DDiagram::slotSelectionCopy()
 
     // write
     pClipboard->setText( domDoc.toString() );
-    emit signalChangedPaste( true );
+
+    // catch this with clipboard change signal
+    // emit signalChangedPaste( true );
 }
 
 /*!

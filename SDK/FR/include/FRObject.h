@@ -5,6 +5,7 @@
 
 class FRForm;
 class FRFormEditorCanvas;
+class FRLayout;
 
 /***************************************************************************************
  * WRAPPERS
@@ -58,6 +59,7 @@ public:
     virtual ~FRCanvas();
 
     virtual void setGeometry( const QRect &r ) = 0;
+    virtual void setGeometryByLayout( const QRect &r ); // called when layout changes geometry
     virtual void setVisible( bool ) = 0;
 
     virtual QString         getFriendlyClassName() override { return tr( "Canvas Object" ); }
@@ -70,6 +72,13 @@ public:
     virtual bool doLoad( QDomElement *pdomElem ) override;
     virtual void doCreateObject( FRFormEditorCanvas *pParent ) = 0;
     virtual void doDeleteObject();
+
+    virtual QLayout *getLayout() = 0;
+
+    virtual bool inLayout() { return getLayout(); }
+
+signals:
+    void signalChangedGeometry( const QRect & );
 
 public slots:
     virtual void slotGeometry( const QRect &r ) = 0;

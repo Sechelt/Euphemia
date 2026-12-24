@@ -3,38 +3,22 @@
 
 #include "FRLayoutLinear.h"
 
-/*!
- * \brief Manages layout in a single row of cells.
- * 
- * \sa FRLayoutVertical 
- * \sa FRLayout
- * \author pharvey (2026-02-19)
- */
 class FRLayoutHorizontal : public FRLayoutLinear
 {
     Q_OBJECT
 public:
-    explicit FRLayoutHorizontal( ADObject *pObjectParent, const QString &stringName = QString() );
+
+    explicit FRLayoutHorizontal( FRForm *pForm, const QString &stringName = QString() );
     virtual ~FRLayoutHorizontal();
- 
-    virtual QPixmap         getIcon();
-    virtual QString         getFriendlyClassName() { return tr( "Layout Horizontal" ); }
 
-    virtual void paintAt( QPainter *pPainter, const QPointF &pointPos );
+    virtual void setVisible( bool ) override {};
 
-protected:
-    virtual CBD::EdgeCenters    getEdge( const FRLayoutContentIndex &indexContent, const QPointF &pointItem );
-    virtual QPointF             getEdgePoint( const FRLayoutContentIndex &indexContent, CBD::EdgeCenters nEdge );
+    virtual QPixmap getIcon() override;
+    virtual QString getFriendlyClassName() override { return tr( "Layout Horizontal" ); }
+    virtual QPoint  getDropPoint( const QPoint &pointPos );
 
-    virtual bool doInsert( DRectangleBase *p, FRLayoutContentIndex indexCell, CBD::EdgeCenters nEdge );
-
-    virtual void doLayout();
-    virtual void doInitLayout();
-    virtual void doUpdateCellWidths();
-    virtual void doShrinkCells( qreal nAdjust, bool bStretch );
-    virtual void doExpandCells( qreal nAdjust, bool bStretch );
-
-    virtual int getIndex( const FRLayoutContentIndex & );
+    virtual bool doDrop( FRCanvas *p, const QPoint &pointDropPoint );
+    virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
  
 #endif

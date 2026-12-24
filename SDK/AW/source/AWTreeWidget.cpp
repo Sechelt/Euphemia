@@ -453,6 +453,7 @@ void AWTreeWidgetObject::slotSelected( bool b )
     if ( stringCode.isEmpty() ) stringCode = QString("%1").arg( pObject->getOID() );
     setText( 1, stringCode );
     setText( 2, pObject->getComment() );
+    setSelected( b );
 }
 
 void AWTreeWidgetObject::slotModified()

@@ -19,8 +19,7 @@ AWObjectUsedByWidget::AWObjectUsedByWidget( AWObject *pObject, QWidget *pwidgetP
 
     int nRow = 0;
     QList<ADObjectReferenceKey> listKeys = pObject->getUsedByKeys();
-    ADObjectReferenceKey Key;
-    foreach( Key, listKeys )
+    for ( ADObjectReferenceKey Key : listKeys )
     {
         AWObject*pObj = (AWObject*)Key.pObject;
 

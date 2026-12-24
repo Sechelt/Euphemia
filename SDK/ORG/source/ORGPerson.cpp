@@ -162,8 +162,10 @@ AWPropWidget *ORGPerson::getPropWidget( QWidget *pWidgetParent )
 
     pPropWidget->removeWidget( tr("Name") );                                                                                 
     pPropWidget->removeWidget( tr("Geometry") );                                                                                 
-    pPropWidget->addWidget( tr("Employment"), new ORGObjectEmploymentWidget( this, pPropWidget ) );
-    pPropWidget->addWidget( tr("Name"), new ORGObjectNameWidget( this, pPropWidget ) );
+    pPropWidget->removeWidget( tr("Layout") );                                                                                 
+    pPropWidget->insertWidget( 0, tr("Project"), new ORGObjectProjectWidget( this, pPropWidget ) );
+    pPropWidget->insertWidget( 0, tr("Employment"), new ORGObjectEmploymentWidget( this, pPropWidget ) );
+    pPropWidget->insertWidget( 0, tr("Name"), new ORGObjectNameWidget( this, pPropWidget ) );
 
     return pPropWidget;
 

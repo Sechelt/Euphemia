@@ -37,12 +37,12 @@ public:
     virtual QSize           getSizeMaximum()    { return sizeMaximum;   }
     virtual QSize           getSizeIncrement()  { return sizeIncrement; }
     virtual QMargins        getMargins()        { return margins;       }
+    virtual QLayout *       getLayout() override;
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
     virtual bool doLoad( QDomElement *pdomElem ) override;
 
 signals:
-    void signalChangedGeometry( const QRect & );
     void signalChangedSizePolicy( const QSizePolicy &sizePolicy );
     void signalChangedSizeConstraints( const QSize &, const QSize & );
     void signalChangedSizeIncrement( const QSize & );
@@ -62,6 +62,8 @@ protected:
     QSize       sizeMaximum;                    // maximum width/height
     QSize       sizeIncrement;                  // step size
     QMargins    margins;                        // space around our content
+
+    virtual QLayout *getParentLayout( QWidget *pWidget, QLayout *pLayout = nullptr );
 
     virtual void doPostCreateObject( FRFormEditorCanvas *pParent );
     virtual bool eventFilter( QObject *pObject, QEvent *pEvent ) override;

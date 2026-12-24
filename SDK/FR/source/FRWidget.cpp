@@ -124,6 +124,14 @@ AWPropWidget *FRWidget::getPropWidget( QWidget *pWidgetParent )
     return pPropWidget;
 }
 
+// QWidget has no easy means to return what layout (if any) it is in
+// -    we could keep track of the layout as the widget is added/removed 
+//      but we search for it instead
+QLayout *FRWidget::getLayout() 
+{
+    return getParentLayout( (QWidget*)pObject );
+}
+
 QDomElement FRWidget::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
     QDomElement domElemThis = FRCanvas::doSave( pdomDoc, pdomElemParent );
@@ -219,6 +227,33 @@ void FRWidget::slotMargins( const QMargins &m )
     setModified();
 }
 
+QLayout *FRWidget::getParentLayout( QWidget *pWidget, QLayout *pLayout )
+{
+    if ( !pWidget || !pWidget->parentWidget() ) return nullptr;
+    if ( !pLayout ) 
+    {
+        pLayout = pWidget->parentWidget()->layout();
+        if ( !pLayout ) return nullptr;
+    }
+
+    for ( int i = 0; i < pLayout->count(); ++i ) 
+    {
+        QLayoutItem *pItem = pLayout->itemAt( i );
+        if ( pItem->widget() == pWidget ) 
+        {
+            return pLayout;
+        }
+        if ( pItem->layout() ) 
+        {
+            if ( QLayout *p = getParentLayout( pWidget, pItem->layout() ) ) 
+            {
+                return p;
+            }
+        }
+    }
+    return nullptr;
+}
+
 void FRWidget::doPostCreateObject( FRFormEditorCanvas *pParent )
 {
     Q_ASSERT( pObject );
@@ -249,25 +284,35 @@ void FRWidget::doPostCreateObject( FRFormEditorCanvas *pParent )
     pWidget->installEventFilter( this );
 }
 
+// Catch geometry changes to QWidget. This may be caused by;
+// - mouse manipulation driven by FRForm through FRWidget::slotGeometry
+// - layout manipulation driven by a QLayout
 bool FRWidget::eventFilter( QObject *p, QEvent *pEvent )
 {
-    if ( p != pObject ) return FRCanvas::eventFilter( p, pEvent );
+    // we only care if its from our pObject
+    if ( p != pObject ) 
+        return FRCanvas::eventFilter( p, pEvent );
 
+    // we only care when we are being managed by a layout
+    if ( !inLayout() )
+        return FRCanvas::eventFilter( p, pEvent );
+
+    // only care about these events
     QWidget *pWidget = qobject_cast<QWidget *>( p );
-
     if ( pEvent->type() == QEvent::Move )
     {
         bool bReturn = FRCanvas::eventFilter( p, pEvent );
-        slotGeometry( pWidget->geometry() );
+        setGeometryByLayout( pWidget->geometry() ); 
         return bReturn;
     } 
     else if ( pEvent->type() == QEvent::Resize ) 
     {
         bool bReturn = FRCanvas::eventFilter( p, pEvent );
-        slotGeometry( pWidget->geometry() );
+        setGeometryByLayout( pWidget->geometry() ); 
         return bReturn;
     }
 
+    // pass through
     return FRCanvas::eventFilter( p, pEvent );
 }
 

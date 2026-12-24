@@ -1,6 +1,6 @@
 /*
- * Copyright 2020-2026, Peter Harvey <pharvey@codebydesign.com>
- * All rights reserved.
+ * Copyright (c) 2020-2027, Peter Harvey <pharvey@codebydesign.com>
+ * License: GPLv3 or Commercial. 
  *
  */
 

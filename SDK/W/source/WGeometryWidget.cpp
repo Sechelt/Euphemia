@@ -1,5 +1,5 @@
 /*
- * Copyright 2020-2026, Peter Harvey <pharvey@codebydesign.com>
+ * Copyright (c) 2020-2027, Peter Harvey <pharvey@codebydesign.com>
  *
  * This file is part of Euphemia-SDK.
  *

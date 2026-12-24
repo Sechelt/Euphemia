@@ -40,7 +40,7 @@ ADObjectSelectionManager *FRObject::getSelectionManager()
 FRCanvas::FRCanvas( FRForm *pForm, const QString &stringName )
     : FRObject( pForm, stringName )
 {
-    r = QRect( 0, 0, 32, 32 ); // value better than none
+    r = QRect( 0, 0, 50, 50 ); // value better than none
 }
 
 FRCanvas::~FRCanvas()
@@ -50,6 +50,13 @@ FRCanvas::~FRCanvas()
         delete pObject;
         pObject = nullptr;
     }
+}
+
+void FRCanvas::setGeometryByLayout( const QRect &r )
+{
+    // layout has already changed geometry on pObject 
+    this->r = r;
+    signalChangedGeometry( r );
 }
 
 AWDataWidget *FRCanvas::getObjectWidget( QWidget *pWidgetParent )

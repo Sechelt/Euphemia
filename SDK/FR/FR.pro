@@ -34,6 +34,7 @@ HEADERS += \
         include/FRDial.h \
         include/FRDialogButtonBox.h \
         include/FRDoubleSpinBox.h \
+        include/FREditorLayoutsWidget.h \
         include/FRForm.h \
         include/FRFormEditorWidget.h \
         include/FRFormPalWidget.h \
@@ -42,11 +43,11 @@ HEADERS += \
         include/FRHorizontalScrollBar.h \
         include/FRHorizontalSlider.h \
         include/FRLabel.h \
-#        include/FRLayout.h \
-#        include/FRLayoutGrid.h \
-#        include/FRLayoutHorizontal.h \
-#        include/FRLayoutLinear.h \
-#        include/FRLayoutVertical.h \
+        include/FRLayout.h \
+        include/FRLayoutGrid.h \
+        include/FRLayoutHorizontal.h \
+        include/FRLayoutLinear.h \
+        include/FRLayoutVertical.h \
         include/FRLCDNumber.h \
         include/FRLineEdit.h \
         include/FRListWidget.h \
@@ -83,6 +84,7 @@ SOURCES += \
         source/FRDial.cpp \
         source/FRDialogButtonBox.cpp \
         source/FRDoubleSpinBox.cpp \
+        source/FREditorLayoutsWidget.cpp \
         source/FRForm.cpp \
         source/FRFormEditorWidget.cpp \
         source/FRFormPalWidget.cpp \
@@ -91,11 +93,11 @@ SOURCES += \
         source/FRHorizontalScrollBar.cpp \
         source/FRHorizontalSlider.cpp \
         source/FRLabel.cpp \
-#        source/FRLayout.cpp \
-#        source/FRLayoutGrid.cpp \
-#        source/FRLayoutHorizontal.cpp \
-#        source/FRLayoutLinear.cpp \
-#        source/FRLayoutVertical.cpp \
+        source/FRLayout.cpp \
+        source/FRLayoutGrid.cpp \
+        source/FRLayoutHorizontal.cpp \
+        source/FRLayoutLinear.cpp \
+        source/FRLayoutVertical.cpp \
         source/FRLCDNumber.cpp \
         source/FRLineEdit.cpp \
         source/FRListWidget.cpp \

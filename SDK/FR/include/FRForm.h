@@ -4,6 +4,7 @@
 #include <AWObject.h>
 
 class FRCanvas;
+class FRLayout;
 class FRFormEditorOverlay;
 
 class FRForm : public AWObject
@@ -44,7 +45,9 @@ public:
     virtual bool doDragEnter( QDragEnterEvent *pEvent );
     virtual bool doDragMove( QDragMoveEvent *pEvent );
     virtual bool doDrop( QDropEvent *pEvent );
+    virtual bool doDragLeave( QDragLeaveEvent *pEvent );
     virtual void doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter );
+    virtual void doPaintOverlayTarget( FRFormEditorOverlay *pOverlay, QPainter *pPainter, FRLayout *pLayout );
 
 public slots:
     virtual bool slotOpenEditor() override;
@@ -56,12 +59,18 @@ public slots:
 protected:
     States                      nState  = StateWaiting;
     Qt::MouseButton             nButton = Qt::NoButton;
-    QPoint                      pointPress;
-    FRCanvas *                  pObject = nullptr;                              // object clicked
+    QPoint                      pointPress;                                     /*!< where mouse pressed    */
+    QPoint                      pointMouse;                                     /*!< where mouse is         */
+    QPoint                      pointIndicator;                                 /*!< layout drop indicator  */
+    FRCanvas *                  pObject = nullptr;                              /*!< object mouse pressed   */
     ADObjectSelectionManager *  pSelectionManager;
     QRect                       rectEditor = QRect( 10, 10, 100, 100 );
+    FRLayout *                  pTarget = nullptr;                              /*!< drop target (if any)   */
+
+    virtual FRLayout *getTarget( ADObject * );
 
     virtual bool canDrop( const QMimeData *, const QPoint & );
+    virtual bool isLayout( const QString &stringClass );
 
 protected slots:
     virtual void slotChangedSelection();

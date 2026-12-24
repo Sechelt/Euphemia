@@ -5,6 +5,7 @@
 
 #include "FRForm.h"
 #include "FRFormPalWidget.h"
+#include "FREditorLayoutsWidget.h"
 
 //
 FRFormEditorWidget::FRFormEditorWidget( FRForm *pForm, QWidget *pParent )
@@ -20,14 +21,18 @@ FRFormEditorWidget::FRFormEditorWidget( FRForm *pForm, QWidget *pParent )
     pMdiArea->setVerticalScrollBarPolicy( Qt::ScrollBarAsNeeded );
     setCentralWidget( pMdiArea );
 
-    // we have one sub window
+    // canvas subwindow
     pCanvas = new FRFormEditorCanvas( pForm, this );
-    pMdiSubWindow = pMdiArea->addSubWindow( pCanvas, Qt::SubWindow | Qt::CustomizeWindowHint | Qt::WindowTitleHint );
-    pMdiSubWindow->setGeometry( pForm->getGeometry() );
-    pMdiSubWindow->setWindowTitle( tr("Widget") ); // name is in the tab so no need for it here - just use Widget, Dialog, MainWindow or nothing
-    pMdiSubWindow->show();
+    pCanvasWindow = pMdiArea->addSubWindow( pCanvas, Qt::SubWindow | Qt::CustomizeWindowHint | Qt::WindowTitleHint );
+    pCanvasWindow->setGeometry( pForm->getGeometry() );
+    pCanvasWindow->setWindowTitle( tr("Widget") ); // name is in the tab so no need for it here - just use Widget, Dialog, MainWindow or nothing
+    pCanvasWindow->show();
+    pCanvasWindow->installEventFilter( this ); // to catch geometry change of window and apply it to canvas - better ways to do this
 
-    pMdiSubWindow->installEventFilter( this ); // to catch geometry change
+    // layouts subwindow
+    FREditorLayoutsWidget *pLayouts = new FREditorLayoutsWidget( pForm, this );
+    pLayoutsWindow = pMdiArea->addSubWindow( pLayouts, Qt::SubWindow | Qt::CustomizeWindowHint | Qt::WindowTitleHint );
+    pLayoutsWindow->setWindowTitle( tr("Layouts") );
 
     doLoadState();
 }
@@ -39,7 +44,7 @@ FRFormEditorWidget::~FRFormEditorWidget()
 
 QRect FRFormEditorWidget::getGeometryWin()
 {
-    return pMdiSubWindow->geometry();
+    return pCanvasWindow->geometry();
 }
 
 FRFormEditorCanvas *FRFormEditorWidget::getCanvas()     
@@ -68,7 +73,7 @@ AWPanWidget *FRFormEditorWidget::getPanWidget()
 
 void FRFormEditorWidget::setGeometryWin( const QRect &r )
 {
-    pMdiSubWindow->setGeometry( r );
+    pCanvasWindow->setGeometry( r );
 }
 
 void FRFormEditorWidget::doSaveState()
@@ -176,6 +181,14 @@ void FRFormEditorCanvas::dropEvent( QDropEvent *pEvent )
         pEvent->ignore();
 }
 
+void FRFormEditorCanvas::dragLeaveEvent( QDragLeaveEvent *pEvent )
+{
+    if ( !pForm->doDragLeave( pEvent ) )
+        // pEvent->acceptProposedAction();
+    // else
+        pEvent->ignore();
+}
+
 //
 FRFormEditorOverlay::FRFormEditorOverlay( FRForm *pForm, QWidget *pParent )
     : QWidget( pParent )
@@ -238,11 +251,21 @@ void FRFormEditorOverlay::doPaintIndicator( QPainter *pPainter, const QRect &rec
     {
         case IndicatorTypeLayoutTargetPos:
             {
+                QRect r = QRect( 0, 0, 10, 10 );
+                r.moveCenter( rect.center() );
                 QBrush brush( Qt::magenta );
                 brush.setStyle( Qt::SolidPattern );
                 pPainter->setBrush( brush );
-                pPainter->drawEllipse( rect ); 
-                pPainter->drawText( rect.center(), "+" );
+                pPainter->drawEllipse( r ); 
+                pPainter->drawText( r.center(), "+" );
+            }
+            break;
+        case IndicatorTypeLayoutTarget:
+            {
+                QPen pen( Qt::magenta );
+                pen.setStyle( Qt::SolidLine );
+                pPainter->setPen( pen );
+                pPainter->drawRect( rect ); 
             }
             break;
         case IndicatorTypeRect:
@@ -267,7 +290,5 @@ void FRFormEditorOverlay::paintEvent( QPaintEvent *pEvent )
     // the form is all-knowing so...
     pForm->doPaintOverlay( this, &painter );
 }
-
-
 
 

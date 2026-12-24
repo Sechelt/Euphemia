@@ -6,6 +6,7 @@
 class FRForm;
 class FRFormEditorCanvas;
 class FRFormEditorOverlay;
+class FREditorLayoutsWidget;
 
 // the main window of the editor - contains toolbar, status bar, etc as needed and is an MDI with a single sub-window
 class FRFormEditorWidget : public AWEditorWidget
@@ -24,10 +25,14 @@ public:
     void setGeometryWin( const QRect &r );
 
 protected:
-    FRForm *                pForm;
-    QMdiArea *              pMdiArea;
-    QMdiSubWindow *         pMdiSubWindow;
-    FRFormEditorCanvas *    pCanvas;
+    FRForm *                    pForm;
+    QMdiArea *                  pMdiArea;
+
+    QMdiSubWindow *             pCanvasWindow;
+    FRFormEditorCanvas *        pCanvas;
+
+    QMdiSubWindow *             pLayoutsWindow;
+    FREditorLayoutsWidget   *   pLayouts;
 
     void doSaveState();
     void doLoadState();
@@ -57,6 +62,7 @@ protected:
     void dragEnterEvent( QDragEnterEvent *pEvent ) override;
     void dragMoveEvent( QDragMoveEvent *pEvent ) override;
     void dropEvent( QDropEvent *pEvent ) override;
+    void dragLeaveEvent( QDragLeaveEvent *pEvent) override;
     //
     void resizeEvent( QResizeEvent *pEvent ) override;
 };
@@ -77,6 +83,7 @@ public:
     enum IndicatorTypes
     {
         IndicatorTypeLayoutTargetPos,
+        IndicatorTypeLayoutTarget,
         IndicatorTypeRect
     };
 
@@ -93,7 +100,6 @@ protected:
 
     void paintEvent( QPaintEvent * ) override;
 };
-
 
 #endif
 

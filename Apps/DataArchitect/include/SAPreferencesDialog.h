@@ -1,8 +1,8 @@
 /*
- * Copyright 2020-2026, Peter Harvey <pharvey@codebydesign.com>
- * All rights reserved.
+ * Copyright (c) 2020-2027, Peter Harvey <pharvey@codebydesign.com>
+ * License: GPLv3 or Commercial. 
  *
- * This file is part of the Blue codebase.
+ * This file is part of the Euphemia codebase.
  * [placeholder]
  *
  */

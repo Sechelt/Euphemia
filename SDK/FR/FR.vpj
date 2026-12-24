@@ -62,6 +62,7 @@
             <F N="include/FRDial.h"/>
             <F N="include/FRDialogButtonBox.h"/>
             <F N="include/FRDoubleSpinBox.h"/>
+            <F N="include/FREditorLayoutsWidget.h"/>
             <F N="include/FRForm.h"/>
             <F N="include/FRFormEditorWidget.h"/>
             <F N="include/FRFormPalWidget.h"/>
@@ -114,6 +115,7 @@
             <F N="source/FRDial.cpp"/>
             <F N="source/FRDialogButtonBox.cpp"/>
             <F N="source/FRDoubleSpinBox.cpp"/>
+            <F N="source/FREditorLayoutsWidget.cpp"/>
             <F N="source/FRForm.cpp"/>
             <F N="source/FRFormEditorWidget.cpp"/>
             <F N="source/FRFormPalWidget.cpp"/>

@@ -589,7 +589,29 @@ bool FRForm::doMouseRelease( QMouseEvent *pEvent )
             break;
         case StateMoveHandleMove:
             if ( pTarget && !pointIndicator.isNull() )
-                pTarget->doDrop( pObject, pointIndicator );
+            {
+                if ( pTarget->doDrop( pObject, pointIndicator ) )
+                {
+                    // QRect r = pTarget->getGeometry();
+                    // r.setBottomRight( r.bottomRight() + QPoint( 5, 5 ) );
+                    // pTarget->setGeometry( r );
+
+//                    QWidget *pWidget = (QWidget*)pObject->getObject();
+//                    QLayout *pLayout = (QLayout*)pTarget->getObject();
+
+//                    QResizeEvent event( pLayout->parentWidget()->size(), QSize());
+//                    QCoreApplication::sendEvent( pLayout->parentWidget(), &event);    
+
+//                    pLayout->parentWidget()->updateGeometry();
+//                    pLayout->invalidate();
+//                    pLayout->activate();
+
+//                    pLayout->update();
+//                    pLayout->setGeometry( pLayout->geometry() );
+//                    pTarget->setGeometry( pTarget->getGeometry() );
+                    slotChangedSelection();
+                }
+            }
             bReturn = true;
             break;
     }

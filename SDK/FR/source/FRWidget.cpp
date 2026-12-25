@@ -279,6 +279,8 @@ void FRWidget::doPostCreateObject( FRFormEditorCanvas *pParent )
         pWidget->setSizeIncrement( sizeIncrement );
     }
 
+//    pWidget->setEnabled( false );
+    pWidget->setAttribute( Qt::WA_TransparentForMouseEvents );
     pWidget->setVisible( true );
     pParent->getOverlay()->raise();
     pWidget->installEventFilter( this );

@@ -151,6 +151,7 @@ void FRLabel::doCreateObject( FRFormEditorCanvas *pParent )
     Q_ASSERT( !pObject );
     QLabel *pLabel = new QLabel( pParent );
     pObject = pLabel;
+
     pLabel->setText( getText() );
     pLabel->setAlignment( getAlignment() );
     pLabel->setTextFormat( getTextFormat() );

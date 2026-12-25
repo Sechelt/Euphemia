@@ -99,7 +99,10 @@ bool FRLayoutHorizontal::doDrop( FRCanvas *pCanvas, const QPoint &point )
     if ( pLayout->geometry().contains( pointDropPoint ) )
     {
         if ( pCanvas->inherits( "FRWidget" ) )
-            pLayout->addWidget( (QWidget*)pCanvas->getObject() );
+        {
+            QWidget *pWidget = (QWidget*)pCanvas->getObject();
+            pLayout->addWidget( pWidget );
+        }
         else if ( pCanvas->inherits( "FRLayout" ) )
             pLayout->addLayout( (QLayout*)pCanvas->getObject() );
         else

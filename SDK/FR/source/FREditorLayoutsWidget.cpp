@@ -48,6 +48,25 @@ FREditorLayoutsWidget::~FREditorLayoutsWidget()
     doSaveState();
 }
 
+void FREditorLayoutsWidget::doStartUncheckOthers( FREditorLayoutsWidgetItem *p )
+{
+    if ( isUncheckingOthers() ) return;
+    pItem = p;
+    for ( int n = 0; n < topLevelItemCount(); n++ )
+    {
+        FREditorLayoutsWidgetItem *pItemChild = (FREditorLayoutsWidgetItem *)topLevelItem( n );
+        pItemChild->doUncheckOthers( p );
+    }
+
+    doStopUncheckOthers( p );
+}
+
+void FREditorLayoutsWidget::doStopUncheckOthers( FREditorLayoutsWidgetItem *p )
+{
+    Q_ASSERT( p == pItem );
+    pItem = nullptr;
+}
+
 void FREditorLayoutsWidget::slotChildCreated( ADObject *pObject )
 {
     if ( !pObject->inherits( "FRLayout" ) ) return;
@@ -129,15 +148,6 @@ void FREditorLayoutsWidget::slotItemDoubleClicked( QTreeWidgetItem *pItem, int n
     p->doDoubleClicked();
 }
 
-void FREditorLayoutsWidget::doUncheckOthers( FREditorLayoutsWidgetItem *pItem )
-{
-    for ( int n = 0; n < topLevelItemCount(); n++ )
-    {
-        FREditorLayoutsWidgetItem *pItemChild = (FREditorLayoutsWidgetItem *)topLevelItem( n );
-        pItemChild->doUncheckOthers( pItem );
-    }
-}
-
 /*****************************************************************************
  * FREditorLayoutsWidgetItem
  *****************************************************************************/
@@ -171,6 +181,8 @@ FREditorLayoutsWidgetItem::~FREditorLayoutsWidgetItem()
  * Was doing this by catching itemChanged but itemChanged does not allow 'what' is being
  * changed to be determined (at least not as easy as this).
  * 
+ * We want to uncheck others and handle call back to here (just do default) when that is done.
+ * 
  * \author pharvey (2026-12-22)
  * 
  * \param nColumn 
@@ -186,11 +198,11 @@ void FREditorLayoutsWidgetItem::setData( int nColumn, int nRole, const QVariant 
 
     if ( bCheckStateChanged && pLayout ) 
     {
-        // turn off other check boxs without emit 
-        // ((FREditorLayoutsWidget*)treeWidget())->doUncheckOthers( this );
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+        // sync 
         pLayout->setTarget( checkState( 0 ) );
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
+        // uncheck others - will be noop if already doing an uncheck others
+        FREditorLayoutsWidget *pLayoutWidget = (FREditorLayoutsWidget*)treeWidget();
+        pLayoutWidget->doStartUncheckOthers( this );
     }
 }
 
@@ -317,7 +329,6 @@ void FREditorLayoutsWidgetItem::doDisconnect()
 
 void FREditorLayoutsWidgetItem::doUncheckOthers( FREditorLayoutsWidgetItem *pItem )
 {
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
     // do self
     if ( pItem != this && checkState( 0 )  )
     {
@@ -331,7 +342,6 @@ printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
         FREditorLayoutsWidgetItem *pItemChild = (FREditorLayoutsWidgetItem*)child( n );
         pItemChild->doUncheckOthers( pItem );
     }
-printf( "[PAH][%s][%s][%d]\n", __FILE__, __FUNCTION__, __LINE__ );
 }
 
 

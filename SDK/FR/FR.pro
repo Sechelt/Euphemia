@@ -27,6 +27,7 @@ RESOURCES   = FR.qrc
 HEADERS += \
         source/LibInfo.h \
         include/FRCalendarWidget.h \
+        include/FRCanvasObject.h \
         include/FRCheckBox.h \
         include/FRComboBox.h \
         include/FRDateEdit.h \
@@ -77,6 +78,7 @@ HEADERS += \
 
 SOURCES += \
         source/FRCalendarWidget.cpp \
+        source/FRCanvasObject.cpp \
         source/FRCheckBox.cpp \
         source/FRComboBox.cpp \
         source/FRDateEdit.cpp \

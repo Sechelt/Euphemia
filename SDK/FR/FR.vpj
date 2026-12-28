@@ -55,6 +55,7 @@
             Filters="*.h;*.H;*.hh;*.hpp;*.hxx;*.h++;*.inc;*.sh;*.cpy;*.if"
             GUID="{63CBA159-C23D-4B56-A1B7-D422ADE7C717}">
             <F N="include/FRCalendarWidget.h"/>
+            <F N="include/FRCanvasObject.h"/>
             <F N="include/FRCheckBox.h"/>
             <F N="include/FRComboBox.h"/>
             <F N="include/FRDateEdit.h"/>
@@ -108,6 +109,7 @@
             Filters="*.c;*.C;*.cc;*.cpp;*.cp;*.cxx;*.c++;*.prg;*.pas;*.dpr;*.asm;*.s;*.bas;*.java;*.cs;*.sc;*.scala;*.e;*.cob;*.html;*.rc;*.tcl;*.py;*.pl;*.d;*.m;*.mm;*.go;*.groovy;*.gsh"
             GUID="{4370E9AA-0270-4A2A-8946-369CC2818BB5}">
             <F N="source/FRCalendarWidget.cpp"/>
+            <F N="source/FRCanvasObject.cpp"/>
             <F N="source/FRCheckBox.cpp"/>
             <F N="source/FRComboBox.cpp"/>
             <F N="source/FRDateEdit.cpp"/>

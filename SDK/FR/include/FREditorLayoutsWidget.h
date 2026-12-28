@@ -27,7 +27,9 @@ public:
     FREditorLayoutsWidget( FRForm *pForm, QWidget *pParent );
     ~FREditorLayoutsWidget();
 
-    void doUncheckOthers( FREditorLayoutsWidgetItem *pItem );
+    void doStartUncheckOthers( FREditorLayoutsWidgetItem *pItem );
+    void doStopUncheckOthers( FREditorLayoutsWidgetItem *pItem );
+    FREditorLayoutsWidgetItem *isUncheckingOthers() { return pItem; }
 
 public slots:
     void slotChildCreated( ADObject *p );
@@ -35,6 +37,7 @@ public slots:
 
 protected:
     FRForm *pForm = nullptr;
+    FREditorLayoutsWidgetItem *pItem = nullptr; // item which is unchecking others
 
     void doSaveState();
     void doLoadState();

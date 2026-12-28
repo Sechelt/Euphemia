@@ -15,9 +15,11 @@ public:
 
     virtual QPixmap getIcon() override;
     virtual QString getFriendlyClassName() override { return tr( "Layout Grid" ); }
-    virtual QPoint  getDropPoint( const QPoint &pointPos );
+    virtual QPoint  getDropPoint( const QPoint &pointPos ) override;
+    virtual QPoint  getDropIndex( const QPoint &pointDropPoint ) override;
 
-    virtual bool doDrop( FRCanvas *p, const QPoint &pointDropPoint );
+    virtual bool doDrop( FRCanvasObject *p, const QPoint &pointDropPoint ) override;
+    virtual bool doTake( FRCanvasObject *p ) override;
     virtual void doCreateObject( FRFormEditorCanvas *pParent ) override;
 };
  

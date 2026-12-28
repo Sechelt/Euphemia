@@ -23,7 +23,17 @@ QPoint FRLayoutGrid::getDropPoint( const QPoint &pointPos )
     return QPoint();
 }
 
-bool FRLayoutGrid::doDrop( FRCanvas *p, const QPoint &pointDropPoint )
+QPoint FRLayoutGrid::getDropIndex( const QPoint &pointDropPoint )
+{
+    return QPoint();
+}
+
+bool FRLayoutGrid::doDrop( FRCanvasObject *p, const QPoint &pointDropPoint )
+{
+    return false;
+}
+
+bool FRLayoutGrid::doTake( FRCanvasObject *p )
 {
     return false;
 }
@@ -33,6 +43,6 @@ void FRLayoutGrid::doCreateObject( FRFormEditorCanvas *pParent )
     Q_ASSERT( !pObject );
     QLayout *pLayout = new QGridLayout();
     pObject = pLayout;
-    doPostCreateObject();
+    doPostCreateObject( pParent );
 }
 

@@ -9,7 +9,7 @@
 #include "FRFormEditorWidget.h"
 
 FRWidget::FRWidget( FRForm *pForm, const QString &stringName )
-    : FRCanvas( pForm, stringName )
+    : FRCanvasObject( pForm, stringName )
 {
 }
 
@@ -82,14 +82,14 @@ void FRWidget::setMargins( const QMargins &m )
 
 AWDataWidget *FRWidget::getObjectWidget( QWidget *pWidgetParent )
 {
-    AWDataWidget *p = FRCanvas::getObjectWidget( pWidgetParent );
+    AWDataWidget *p = FRCanvasObject::getObjectWidget( pWidgetParent );
 
     return p;
 }
 
 AWPropWidget *FRWidget::getPropWidget( QWidget *pWidgetParent )
 {
-    AWPropWidget *pPropWidget = FRCanvas::getPropWidget( pWidgetParent );
+    AWPropWidget *pPropWidget = FRCanvasObject::getPropWidget( pWidgetParent );
 
     // geometry
     {
@@ -124,17 +124,9 @@ AWPropWidget *FRWidget::getPropWidget( QWidget *pWidgetParent )
     return pPropWidget;
 }
 
-// QWidget has no easy means to return what layout (if any) it is in
-// -    we could keep track of the layout as the widget is added/removed 
-//      but we search for it instead
-QLayout *FRWidget::getLayout() 
-{
-    return getParentLayout( (QWidget*)pObject );
-}
-
 QDomElement FRWidget::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )
 {
-    QDomElement domElemThis = FRCanvas::doSave( pdomDoc, pdomElemParent );
+    QDomElement domElemThis = FRCanvasObject::doSave( pdomDoc, pdomElemParent );
 
     domElemThis.setAttribute( "SizeConstraintsNull", bSizeConstraintsNull );
 
@@ -163,7 +155,7 @@ QDomElement FRWidget::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent
 
 bool FRWidget::doLoad( QDomElement *pdomElemThis )
 {
-    FRCanvas::doLoad( pdomElemThis );
+    FRCanvasObject::doLoad( pdomElemThis );
 
     QString stringAttribute;
 
@@ -227,6 +219,7 @@ void FRWidget::slotMargins( const QMargins &m )
     setModified();
 }
 
+/*
 QLayout *FRWidget::getParentLayout( QWidget *pWidget, QLayout *pLayout )
 {
     if ( !pWidget || !pWidget->parentWidget() ) return nullptr;
@@ -253,6 +246,7 @@ QLayout *FRWidget::getParentLayout( QWidget *pWidget, QLayout *pLayout )
     }
     return nullptr;
 }
+*/
 
 void FRWidget::doPostCreateObject( FRFormEditorCanvas *pParent )
 {
@@ -293,29 +287,29 @@ bool FRWidget::eventFilter( QObject *p, QEvent *pEvent )
 {
     // we only care if its from our pObject
     if ( p != pObject ) 
-        return FRCanvas::eventFilter( p, pEvent );
+        return FRCanvasObject::eventFilter( p, pEvent );
 
     // we only care when we are being managed by a layout
     if ( !inLayout() )
-        return FRCanvas::eventFilter( p, pEvent );
+        return FRCanvasObject::eventFilter( p, pEvent );
 
     // only care about these events
     QWidget *pWidget = qobject_cast<QWidget *>( p );
     if ( pEvent->type() == QEvent::Move )
     {
-        bool bReturn = FRCanvas::eventFilter( p, pEvent );
+        bool bReturn = FRCanvasObject::eventFilter( p, pEvent );
         setGeometryByLayout( pWidget->geometry() ); 
         return bReturn;
     } 
     else if ( pEvent->type() == QEvent::Resize ) 
     {
-        bool bReturn = FRCanvas::eventFilter( p, pEvent );
+        bool bReturn = FRCanvasObject::eventFilter( p, pEvent );
         setGeometryByLayout( pWidget->geometry() ); 
         return bReturn;
     }
 
     // pass through
-    return FRCanvas::eventFilter( p, pEvent );
+    return FRCanvasObject::eventFilter( p, pEvent );
 }
 
 

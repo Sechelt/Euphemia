@@ -1,7 +1,7 @@
 #ifndef H_FRWidget
 #define H_FRWidget
 
-#include "FRObject.h"
+#include "FRCanvasObject.h"
 
 /*!
  * \brief A wrapper for a QWidget.
@@ -14,7 +14,7 @@
  * 
  * \author pharvey (2026-12-19)
  */
-class FRWidget : public FRCanvas
+class FRWidget : public FRCanvasObject
 {
     Q_OBJECT
 public:
@@ -37,7 +37,6 @@ public:
     virtual QSize           getSizeMaximum()    { return sizeMaximum;   }
     virtual QSize           getSizeIncrement()  { return sizeIncrement; }
     virtual QMargins        getMargins()        { return margins;       }
-    virtual QLayout *       getLayout() override;
 
     virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
     virtual bool doLoad( QDomElement *pdomElem ) override;
@@ -63,7 +62,7 @@ protected:
     QSize       sizeIncrement;                  // step size
     QMargins    margins;                        // space around our content
 
-    virtual QLayout *getParentLayout( QWidget *pWidget, QLayout *pLayout = nullptr );
+    // virtual QLayout *getParentLayout( QWidget *pWidget, QLayout *pLayout = nullptr );
 
     virtual void doPostCreateObject( FRFormEditorCanvas *pParent );
     virtual bool eventFilter( QObject *pObject, QEvent *pEvent ) override;

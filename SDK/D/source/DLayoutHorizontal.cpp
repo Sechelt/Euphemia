@@ -9,7 +9,7 @@
  * Lays out objects in a single, horizontal, row.
  * The left col is index 0.
  * Empty cells are removed unless there is only one cell left.
- * The is always at least one cell.
+ * There is always at least one cell.
  * 
  * \author pharvey (2026-02-24)
  * 

@@ -10,6 +10,7 @@
 #include "FRFormEditorWidget.h"
 #include "FRFormPalWidget.h"
 #include "FRObject.h"
+#include "FRCanvasObject.h"
 #include "FRCalendarWidget.h" 
 #include "FRCheckBox.h" 
 #include "FRComboBox.h" 
@@ -287,11 +288,11 @@ ADObject *FRForm::getObject( const QString &s, ADObject * )
 */
     if ( !p ) return nullptr;
 
-    if ( p->inherits( "FRCanvas" ) && isEditor() )
+    if ( p->inherits( "FRCanvasObject" ) && isEditor() )
     {
         FRFormEditorWidget *pEditor = (FRFormEditorWidget*)getEditorWidget();
         FRFormEditorCanvas *pCanvas = pEditor->getCanvas();
-        ((FRCanvas*)p)->doCreateObject( pCanvas );
+        ((FRCanvasObject*)p)->doCreateObject( pCanvas );
     }
 
     // announce the birth of a new child
@@ -376,14 +377,17 @@ bool FRForm::doMousePress( QMouseEvent *pEvent )
         QList<ADObject*> l = getSelectionManager()->getSelected();
         for ( ADObject *p : l )
         {
-            if ( p->inherits( "FRCanvas" ) )
+            if ( p->inherits( "FRCanvasObject" ) )
             {
-                FRCanvas *pObject = (FRCanvas*)p;
-                QLayout *pLayout = pObject->getLayout();
+                FRCanvasObject *pObject = (FRCanvasObject*)p;
+                FRLayout *pLayout = pObject->getLayout();
                 QRect rect = pObject->getGeometry();
                 // coords are in parent widget when in a layout so adjust to editor/canvas
                 if ( pLayout )
-                    rect.moveTopLeft( rect.topLeft() + pLayout->parentWidget()->geometry().topLeft() );
+                {
+                    QLayout *p2 = (QLayout*)pLayout->getObject();
+                    rect.moveTopLeft( rect.topLeft() + p2->parentWidget()->geometry().topLeft() );
+                }
                 // no sizers when in a layout 
                 if ( !pLayout )
                 {
@@ -422,9 +426,9 @@ bool FRForm::doMousePress( QMouseEvent *pEvent )
         QList<ADObject*> l = getSelectionManager()->getSelected();
         for ( ADObject *p : l )
         {
-            if ( p->inherits( "FRCanvas" ) )
+            if ( p->inherits( "FRCanvasObject" ) )
             {
-                FRCanvas *pObject = (FRCanvas*)p;
+                FRCanvasObject *pObject = (FRCanvasObject*)p;
                 if ( pObject->getGeometry().contains( pointPress ) )
                 {
                     // cycle selection at point
@@ -445,10 +449,10 @@ bool FRForm::doMousePress( QMouseEvent *pEvent )
 
     // on an unselected object?
     {
-        QList<ADObject*> l = getObjects( QString(), QString(), "FRCanvas" );
+        QList<ADObject*> l = getObjects( QString(), QString(), "FRCanvasObject" );
         for ( ADObject *p : l )
         {
-            FRCanvas *pObject = (FRCanvas*)p;
+            FRCanvasObject *pObject = (FRCanvasObject*)p;
             if ( pObject->getGeometry().contains( pointPress ) )
             {
                 this->pObject = pObject;
@@ -509,9 +513,11 @@ bool FRForm::doMouseMove( QMouseEvent *pEvent )
             {
                 nState = StateMoveHandleMove;
                 // is it in a layout?
-                QLayout *pLayout = pObject->getLayout();
+                FRLayout *pLayout = pObject->getLayout();
                 if ( pLayout )
                 {
+                    pLayout->doTake( pObject );
+/*
                     FRFormEditorWidget *pEditor = (FRFormEditorWidget*)getEditorWidget();
                     FRFormEditorCanvas *pCanvas = pEditor->getCanvas();
 
@@ -534,6 +540,7 @@ bool FRForm::doMouseMove( QMouseEvent *pEvent )
                     {
                         printf( "[PAH][%s][%s][%d] Unhandled class.\n", __FILE__, __FUNCTION__, __LINE__ );
                     }
+*/
                 }
             }
             [[fallthrough]];
@@ -564,7 +571,7 @@ bool FRForm::doMouseRelease( QMouseEvent *pEvent )
         case StatePressObject:
             if ( pObject->isSelected() )
             {
-                // cycle selection to allow layout(s) to be selected
+                doCycleSelection();
             }
             else
             {
@@ -592,23 +599,25 @@ bool FRForm::doMouseRelease( QMouseEvent *pEvent )
             {
                 if ( pTarget->doDrop( pObject, pointIndicator ) )
                 {
-                    // QRect r = pTarget->getGeometry();
-                    // r.setBottomRight( r.bottomRight() + QPoint( 5, 5 ) );
-                    // pTarget->setGeometry( r );
+// failed to get layout to recalc last item added so User must jiggle it - event optimized out? - pain
 
-//                    QWidget *pWidget = (QWidget*)pObject->getObject();
-//                    QLayout *pLayout = (QLayout*)pTarget->getObject();
+// QRect r = pTarget->getGeometry();
+// r.setBottomRight( r.bottomRight() + QPoint( 5, 5 ) );
+// pTarget->setGeometry( r );
 
-//                    QResizeEvent event( pLayout->parentWidget()->size(), QSize());
-//                    QCoreApplication::sendEvent( pLayout->parentWidget(), &event);    
+// QWidget *pWidget = (QWidget*)pObject->getObject();
+// QLayout *pLayout = (QLayout*)pTarget->getObject();
 
-//                    pLayout->parentWidget()->updateGeometry();
-//                    pLayout->invalidate();
-//                    pLayout->activate();
+// QResizeEvent event( pLayout->parentWidget()->size(), QSize());
+// QCoreApplication::sendEvent( pLayout->parentWidget(), &event);    
 
-//                    pLayout->update();
-//                    pLayout->setGeometry( pLayout->geometry() );
-//                    pTarget->setGeometry( pTarget->getGeometry() );
+// pLayout->parentWidget()->updateGeometry();
+// pLayout->invalidate();
+// pLayout->activate();
+
+// pLayout->update();
+// pLayout->setGeometry( pLayout->geometry() );
+// pTarget->setGeometry( pTarget->getGeometry() );
                     slotChangedSelection();
                 }
             }
@@ -760,9 +769,9 @@ printf( "[PAH][%s][%s][%d] ToDo: Create something to show svg.\n", __FILE__, __F
         return false;
     }
 
-    if ( p->inherits( "FRCanvas" ) )
+    if ( p->inherits( "FRCanvasObject" ) )
     {
-        FRCanvas *pObjectCanvas = (FRCanvas*)p;
+        FRCanvasObject *pObjectCanvas = (FRCanvasObject*)p;
         QRect r = pObjectCanvas->getGeometry();
         r.moveTopLeft( pointMouse );
         pObjectCanvas->slotGeometry( r );
@@ -797,9 +806,9 @@ void FRForm::doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter )
     // - we always paint the target - even if not selected
     // - if target is also selected - it will get selection painted over (with handles) below
     {
-        FRLayout *pTargetPaint = pTarget;                           // this is set if we are dragging/moving
-        if ( !pTargetPaint ) pTargetPaint = getTarget( this );      // we still may have a target
-        // if ( pTargetPaint == pObject ) pTargetPaint = nullptr;      // just make sure we 
+        FRLayout *pTargetPaint = pTarget;                               // this is set if we are dragging/moving
+        if ( !pTargetPaint ) pTargetPaint = getTarget( this );          // we still may have a target
+        if ( pTargetPaint == pObject ) pTargetPaint = nullptr;          // adjusting size of target 
         if ( pTargetPaint ) doPaintOverlayTarget( pOverlay, pPainter, pTargetPaint );
     }
                     
@@ -813,18 +822,18 @@ void FRForm::doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter )
     for ( ADObject *p : l )
     {
         // selected widget or layout (including any nested and selected layout)
-        if ( p->inherits( "FRCanvas" ) )
+        if ( p->inherits( "FRCanvasObject" ) )
         {
-            FRCanvas *  pObject = (FRCanvas*)p;
-            QLayout *   pLayout = pObject->getLayout();  
-            QRect       rect;
+            FRCanvasObject *    pObject = (FRCanvasObject*)p;
+            FRLayout *          pLayout = pObject->getLayout();  
+            QRect               rect;
             // object is in a layout?
             if ( pLayout )
             {
-                // in parent widget coords (our background for a top-level layout) 
-                // so convert to editor coords
+                // convert coords to canvas
+                QLayout *p2 = (QLayout*)pLayout->getObject();
                 rect = pObject->getGeometry();
-                rect.moveTopLeft( rect.topLeft() + pLayout->parentWidget()->geometry().topLeft() );
+                rect.moveTopLeft( rect.topLeft() + p2->parentWidget()->geometry().topLeft() );
             }
             else
             {
@@ -832,12 +841,13 @@ void FRForm::doPaintOverlay( FRFormEditorOverlay *pOverlay, QPainter *pPainter )
                 rect = pObject->getGeometry();
             }
             pOverlay->doPaintIndicator( pPainter, rect, FRFormEditorOverlay::IndicatorTypeRect );
-            if ( !pObject->inLayout() )
+            if ( !pObject->isManaged() )
             {
                 pOverlay->doPaintHandle( pPainter, rect.topLeft(), FRFormEditorOverlay::HandleTypeTopLeft );
                 pOverlay->doPaintHandle( pPainter, rect.bottomRight(), FRFormEditorOverlay::HandleTypeBottomRight );
             }
-            pOverlay->doPaintHandle( pPainter, rect.center(), FRFormEditorOverlay::HandleTypeMove );
+            if ( !pObject->isRoot() )
+                pOverlay->doPaintHandle( pPainter, rect.center(), FRFormEditorOverlay::HandleTypeMove );
         }
     }
 
@@ -900,14 +910,24 @@ bool FRForm::slotOpenEditor()
 
     // load the view
     // top level children works for all but nested layouts so FRLayout::doCreateObject() should do their children
-    QList<ADObject*> listChildren = getObjects( QString(), QString(), QString() );                                            
-    for ( ADObject *pChild : listChildren )
+
+    // do all widgets first
     {
-        if ( pChild->inherits( "FRCanvas" ) )
+        QList<ADObject*> listChildren = getObjects( QString(), QString(), "FRWidget" );                                            
+        for ( ADObject *pChild : listChildren )
         {
-            ((FRCanvas *)pChild)->doCreateObject( pEditor->getCanvas() );
-        }
-    }                           
+            ((FRCanvasObject*)pChild)->doCreateObject( pEditor->getCanvas() );
+        }                           
+    }
+
+    // now do layouts
+    {
+        QList<ADObject*> listChildren = getObjects( QString(), QString(), "FRLayout" );                                            
+        for ( ADObject *pChild : listChildren )
+        {
+            ((FRCanvasObject*)pChild)->doCreateObject( pEditor->getCanvas() );
+        }                           
+    }
 
     // let world know we have created the editor so any prep can happen
     emit signalEditorOpened( pEditorWidget );       // for those that connected directly to this
@@ -930,9 +950,9 @@ bool FRForm::slotCloseEditor()
     QList<ADObject*> listChildren = getObjects( QString(), QString(), QString() );                                            
     for ( ADObject *pChild : listChildren )
     {
-        if ( pChild->inherits( "FRCanvas" ) )
+        if ( pChild->inherits( "FRCanvasObject" ) )
         {
-            ((FRCanvas*)pChild)->doDeleteObject();                                                                                                                                  
+            ((FRCanvasObject*)pChild)->doDeleteObject();                                                                                                                                  
         }
     }                           
                                                                                                            
@@ -979,6 +999,80 @@ FRLayout *FRForm::getTarget( ADObject *p )
         if ( pLayoutTarget ) return pLayoutTarget;
     }
     return nullptr;
+}
+
+void FRForm::doCycleSelection()
+{
+printf( "[PAH][%s][%s][%d] TODO\n", __FILE__, __FUNCTION__, __LINE__ );
+return;
+    Q_ASSERT( pObject );
+
+    /*
+        if pobject has layout then layout selected
+        else if object behind pobject select object
+        else if object on top of pobject select object
+    */
+/*
+    // layout based
+    if ( pObject->inLayout() )
+    {
+        getSelectionManager()->setSelectNone();
+        FRObject *pObjectLayout = getObject( pObject->getLayout() );
+        Q_ASSERT( pObjectFront );
+        pObject = (FRCanvasObject*)pObjectFront;
+        getSelectionManager()->setSelected( pObject );
+        return;
+    }
+
+    // z-order based
+    QWidget *p;
+    if ( pObject->inherits( "FRLayout" ) )
+    {
+        QLayout *pLayout = (QLayout*)pObject->getObject();
+        p = pLayout->parentWidget();
+    }
+
+    if ( pObject->inherits( "FRWidget" ) )
+    {
+        p = (QWidget*)pObject->getObject();
+    }
+
+    // object behind? (ignores layouts that may be behind) 
+    {
+        bool bTransparent = p->testAttribute( Qt::WA_TransparentForMouseEvents );
+
+        // Make the front widget invisible to hit-testing
+        p->setAttribute( Qt::WA_TransparentForMouseEvents, true );
+
+        // Find the widget at the global screen position
+        QWidget *pWidgetBehind = QApplication::widgetAt( p->mapToGlobal( p->rect()->center() ) );
+
+        // Restore original state
+        p->setAttribute( Qt::WA_TransparentForMouseEvents, bTransparent );
+
+        if ( pWidgetBehind )
+        {
+            getSelectionManager()->setSelectNone();
+            getSelectionManager()->setSelected( pObject->getLayout() );
+            pObject = pObject->getLayout();
+            return;
+        }
+    }
+
+    // object in front?
+    {
+        QWidget *pWidgetFront = QApplication::widgetAt( p->mapToGlobal( p->rect()->center() ) );
+        if ( pWidgetFront )
+        {
+            getSelectionManager()->setSelectNone();
+            FRObject *pObjectFront = getObject( pWidgetFront );
+            Q_ASSERT( pObjectFront );
+            pObject = (FRCanvasObject*)pObjectFront;
+            getSelectionManager()->setSelected( pObject );
+            return;
+        }
+    }
+*/
 }
 
 bool FRForm::canDrop( const QMimeData *pMime, const QPoint &point )

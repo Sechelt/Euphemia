@@ -49,45 +49,6 @@ protected:
     FRForm *pForm;
 };
 
-// base for objects which reside on form/widget/dialog when editor opened (widgets/layouts)
-class FRCanvas : public FRObject
-{
-    Q_OBJECT
-public:
-
-    explicit FRCanvas( FRForm *pForm, const QString &stringName = QString() );
-    virtual ~FRCanvas();
-
-    virtual void setGeometry( const QRect &r ) = 0;
-    virtual void setGeometryByLayout( const QRect &r ); // called when layout changes geometry
-    virtual void setVisible( bool ) = 0;
-
-    virtual QString         getFriendlyClassName() override { return tr( "Canvas Object" ); }
-    virtual AWDataWidget *  getObjectWidget( QWidget *pWidgetParent = nullptr ) override;
-    virtual AWPropWidget *  getPropWidget( QWidget *pWidgetParent = nullptr ) override;
-    virtual QObject *       getObject() { return pObject; }
-    virtual QRect           getGeometry() { return r; }
-
-    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
-    virtual bool doLoad( QDomElement *pdomElem ) override;
-    virtual void doCreateObject( FRFormEditorCanvas *pParent ) = 0;
-    virtual void doDeleteObject();
-
-    virtual QLayout *getLayout() = 0;
-
-    virtual bool inLayout() { return getLayout(); }
-
-signals:
-    void signalChangedGeometry( const QRect & );
-
-public slots:
-    virtual void slotGeometry( const QRect &r ) = 0;
-
-protected:
-    QRect       r;
-    QObject *   pObject = nullptr;          /*!< the object on the canvas when editing ie QWidget or QLayout                                */
-};
-
 #endif
 
 

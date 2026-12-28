@@ -3,7 +3,7 @@
 
 #include <AWObject.h>
 
-class FRCanvas;
+class FRCanvasObject;
 class FRLayout;
 class FRFormEditorOverlay;
 
@@ -62,12 +62,15 @@ protected:
     QPoint                      pointPress;                                     /*!< where mouse pressed    */
     QPoint                      pointMouse;                                     /*!< where mouse is         */
     QPoint                      pointIndicator;                                 /*!< layout drop indicator  */
-    FRCanvas *                  pObject = nullptr;                              /*!< object mouse pressed   */
+    FRCanvasObject *                  pObject = nullptr;                              /*!< object mouse pressed   */
     ADObjectSelectionManager *  pSelectionManager;
     QRect                       rectEditor = QRect( 10, 10, 100, 100 );
+    FRLayout *                  pLayoutRoot = nullptr;                          /*!< top-level layout 1-1   */
     FRLayout *                  pTarget = nullptr;                              /*!< drop target (if any)   */
 
     virtual FRLayout *getTarget( ADObject * );
+
+    void doCycleSelection();
 
     virtual bool canDrop( const QMimeData *, const QPoint & );
     virtual bool isLayout( const QString &stringClass );

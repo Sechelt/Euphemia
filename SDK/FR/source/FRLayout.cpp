@@ -2,9 +2,10 @@
 #include "FRLayout.h"
 
 #include "FRForm.h"
+#include "FRFormEditorWidget.h"
 
 FRLayout::FRLayout( FRForm *pForm, const QString &stringName )
-    : FRCanvas( pForm, stringName )
+    : FRCanvasObject( pForm, stringName )
 {
 }
 
@@ -12,39 +13,79 @@ FRLayout::~FRLayout()
 {
 }
 
-// our geometry in editor coords
-// our layout geometry in pWidget coords - even for nested layouts
 void FRLayout::setGeometry( const QRect &rect )
 {
-    r = rect;
-    if ( pWidget )
+    // editor object?
+    if ( pObject )
     {
-        pWidget->setGeometry( r );
+        // we are 'floating'?
+        if ( pWidget )
+        {
+            r = rect;
+            pWidget->setGeometry( r );
+        }
+        else
+        {
+            // then we must be a nested layout
+            // so we are 'managed' - we can not set the geometry
+            // but the parent layout will via \sa setGeometryByLayout
+        }
     }
     else
     {
-        // break out of parent layout?
+        r = rect;
     }
 
     emit signalChangedGeometry( r );
 }
 
-// our geometry in editor coords
-// our layout geometry in pWidget coords - even for nested layouts
-QRect FRLayout::getGeometry()
+QMenu *FRLayout::getContextMenu( QWidget *pParent )
 {
-    return r;
+    QMenu *pMenu = AWObject::getContextMenu( pParent );
+
+    if ( isRoot() )
+    {
+        for ( QAction *pAction : pMenu->actions() ) 
+        {
+            if ( pAction->text() == tr("Delete") ) 
+            {
+                pMenu->removeAction( pAction );
+                break;
+            }
+        }
+    }
+
+    return pMenu; // caller invokes and then deletes
 }
 
+/*
 QLayout *FRLayout::getLayout()
 {
     if ( !pObject ) return nullptr;
     QLayout *pLayout = (QLayout*)pObject;
     return qobject_cast<QLayout*>(pLayout->parent());
 }
+*/
+
+QDomElement FRLayout::doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent )   
+{                                                                                    
+    QDomElement domElemThis = FRCanvasObject::doSave( pdomDoc, pdomElemParent );           
+
+    if ( bRoot ) domElemThis.setAttribute( "Root", "1" );
+
+    return domElemThis;                                                              
+}                                                                                    
+                                                                                     
+bool FRLayout::doLoad( QDomElement *pdomElemThis )                                   
+{                                                                                    
+   FRCanvasObject::doLoad( pdomElemThis );                                                
+
+   bRoot = pdomElemThis->attribute( "Root", "0" ).toInt(); 
+
+   return true;                                                                     
+}                                                                                    
 
 // our geometry in editor coords
-// our layout geometry in pWidget coords - even for nested layouts
 void FRLayout::slotGeometry( const QRect &rect )
 {
     if ( rect == getGeometry() ) return;
@@ -52,41 +93,13 @@ void FRLayout::slotGeometry( const QRect &rect )
     setModified();
 }
 
-void FRLayout::doPostCreateObject()
+void FRLayout::doPostCreateObject( FRFormEditorCanvas *pParent )
 {
     Q_ASSERT( pObject );
 
     if ( pWidget )
         pWidget->setGeometry( getGeometry() );
-
-//    QLayout *pLayout = (QLayout *)pObject;
-//    pLayout->installEventFilter( this );
+    pParent->getOverlay()->raise();
 }
 
-// Catch geometry changes to QLayout. This may be caused by;
-// - mouse manipulation driven by FRForm through FRWidget::slotGeometry
-// - layout manipulation driven by a QLayout
-/*
-bool FRLayout::eventFilter( QObject *p, QEvent *pEvent )
-{
-    if ( p != pObject ) return FRCanvas::eventFilter( p, pEvent );
-
-    QLayout *pLayout = qobject_cast<QLayout *>( p );
-
-    if ( pEvent->type() == QEvent::Move )
-    {
-        bool bReturn = FRCanvas::eventFilter( p, pEvent );
-        slotGeometry( pLayout->geometry() ); // use slot not set to avoid looping
-        return bReturn;
-    } 
-    else if ( pEvent->type() == QEvent::Resize ) 
-    {
-        bool bReturn = FRCanvas::eventFilter( p, pEvent );
-        slotGeometry( pLayout->geometry() ); // use slot not set to avoid looping
-        return bReturn;
-    }
-
-    return FRCanvas::eventFilter( p, pEvent );
-}
-*/
 

@@ -72,11 +72,11 @@ public slots:
     virtual bool slotObjectDialog( QWidget *pWidgetParent = nullptr );
 
 protected:
-    QString             stringFolder;           // a folder name - used by some widgets to organize - default is empty - no folder
-    AWEditorWidget *    pEditorWidget;          // open editor - if any
-    QWidget *           pEditorWidgetParent;    // because signal from treewidget (ie double click) will not know parent
-    bool                bCanCreateEditor = false;
-    bool                bLoadingChildren = false;
+    QString             stringFolder;                   // a folder name - used by some widgets to organize - default is empty - no folder
+    AWEditorWidget *    pEditorWidget       = nullptr;  // open editor - if any
+    QWidget *           pEditorWidgetParent = nullptr;  // because signal from treewidget (ie double click) will not know parent
+    bool                bCanCreateEditor    = false;
+    bool                bLoadingChildren    = false;
 
     // save/load level 3 (supporting)
     virtual void doClear() override; // Extend ADObject::doClear so as to untangle from UI before being deleted.

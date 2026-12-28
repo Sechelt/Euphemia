@@ -51,10 +51,15 @@ QPoint FRLayoutVertical::getDropPoint( const QPoint &pointPos )
     return QPoint();
 }
 
-bool FRLayoutVertical::doDrop( FRCanvas *pCanvas, const QPoint &pointDropPoint )
+QPoint FRLayoutVertical::getDropIndex( const QPoint &pointDropPoint )
+{
+    return QPoint();
+}
+
+bool FRLayoutVertical::doDrop( FRCanvasObject *pCanvas, const QPoint &pointDropPoint )
 {
     QHBoxLayout *pLayout = (QHBoxLayout*)pObject;
-    QRect r;
+    QRect rectItem;
     int nIndexInsert = -1;
 
     for ( int i = 0; i < pLayout->count(); ++i )
@@ -62,11 +67,11 @@ bool FRLayoutVertical::doDrop( FRCanvas *pCanvas, const QPoint &pointDropPoint )
         QLayoutItem *pItem = pLayout->itemAt( i );
         if ( !pItem ) continue;
 
-        r = pItem->geometry();
+        rectItem = pItem->geometry();
 
-        if ( pointDropPoint.y() == r.top() )
+        if ( pointDropPoint.y() == rectItem.top() )
             nIndexInsert = i;
-        else if ( pointDropPoint.y() == r.bottom() )
+        else if ( pointDropPoint.y() == rectItem.bottom() )
             nIndexInsert = i + 1;
 
         if ( nIndexInsert >= 0 )
@@ -86,8 +91,8 @@ bool FRLayoutVertical::doDrop( FRCanvas *pCanvas, const QPoint &pointDropPoint )
 
     // no items so use layout rect
     // contains includes boundry
-    r = pLayout->geometry();
-    if ( r.contains( pointDropPoint ) )
+    rectItem = pLayout->geometry();
+    if ( rectItem.contains( pointDropPoint ) )
     {
         if ( pCanvas->inherits( "FRWidget" ) )
         {
@@ -104,13 +109,17 @@ bool FRLayoutVertical::doDrop( FRCanvas *pCanvas, const QPoint &pointDropPoint )
     return false;
 }
 
+bool FRLayoutVertical::doTake( FRCanvasObject *p )
+{
+    return false;
+}
+
 void FRLayoutVertical::doCreateObject( FRFormEditorCanvas *pParent )
 {
-    Q_UNUSED( pParent );
     Q_ASSERT( !pObject );
     
-    pObject = new QVBoxLayout();
-    doPostCreateObject();
+    pObject = new QVBoxLayout( pParent ); // pParent is nullptr unless we are the root layout
+    doPostCreateObject( pParent );
 }
 
 

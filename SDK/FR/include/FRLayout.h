@@ -1,9 +1,9 @@
 #ifndef H_FRLayout
 #define H_FRLayout
 
-#include "FRObject.h"
+#include "FRCanvasObject.h"
 
-class FRLayout : public FRCanvas
+class FRLayout : public FRCanvasObject
 {
     Q_OBJECT
 public:
@@ -12,26 +12,33 @@ public:
     virtual ~FRLayout();
 
     virtual void setGeometry( const QRect &rect ) override;
+    virtual void setRoot( bool b = true ) { bRoot = b; }
     virtual void setTarget( bool b  ) { bTarget = b; }
 
-    virtual QString getFriendlyClassName() override { return tr( "Layout" ); }
-    virtual QRect   getGeometry();
-    virtual QPoint  getDropPoint( const QPoint &pointPos ) = 0;                 // point to paint indicator, null = pointPos not viable
-    virtual QLayout *getLayout() override;
+    virtual QString     getFriendlyClassName() override { return tr( "Layout" ); }
+    virtual QMenu *     getContextMenu( QWidget * );
+    virtual QPoint      getDropPoint( const QPoint &pointPos ) = 0;             /*!< nearest viable drop point, null = pointPos not viable  */
+    virtual QPoint      getDropIndex( const QPoint &pointDropPoint ) = 0;       /*!< get col/x,row/y to insert into layout                  */
 
-    virtual bool doDrop( FRCanvas *p, const QPoint &pointDropPoint ) = 0;       // add canvas object to layout at given getDropPoint
+    virtual QDomElement doSave( QDomDocument *pdomDoc, QDomElement *pdomElemParent ) override;
+    virtual bool doLoad( QDomElement *pdomElem ) override;
 
-    virtual bool isTarget() { return bTarget; }
+    virtual bool doDrop( FRCanvasObject *p, const QPoint &pointDropPoint ) = 0;       /*!< add canvas object to layout at given getDropPoint      */
+    virtual bool doTake( FRCanvasObject *p ) = 0;                                     /*!< remove canvas object from layout                       */
+
+    virtual bool isRoot() override       { return bRoot;                         }
+    virtual bool isTarget() override     { return bTarget;                       }
+    virtual bool isManaged() override    { return ( inLayout() || isRoot() );    }
 
 public slots:
     virtual void slotGeometry( const QRect &r ) override;
 
-    virtual void doPostCreateObject();
-//    virtual bool eventFilter( QObject *pObject, QEvent *pEvent ) override;
+    virtual void doPostCreateObject( FRFormEditorCanvas *pParent );
 
 protected:
-    bool        bTarget = false;
-    QWidget *   pWidget = nullptr;     // top level layouts use this so they are not parent-less
+    QWidget *   pWidget     = nullptr;      /*!< background widget when a 'floating' layout                                             */
+    bool        bRoot       = false;        /*!< top-level layout - we can have exactly 1 of these                                      */
+    bool        bTarget     = false;        /*!< layout we can drop stuff on - we can have 0-1 of these and it can be any layout        */
 };
 
 #endif
